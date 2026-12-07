@@ -12,7 +12,6 @@ struct StreamView: View {
         case confirming(tasks: Int, thoughts: Int)
         case focus
         case journal
-        case settings
 
         var label: String {
             switch self {
@@ -24,12 +23,12 @@ struct StreamView: View {
             case .confirming: "confirming"
             case .focus: "focus"
             case .journal: "journal"
-            case .settings: "settings"
             }
         }
     }
 
     @State private var surfaceState: SurfaceState = .idle
+    @State private var showSettings = false
     @Query(filter: #Predicate<FocusTask> { !$0.isCompleted }) private var openTasks: [FocusTask]
     @State private var errorMessage: String?
     private var timerService = FocusTimerService.shared
@@ -41,6 +40,9 @@ struct StreamView: View {
                 .transition(.opacity.combined(with: .scale(scale: 0.98)))
         }
         .animation(.easeInOut(duration: 0.25), value: surfaceState.label)
+        .sheet(isPresented: $showSettings) {
+            SettingsView()
+        }
         .tint(AppColors.focusBlue)
         .onChange(of: timerService.isFocusing, initial: true) { _, focusing in
             if focusing {
@@ -66,9 +68,11 @@ struct StreamView: View {
     private var content: some View {
         switch surfaceState {
         case .idle:
-            IdleView(surfaceState: $surfaceState) { text in
+            IdleView(surfaceState: $surfaceState, onSubmitText: { text in
                 Task { await classify(text: text) }
-            }
+            }, onOpenSettings: {
+                showSettings = true
+            })
         case .recording:
             RecordingView(
                 onFinished: { url in Task { await processAudio(url: url) } },
@@ -89,7 +93,6 @@ struct StreamView: View {
             ConfirmationView(taskCount: tasks, thoughtCount: thoughts) { surfaceState = .idle }
         case .focus: FocusView(onClose: { surfaceState = .idle })
         case .journal: placeholder
-        case .settings: placeholder
         }
     }
 

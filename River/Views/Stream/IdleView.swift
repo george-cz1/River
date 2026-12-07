@@ -19,10 +19,17 @@ struct IdleView: View {
 
     /// Called with typed text for AI classification (Pro users).
     let onSubmitText: (String) -> Void
+    /// Called when the settings gear is tapped. StreamView presents SettingsView as a sheet.
+    let onOpenSettings: () -> Void
 
-    init(surfaceState: Binding<StreamView.SurfaceState>, onSubmitText: @escaping (String) -> Void = { _ in }) {
+    init(
+        surfaceState: Binding<StreamView.SurfaceState>,
+        onSubmitText: @escaping (String) -> Void = { _ in },
+        onOpenSettings: @escaping () -> Void = {}
+    ) {
         _surfaceState = surfaceState
         self.onSubmitText = onSubmitText
+        self.onOpenSettings = onOpenSettings
     }
 
     var body: some View {
@@ -56,7 +63,7 @@ struct IdleView: View {
             HStack {
                 Spacer()
                 Button {
-                    surfaceState = .settings
+                    onOpenSettings()
                 } label: {
                     Image(systemName: "gearshape")
                         .font(.system(size: 20, weight: .light))
