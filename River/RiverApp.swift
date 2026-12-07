@@ -13,17 +13,17 @@ struct RiverApp: App {
     var sharedModelContainer: ModelContainer = {
         do {
             let config = ModelConfiguration(cloudKitDatabase: .private("iCloud.com.george.river"))
-            let container = try ModelContainer(for: FocusTask.self, DeletedTask.self, SessionRecord.self, configurations: config)
+            let container = try ModelContainer(for: FocusTask.self, DeletedTask.self, SessionRecord.self, JournalEntry.self, configurations: config)
             print("✅ RiverApp: CloudKit ModelContainer created successfully")
             return container
         } catch {
             print("⚠️ RiverApp: CloudKit failed (\(error)), trying local storage")
             do {
-                return try ModelContainer(for: FocusTask.self, DeletedTask.self, SessionRecord.self)
+                return try ModelContainer(for: FocusTask.self, DeletedTask.self, SessionRecord.self, JournalEntry.self)
             } catch {
                 print("⚠️ RiverApp: Local storage failed (\(error)), using in-memory")
                 do {
-                    return try ModelContainer(for: FocusTask.self, DeletedTask.self, SessionRecord.self,
+                    return try ModelContainer(for: FocusTask.self, DeletedTask.self, SessionRecord.self, JournalEntry.self,
                                               configurations: ModelConfiguration(isStoredInMemoryOnly: true))
                 } catch {
                     fatalError("In-memory ModelContainer failed: \(error)")
