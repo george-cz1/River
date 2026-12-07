@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Single-surface root view. A state machine replaces the old tab navigation.
 struct StreamView: View {
@@ -27,6 +28,8 @@ struct StreamView: View {
     }
 
     @State private var surfaceState: SurfaceState = .idle
+    @Query(filter: #Predicate<FocusTask> { !$0.isCompleted }) private var openTasks: [FocusTask]
+    @State private var errorMessage: String?
     private var timerService = FocusTimerService.shared
 
     var body: some View {
@@ -47,15 +50,30 @@ struct StreamView: View {
         .onOpenURL { url in
             handleDeepLink(url)
         }
+        .alert("Something went wrong", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("OK") { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "")
+        }
     }
 
     @ViewBuilder
     private var content: some View {
         switch surfaceState {
         case .idle: IdleView(surfaceState: $surfaceState)
-        case .recording: placeholder
-        case .transcribing: placeholder
-        case .classifying: placeholder
+        case .recording:
+            RecordingView(
+                onFinished: { url in Task { await processAudio(url: url) } },
+                onCancel: { surfaceState = .idle },
+                onError: { message in fail(message) }
+            )
+        case .transcribing:
+            processingView(icon: "waveform", label: "Listening...")
+        case .classifying:
+            processingView(icon: "brain", label: "Sorting your thoughts...")
         case .reviewing: placeholder
         case .focus: placeholder
         case .journal: placeholder
@@ -65,6 +83,73 @@ struct StreamView: View {
 
     private var placeholder: some View {
         Text("State: \(surfaceState.label)")
+    }
+
+    private func processingView(icon: String, label: String) -> some View {
+        ZStack {
+            AppColors.background.ignoresSafeArea()
+            VStack(spacing: 20) {
+                Image(systemName: icon)
+                    .font(.system(size: 48))
+                    .foregroundStyle(AppColors.sage)
+                    .symbolEffect(.pulse)
+                Text(label)
+                    .font(AppFonts.headline)
+                    .foregroundStyle(AppColors.textPrimary)
+            }
+        }
+    }
+
+    // MARK: - Capture Pipeline
+
+    /// recording -> transcribing -> classifying -> reviewing
+    private func processAudio(url: URL) async {
+        surfaceState = .transcribing
+        do {
+            let transcript = try await AIPlanningService.shared.transcribe(audioFileURL: url)
+            try? FileManager.default.removeItem(at: url)
+            await classify(text: transcript)
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            fail(message(for: error))
+        }
+    }
+
+    /// Shared with the typed-text path (wired in a later integration step).
+    private func classify(text: String) async {
+        surfaceState = .classifying
+        do {
+            let result = try await AIPlanningService.shared.classifyDump(
+                brainDump: text,
+                context: makePlanningContext()
+            )
+            surfaceState = .reviewing(result)
+        } catch {
+            fail(message(for: error))
+        }
+    }
+
+    private func fail(_ message: String) {
+        errorMessage = message
+        surfaceState = .idle
+    }
+
+    private func message(for error: Error) -> String {
+        if let planError = error as? AIPlanningService.PlanningError {
+            return planError.errorDescription ?? "Something went wrong. Please try again."
+        }
+        return "Something went wrong. Please try again."
+    }
+
+    private func makePlanningContext() -> PlanningContext {
+        let hour = Calendar.current.component(.hour, from: Date())
+        let timeOfDay: String
+        switch hour {
+        case 5..<12: timeOfDay = "morning"
+        case 12..<17: timeOfDay = "afternoon"
+        default: timeOfDay = "evening"
+        }
+        return PlanningContext(existingTaskCount: openTasks.count, timeOfDay: timeOfDay)
     }
 
     // MARK: - Deep Links
