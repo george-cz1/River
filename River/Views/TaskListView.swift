@@ -1,7 +1,22 @@
 import SwiftUI
 import SwiftData
 
+/// Standalone task list screen (wraps the reusable content in a NavigationStack).
 struct TaskListView: View {
+    var body: some View {
+        NavigationStack {
+            TaskQueueContent()
+                .navigationTitle("Today")
+                .navigationBarTitleDisplayMode(.large)
+        }
+    }
+}
+
+/// Reusable task queue content (add, complete, focus, delete, swipe actions).
+/// Embeddable in a sheet or a NavigationStack. `onTaskFocused` fires after a task starts focus.
+struct TaskQueueContent: View {
+    var onTaskFocused: (() -> Void)? = nil
+
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\FocusTask.sortOrder), SortDescriptor(\FocusTask.createdAt)])
     private var tasks: [FocusTask]
@@ -31,8 +46,7 @@ struct TaskListView: View {
     var completedTasks: [FocusTask] { tasks.filter { $0.isCompleted } }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
+        ScrollView {
                 VStack(spacing: 20) {
                     // Focus Card (always visible)
                     focusCard
@@ -64,8 +78,6 @@ struct TaskListView: View {
                 .padding(.top, 20)
             }
             .background(AppColors.background)
-            .navigationTitle("Today")
-            .navigationBarTitleDisplayMode(.large)
             .sheet(isPresented: $showingProUpgrade) {
                 ProUpgradeView()
             }
@@ -75,7 +87,6 @@ struct TaskListView: View {
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
                 timerService.handleAppBackground()
             }
-        }
     }
 
     // MARK: - Focus Card
@@ -253,6 +264,7 @@ struct TaskListView: View {
 
     private func focusTask(_ task: FocusTask) {
         timerService.startFocus(taskTitle: task.title)
+        onTaskFocused?()
     }
 
     private func unfocusTask(_ task: FocusTask) {

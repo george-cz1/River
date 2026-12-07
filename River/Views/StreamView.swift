@@ -87,7 +87,7 @@ struct StreamView: View {
             )
         case .confirming(let tasks, let thoughts):
             ConfirmationView(taskCount: tasks, thoughtCount: thoughts) { surfaceState = .idle }
-        case .focus: placeholder
+        case .focus: FocusView(onClose: { surfaceState = .idle })
         case .journal: placeholder
         case .settings: placeholder
         }

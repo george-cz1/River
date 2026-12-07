@@ -4,18 +4,34 @@ struct FocusView: View {
     @State private var timerService = FocusTimerService.shared
     @State private var timerScale: CGFloat = 1.0
     @State private var previousCompletedCount = 0
+    @State private var showQuickDump = false
+    @State private var showTaskQueue = false
+
+    /// Called when the user leaves the focus surface while no session is active.
+    var onClose: () -> Void = {}
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if timerService.isFocusing {
-                    activeTimerView
-                } else {
-                    noFocusState
-                }
+        Group {
+            if timerService.isFocusing {
+                activeTimerView
+            } else {
+                noFocusState
             }
-            .navigationTitle("Focus")
-            .navigationBarTitleDisplayMode(.inline)
+        }
+        .sheet(isPresented: $showQuickDump) {
+            QuickDumpSheet()
+        }
+        .sheet(isPresented: $showTaskQueue) {
+            NavigationStack {
+                TaskQueueContent(onTaskFocused: { showTaskQueue = false })
+                    .navigationTitle("Tasks")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Done") { showTaskQueue = false }
+                        }
+                    }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
             timerService.handleAppForeground()
@@ -57,6 +73,12 @@ struct FocusView: View {
 
                 // Controls
                 controlButtons
+
+                // Quick Dump + Tasks
+                HStack(spacing: 12) {
+                    secondaryButton(title: "Quick Dump", icon: "square.and.pencil") { showQuickDump = true }
+                    secondaryButton(title: "Tasks", icon: "list.bullet") { showTaskQueue = true }
+                }
 
                 // End focus
                 Button("End Focus") {
@@ -204,14 +226,33 @@ struct FocusView: View {
     // MARK: - No Focus State
 
     private var noFocusState: some View {
-        EmptyStateView(
-            icon: "scope",
-            title: "No active focus session",
-            subtitle: "Go to Tasks and tap the focus button on a task to begin",
-            iconSize: 56
-        )
+        VStack(spacing: 24) {
+            EmptyStateView(
+                icon: "scope",
+                title: "No active focus session",
+                subtitle: "Pick a task from your queue to begin",
+                iconSize: 56
+            )
+            HStack(spacing: 12) {
+                secondaryButton(title: "Tasks", icon: "list.bullet") { showTaskQueue = true }
+                secondaryButton(title: "Back", icon: "chevron.left") { onClose() }
+            }
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppColors.background)
+    }
+
+    private func secondaryButton(title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .font(AppFonts.caption)
+                .foregroundStyle(AppColors.sage)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(AppColors.sageSoft)
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Helpers

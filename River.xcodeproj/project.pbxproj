@@ -23,6 +23,7 @@
 		1284034502E7CB529ED97497 /* TimeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBC0817DB954337D31D5F1D /* TimeFormatter.swift */; };
 		132DA893BC4800DE8098D10B /* Nunito-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1A2D1938BFF6FAA8D1B74FE /* Nunito-SemiBold.ttf */; };
 		14E0E0B756030882030031BF /* RiverWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD085631F6F2E9408B680304 /* RiverWidgetBundle.swift */; };
+		16CB4ACE9FFB4CECC95F3E8E /* ConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE9EEEA4893673B71C0D0598 /* ConfirmationView.swift */; };
 		19A0B6D1451BC321CEEC60E7 /* ThemePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D9FCA9BAE94661677DBCF01 /* ThemePickerView.swift */; };
 		1D382FC0B1DC96B74785F79C /* LiveActivityServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CFA0A48ECF614AB0BC27C6 /* LiveActivityServiceProtocol.swift */; };
 		1FD05A9382BD95A3FF48162C /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9205B7443CF31E3C20A81DD1 /* HistoryView.swift */; };
@@ -93,6 +94,7 @@
 		7D5664ACDB415E486878EE9A /* StreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 700FE4EADF0F1DEFA11724C3 /* StreamView.swift */; };
 		8377DAD0CCEAA4A44074CD9D /* TimeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBC0817DB954337D31D5F1D /* TimeFormatter.swift */; };
 		8661654F6C57543699ADF034 /* LiveActivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A894ABE15E9B311833F380E5 /* LiveActivityService.swift */; };
+		8B8E619DDEFF1BCD06FB95C4 /* QuickDumpSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E14C2953EE4501377B9F506 /* QuickDumpSheet.swift */; };
 		8C739B883A5138C20828CF00 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8576B69ECF69B885E8B08EC6 /* SharedComponents.swift */; };
 		901C160BAE060A4722FDAF4B /* temple-bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = 36238522479BCEE50769FE93 /* temple-bell.wav */; };
 		9094C9A969FFB3CF25BE11CE /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A83FC674E5E513628CCAB5D /* ShieldConfigurationExtension.swift */; };
@@ -140,6 +142,7 @@
 		CF2CF62F019EB9B741F3713E /* AppBlockingServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B85E15633C7F460F0123D9E /* AppBlockingServiceProtocol.swift */; };
 		CF9588672CCA2FCFAB6DE5B1 /* AIPlanningService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0532F410926026DCBB44068D /* AIPlanningService.swift */; };
 		D2FF3D4D58F0A6D400489250 /* ThoughtType.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECBFD05BE7C4B47BF283CBCC /* ThoughtType.swift */; };
+		D344D52737DEB7786B4C4E41 /* ReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E813680807966C198F8B1BC7 /* ReviewView.swift */; };
 		D6D198F0905FF76B78DBDE71 /* DeletedTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8813BF6CF86EDA8CF366D1AD /* DeletedTask.swift */; };
 		D7876DDACED82705536D0849 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514817A853B8AB3908DC1709 /* Constants.swift */; };
 		D7DBEDAD480669C2BCE90C49 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7211A0F751D58A962322E6 /* AppGroup.swift */; };
@@ -292,6 +295,7 @@
 		934611B0EE93485FFB9210AE /* SoundSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundSettingsView.swift; sourceTree = "<group>"; };
 		96B82160711D2AD1CBE1E4A3 /* WatchTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTimerView.swift; sourceTree = "<group>"; };
 		9D9FCA9BAE94661677DBCF01 /* ThemePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePickerView.swift; sourceTree = "<group>"; };
+		9E14C2953EE4501377B9F506 /* QuickDumpSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickDumpSheet.swift; sourceTree = "<group>"; };
 		A1A2D1938BFF6FAA8D1B74FE /* Nunito-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Nunito-SemiBold.ttf"; sourceTree = "<group>"; };
 		A68FDB35CF7F863A93938BF6 /* CircularTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircularTimerView.swift; sourceTree = "<group>"; };
 		A88907FB8F6CB47279FBCB45 /* TaskRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRowView.swift; sourceTree = "<group>"; };
@@ -321,10 +325,12 @@
 		D317EE00D23399037B6BF1B1 /* gentle-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "gentle-chime.wav"; sourceTree = "<group>"; };
 		D8F3BA9DE45BE042244FA620 /* RiverDeviceActivityMonitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiverDeviceActivityMonitor.entitlements; sourceTree = "<group>"; };
 		E44EAE902A0CDA37D4C341DD /* MacDurationPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDurationPickerSheet.swift; sourceTree = "<group>"; };
+		E813680807966C198F8B1BC7 /* ReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewView.swift; sourceTree = "<group>"; };
 		EBD52D357167B6A5F06FA7F2 /* DurationPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DurationPickerSheet.swift; sourceTree = "<group>"; };
 		EC7211A0F751D58A962322E6 /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
 		ECB6C91C9C587EED3C589930 /* MacTaskListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTaskListView.swift; sourceTree = "<group>"; };
 		ECBFD05BE7C4B47BF283CBCC /* ThoughtType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThoughtType.swift; sourceTree = "<group>"; };
+		EE9EEEA4893673B71C0D0598 /* ConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmationView.swift; sourceTree = "<group>"; };
 		F1812292EC9E1A0892E91E81 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FEE3FE9183099D3584F60E7F /* AppBlockingAuthorizationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBlockingAuthorizationService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -376,8 +382,11 @@
 		087CD45C7E5F3BDA4560A05C /* Stream */ = {
 			isa = PBXGroup;
 			children = (
+				EE9EEEA4893673B71C0D0598 /* ConfirmationView.swift */,
 				7879BEE90BD36F650A513A7E /* IdleView.swift */,
+				9E14C2953EE4501377B9F506 /* QuickDumpSheet.swift */,
 				27D378E710E217D06A8ABE7D /* RecordingView.swift */,
+				E813680807966C198F8B1BC7 /* ReviewView.swift */,
 			);
 			path = Stream;
 			sourceTree = "<group>";
@@ -971,6 +980,7 @@
 				05796F7CC153777FD8C002E6 /* CircleButton.swift in Sources */,
 				A60C77244D3F936F207FF263 /* CircularTimerView.swift in Sources */,
 				277963D1E9A2B8986239B87C /* CloudSettingsManager.swift in Sources */,
+				16CB4ACE9FFB4CECC95F3E8E /* ConfirmationView.swift in Sources */,
 				2B19D867E1EB1EA431C47571 /* Constants.swift in Sources */,
 				7B8CC8C4F6B20E3C38F8265D /* ContentView.swift in Sources */,
 				F5398E9732758B49DA948C1C /* CycleDot.swift in Sources */,
@@ -994,7 +1004,9 @@
 				3E356A6B2F7A58BDD59EE7B8 /* PlatformCapabilities.swift in Sources */,
 				080F74EF6A206EF7ADD9ED7C /* ProUpgradeView.swift in Sources */,
 				0DC08140C04FEB05ABCA2E0A /* PurchaseManager.swift in Sources */,
+				8B8E619DDEFF1BCD06FB95C4 /* QuickDumpSheet.swift in Sources */,
 				64473C8B4FCBDD139C13CCFD /* RecordingView.swift in Sources */,
+				D344D52737DEB7786B4C4E41 /* ReviewView.swift in Sources */,
 				ED1809CC48A4CAD9588FAE49 /* RiverApp.swift in Sources */,
 				45F5B1D49938D556E41D36D3 /* SessionHistoryService.swift in Sources */,
 				C8A832EA230BF5837FFA33B5 /* SessionRecord.swift in Sources */,
