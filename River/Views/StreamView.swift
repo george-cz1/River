@@ -9,6 +9,7 @@ struct StreamView: View {
         case transcribing
         case classifying
         case reviewing(ClassificationResult)
+        case confirming(tasks: Int, thoughts: Int)
         case focus
         case journal
         case settings
@@ -20,6 +21,7 @@ struct StreamView: View {
             case .transcribing: "transcribing"
             case .classifying: "classifying"
             case .reviewing: "reviewing"
+            case .confirming: "confirming"
             case .focus: "focus"
             case .journal: "journal"
             case .settings: "settings"
@@ -77,7 +79,14 @@ struct StreamView: View {
             processingView(icon: "waveform", label: "Listening...")
         case .classifying:
             processingView(icon: "brain", label: "Sorting your thoughts...")
-        case .reviewing: placeholder
+        case .reviewing(let result):
+            ReviewView(
+                result: result,
+                onSaved: { tasks, thoughts in surfaceState = .confirming(tasks: tasks, thoughts: thoughts) },
+                onDiscard: { surfaceState = .idle }
+            )
+        case .confirming(let tasks, let thoughts):
+            ConfirmationView(taskCount: tasks, thoughtCount: thoughts) { surfaceState = .idle }
         case .focus: placeholder
         case .journal: placeholder
         case .settings: placeholder
