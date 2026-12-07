@@ -12,6 +12,7 @@ struct StreamView: View {
         case confirming(tasks: Int, thoughts: Int)
         case focus
         case journal
+        case unblocking
 
         var label: String {
             switch self {
@@ -23,6 +24,7 @@ struct StreamView: View {
             case .confirming: "confirming"
             case .focus: "focus"
             case .journal: "journal"
+            case .unblocking: "unblocking"
             }
         }
     }
@@ -99,6 +101,11 @@ struct StreamView: View {
             ConfirmationView(taskCount: tasks, thoughtCount: thoughts) { surfaceState = .idle }
         case .focus: FocusView(onClose: { surfaceState = .idle })
         case .journal: JournalStreamView(onClose: { surfaceState = .idle })
+        case .unblocking:
+            UnblockView(
+                onClose: { surfaceState = .idle },
+                onFinished: { tasks, thoughts in surfaceState = .confirming(tasks: tasks, thoughts: thoughts) }
+            )
         }
     }
 

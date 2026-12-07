@@ -95,6 +95,42 @@ enum PlanningPromptBuilder {
         """
     }
 
+    /// Marker returned as the "question" when Unblock Mode should end.
+    static let unblockDoneMarker = "[DONE]"
+
+    /// Prompt for Unblock Mode: one short question at a time, following the user's train of thought.
+    /// `thread` alternates "Q: ..." and "A: ..." lines. Responds with JSON `{"question": "..."}`.
+    static func unblockPrompt(thread: [String], context: PlanningContext) -> String {
+        let transcript = thread.isEmpty ? "(no exchanges yet)" : thread.joined(separator: "\n")
+        return """
+        You are a gentle thinking partner for someone with ADHD whose mind feels foggy or stuck. Ask ONE short, specific question that draws out what is on their mind.
+
+        ## Rules:
+
+        1. ONE QUESTION, under 15 words. No preamble, no commentary.
+        2. BE SPECIFIC: never ask vague questions like "How are you feeling?". Prefer concrete prompts like "Is there anything you've been putting off?" or "What's one thing nagging at you?"
+        3. TIME OF DAY: \(unblockTimeFocus(context))
+        4. FOLLOW THEIR THREAD: build on what they just said instead of following a fixed script. Never repeat a question already asked.
+        5. WRAP UP: after 3-5 exchanges, or if the user says they are done, set the question to exactly "\(unblockDoneMarker)".
+
+        ## Conversation so far:
+
+        \(transcript)
+
+        ## Response format (JSON only, no prose before or after):
+
+        {"question": "string"}
+        """
+    }
+
+    private static func unblockTimeFocus(_ context: PlanningContext) -> String {
+        switch context.timeOfDay {
+        case "morning": return "It is morning: lean toward intentions and planning the day."
+        case "afternoon": return "It is afternoon: lean toward what is in the way and what needs finishing."
+        default: return "It is evening: lean toward reflection and releasing what is on their mind."
+        }
+    }
+
     private static func energyContext(_ context: PlanningContext) -> String {
         switch context.timeOfDay {
         case "morning":

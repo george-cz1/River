@@ -131,6 +131,36 @@ final class AIPlanningService {
         #endif
     }
 
+    /// Returns the next Unblock Mode question given the thread so far ("Q: ..." / "A: ..." lines),
+    /// or `PlanningPromptBuilder.unblockDoneMarker` when the session is complete.
+    func unblockQuestion(thread: [String], context: PlanningContext) async throws -> String {
+        #if DEBUG
+        try await Task.sleep(for: .seconds(1))
+        let answers = thread.filter { $0.hasPrefix("A:") }.count
+        let questions = [
+            "Is there anything you've been putting off?",
+            "What's one thing nagging at you right now?",
+            "What would make today feel like a win?",
+            "Anything you're worried about but haven't said out loud?"
+        ]
+        return answers < questions.count ? questions[answers] : PlanningPromptBuilder.unblockDoneMarker
+        #else
+        let data = try await callClaude(
+            brainDump: thread.joined(separator: "\n"),
+            context: context,
+            systemPrompt: PlanningPromptBuilder.unblockPrompt(thread: thread, context: context)
+        )
+        if let decoded = try? JSONDecoder().decode(UnblockResponse.self, from: data) {
+            return decoded.question.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        guard let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty else {
+            throw PlanningError.invalidResponse
+        }
+        return text
+        #endif
+    }
+
     // MARK: - Network (Release)
 
     private func performTranscription(audioFileURL: URL) async throws -> String {
@@ -263,6 +293,10 @@ final class AIPlanningService {
 
 private struct TranscriptResponse: Decodable {
     let text: String
+}
+
+private struct UnblockResponse: Decodable {
+    let question: String
 }
 
 private struct PlanRequestBody: Encodable {

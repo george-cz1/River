@@ -95,6 +95,7 @@
 		761D636B071538FADB63ED4F /* AudioRecordingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01862119185F631C47588F6A /* AudioRecordingService.swift */; };
 		7862AE43C100276D39EC1E46 /* Configuration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 290F5B3F07E5962834BF13E7 /* Configuration.storekit */; };
 		7869D030148EFDFD62CF05C8 /* MacMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 849F171B346B7A0381D896A9 /* MacMainView.swift */; };
+		786CD1D968EBC180F2345392 /* UnblockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C83AAE251568FE1F0C00D3 /* UnblockView.swift */; };
 		7B8CC8C4F6B20E3C38F8265D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0910AB972AAB3195E0301F0 /* ContentView.swift */; };
 		7D5664ACDB415E486878EE9A /* StreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 700FE4EADF0F1DEFA11724C3 /* StreamView.swift */; };
 		7DE82954D55F312178492182 /* TaskBreakdownSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F84CAD23D590B925DA98B7 /* TaskBreakdownSheet.swift */; };
@@ -344,6 +345,7 @@
 		D317EE00D23399037B6BF1B1 /* gentle-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "gentle-chime.wav"; sourceTree = "<group>"; };
 		D8F3BA9DE45BE042244FA620 /* RiverDeviceActivityMonitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiverDeviceActivityMonitor.entitlements; sourceTree = "<group>"; };
 		E44EAE902A0CDA37D4C341DD /* MacDurationPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDurationPickerSheet.swift; sourceTree = "<group>"; };
+		E6C83AAE251568FE1F0C00D3 /* UnblockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnblockView.swift; sourceTree = "<group>"; };
 		E813680807966C198F8B1BC7 /* ReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewView.swift; sourceTree = "<group>"; };
 		EBD52D357167B6A5F06FA7F2 /* DurationPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DurationPickerSheet.swift; sourceTree = "<group>"; };
 		EC7211A0F751D58A962322E6 /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
@@ -407,6 +409,7 @@
 				27D378E710E217D06A8ABE7D /* RecordingView.swift */,
 				E813680807966C198F8B1BC7 /* ReviewView.swift */,
 				02F84CAD23D590B925DA98B7 /* TaskBreakdownSheet.swift */,
+				E6C83AAE251568FE1F0C00D3 /* UnblockView.swift */,
 			);
 			path = Stream;
 			sourceTree = "<group>";
@@ -1070,6 +1073,7 @@
 				66613A31E331F4EDAA50F84E /* TimerPhase.swift in Sources */,
 				6CCE7F63234F31F9C59CF451 /* TimerState.swift in Sources */,
 				3E167D48468F0103C144AC2F /* TransitionSound.swift in Sources */,
+				786CD1D968EBC180F2345392 /* UnblockView.swift in Sources */,
 				AD6A452DCE9BBB1F1FA490EF /* WatchConnectivityService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

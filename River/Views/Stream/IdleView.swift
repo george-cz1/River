@@ -114,7 +114,7 @@ struct IdleView: View {
                     }
                     if purchaseManager.isPro {
                         Button("Help me think") {
-                            // Unblock mode: deferred to a later task.
+                            surfaceState = .unblocking
                         }
                     }
                 }
