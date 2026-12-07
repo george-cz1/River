@@ -16,6 +16,8 @@ struct UnblockView: View {
     @State private var taskCount = 0
     @State private var thoughtCount = 0
     @State private var errorMessage: String?
+    @State private var fetchFailed = false
+    @State private var finishRequested = false
     @FocusState private var inputFocused: Bool
 
     private var canSend: Bool {
@@ -37,14 +39,6 @@ struct UnblockView: View {
             .padding(.bottom, 16)
         }
         .task { await fetchFirstQuestion() }
-        .alert("Something went wrong", isPresented: Binding(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
-        )) {
-            Button("OK") { errorMessage = nil }
-        } message: {
-            Text(errorMessage ?? "")
-        }
     }
 
     // MARK: - Subviews
@@ -62,7 +56,6 @@ struct UnblockView: View {
             Button("Done") { finish() }
                 .font(AppFonts.body)
                 .foregroundStyle(AppColors.sage)
-                .disabled(isWorking)
         }
     }
 
@@ -94,6 +87,18 @@ struct UnblockView: View {
 
             if isWorking {
                 ProgressView().tint(AppColors.sage)
+            }
+
+            if fetchFailed, !isWorking {
+                VStack(spacing: 12) {
+                    Text(errorMessage ?? "Something went wrong. Please try again.")
+                        .font(AppFonts.caption)
+                        .foregroundStyle(AppColors.textSecondary)
+                        .multilineTextAlignment(.center)
+                    Button("Retry") { retry() }
+                        .font(AppFonts.body)
+                        .foregroundStyle(AppColors.sage)
+                }
             }
         }
         .animation(.easeInOut(duration: 0.25), value: currentQuestion)
@@ -130,18 +135,65 @@ struct UnblockView: View {
         PlanningContext.current(openTaskCount: openTasks.count)
     }
 
-    private func fetchFirstQuestion() async {
-        guard currentQuestion == nil, thread.isEmpty else { return }
-        isWorking = true
-        defer { isWorking = false }
+    private enum NextStep {
+        case question(String)
+        case done
+        case failed
+    }
+
+    private func fetchNext() async -> NextStep {
         do {
-            let q = try await AIPlanningService.shared.unblockQuestion(thread: [], context: context())
-            currentQuestion = q == PlanningPromptBuilder.unblockDoneMarker ? "What's on your mind?" : q
-            inputFocused = true
+            let next = try await AIPlanningService.shared.unblockQuestion(thread: thread, context: context())
+            let trimmed = next.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.range(of: PlanningPromptBuilder.unblockDoneMarker, options: .caseInsensitive) != nil {
+                return .done
+            }
+            return trimmed.isEmpty ? .failed : .question(trimmed)
         } catch {
             errorMessage = message(for: error)
-            onClose()
+            return .failed
         }
+    }
+
+    /// Applies a fetch result. Returns true when the session should end.
+    private func apply(_ step: NextStep) -> Bool {
+        switch step {
+        case .question(let q):
+            currentQuestion = q
+            inputFocused = true
+            return false
+        case .done:
+            if thread.isEmpty {
+                currentQuestion = "What's on your mind?"
+                inputFocused = true
+                return false
+            }
+            return true
+        case .failed:
+            if errorMessage == nil { errorMessage = "Something went wrong. Please try again." }
+            fetchFailed = true
+            return false
+        }
+    }
+
+    private func fetchFirstQuestion() async {
+        guard currentQuestion == nil, thread.isEmpty, !isWorking else { return }
+        await loadNext()
+    }
+
+    /// Retry after a failed fetch (first question or mid-session). The view stays put; Done still
+    /// saves whatever has been captured.
+    private func retry() {
+        Task { await loadNext() }
+    }
+
+    private func loadNext() async {
+        fetchFailed = false
+        errorMessage = nil
+        isWorking = true
+        let step = await fetchNext()
+        isWorking = false
+        if apply(step) || finishRequested { performFinish() }
     }
 
     private func submit() {
@@ -151,27 +203,17 @@ struct UnblockView: View {
         thread.append("Q: \(question)")
         thread.append("A: \(text)")
         currentQuestion = nil
+        fetchFailed = false
+        errorMessage = nil
         isWorking = true
 
-        let snapshot = thread
         Task {
             // Classify the answer into the stream while the next question is fetched.
             async let classification: Void = classifyAndSave(text)
-            var next: String?
-            do {
-                next = try await AIPlanningService.shared.unblockQuestion(thread: snapshot, context: context())
-            } catch {
-                errorMessage = message(for: error)
-            }
+            let step = await fetchNext()
             await classification
             isWorking = false
-
-            if let next, next != PlanningPromptBuilder.unblockDoneMarker, !next.isEmpty {
-                currentQuestion = next
-                inputFocused = true
-            } else {
-                finish()
-            }
+            if apply(step) || finishRequested { performFinish() }
         }
     }
 
@@ -197,8 +239,17 @@ struct UnblockView: View {
         try? modelContext.save()
     }
 
+    /// Done tapped: finish now, or as soon as in-flight work completes.
     private func finish() {
-        guard !isWorking else { return }
+        if isWorking {
+            finishRequested = true
+        } else {
+            performFinish()
+        }
+    }
+
+    private func performFinish() {
+        finishRequested = false
         if taskCount + thoughtCount == 0 {
             onClose()
         } else {

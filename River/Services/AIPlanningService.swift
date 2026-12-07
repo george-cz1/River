@@ -157,6 +157,9 @@ final class AIPlanningService {
               !text.isEmpty else {
             throw PlanningError.invalidResponse
         }
+        // Reject raw JSON (e.g. an unexpected proxy payload), but allow a bare done marker.
+        let isDone = text.range(of: PlanningPromptBuilder.unblockDoneMarker, options: .caseInsensitive) != nil
+        if !isDone, text.hasPrefix("{") || text.hasPrefix("[") { throw PlanningError.invalidResponse }
         return text
         #endif
     }
