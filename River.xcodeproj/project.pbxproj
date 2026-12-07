@@ -63,6 +63,7 @@
 		45D404DBD90717A5DB0D315F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A035FEBB78ED3BC67F03735 /* SettingsView.swift */; };
 		45F5B1D49938D556E41D36D3 /* SessionHistoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 654E93C785AEEDF75EA72F28 /* SessionHistoryService.swift */; };
 		46BE7AC26C13BF86A1815ACC /* FocusTimerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B38529EEC58C1AA33A98F5D2 /* FocusTimerService.swift */; };
+		48A9CF508434DEA25943AD10 /* CaptureWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EEC69ED417CCF6D3169842E /* CaptureWidget.swift */; };
 		4A3C0E9E706067CA3BA55E05 /* AppBlockingSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B9B0B62C4311C7DC814770 /* AppBlockingSettingsView.swift */; };
 		4A40AA8182301D02886A49D7 /* FocusTimerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B38529EEC58C1AA33A98F5D2 /* FocusTimerService.swift */; };
 		4BF17BF4176C866B54FBE417 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 264C468807D8DA4CC1272FB8 /* Assets.xcassets */; };
@@ -273,6 +274,7 @@
 		56E0680CF3D06D0F3A6B9F72 /* FocusLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusLiveActivity.swift; sourceTree = "<group>"; };
 		58BE0C407EFFA4C28B648D9C /* WatchConnectivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WatchConnectivity.framework; path = System/Library/Frameworks/WatchConnectivity.framework; sourceTree = SDKROOT; };
 		59F4B6AA7EBDEB03AD9EAE64 /* JournalEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalEntry.swift; sourceTree = "<group>"; };
+		5EEC69ED417CCF6D3169842E /* CaptureWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureWidget.swift; sourceTree = "<group>"; };
 		60C53E34E633B8ED493C5DE9 /* RiverShieldConfiguration.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiverShieldConfiguration.entitlements; sourceTree = "<group>"; };
 		647689191A4F319C2B628D52 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		647706303FB55B8E22E3928D /* DeletedTasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeletedTasksView.swift; sourceTree = "<group>"; };
@@ -695,6 +697,7 @@
 			isa = PBXGroup;
 			children = (
 				264C468807D8DA4CC1272FB8 /* Assets.xcassets */,
+				5EEC69ED417CCF6D3169842E /* CaptureWidget.swift */,
 				56E0680CF3D06D0F3A6B9F72 /* FocusLiveActivity.swift */,
 				557AAA4A0EB26C2F554601CB /* Info.plist */,
 				6FDE95CF0E9068054C4AA59B /* RiverWidget.entitlements */,
@@ -978,6 +981,7 @@
 				AB450E446345CCCEA5BFAA15 /* AppBlockingServiceProtocol.swift in Sources */,
 				D7DBEDAD480669C2BCE90C49 /* AppGroup.swift in Sources */,
 				61C5B9E43D609445D7C2E577 /* AppTheme.swift in Sources */,
+				48A9CF508434DEA25943AD10 /* CaptureWidget.swift in Sources */,
 				D7876DDACED82705536D0849 /* Constants.swift in Sources */,
 				B7E3DC6E6BF1DC3498B353DC /* DumpThoughtIntent.swift in Sources */,
 				271D94C8D3FDAC8EFD7DEC43 /* FeedbackServiceProtocol.swift in Sources */,
