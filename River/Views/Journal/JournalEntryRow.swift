@@ -6,6 +6,7 @@ struct JournalEntryRow: View {
     let entry: JournalEntry
     @Environment(\.modelContext) private var modelContext
     @State private var isExpanded = false
+    @State private var isReclassifying = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -51,6 +52,16 @@ struct JournalEntryRow: View {
                 }
                 .tint(AppColors.sage)
             }
+        }
+        .contextMenu {
+            Button {
+                isReclassifying = true
+            } label: {
+                Label("Reclassify", systemImage: "tag")
+            }
+        }
+        .sheet(isPresented: $isReclassifying) {
+            ReclassifySheet(entry: entry)
         }
     }
 

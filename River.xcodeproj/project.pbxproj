@@ -15,6 +15,7 @@
 		061BEA81D94EFF9117A395FA /* StatCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C923BC32E8A70438F7C3A21 /* StatCard.swift */; };
 		063641668B237D6515071665 /* JournalEntryRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BBB29990584FD7B2D759274 /* JournalEntryRow.swift */; };
 		080F74EF6A206EF7ADD9ED7C /* ProUpgradeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47695A2E2472E3D87A14C25A /* ProUpgradeView.swift */; };
+		0A206173721EBE8A900CF2CC /* ReclassifySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69633C5E4731EC8105F16DD5 /* ReclassifySheet.swift */; };
 		0BFD7F63C0A37039B826F17B /* WatchTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96B82160711D2AD1CBE1E4A3 /* WatchTimerView.swift */; };
 		0C88A01E68BE43DBF9EB4C56 /* FeedbackServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02ADD97C4AD2EB2750BB8779 /* FeedbackServiceProtocol.swift */; };
 		0D8694F019DF51B533B07E69 /* RiverShieldAction.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3AB03167EB1F4021FB289BD0 /* RiverShieldAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -268,6 +269,7 @@
 		647689191A4F319C2B628D52 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		647706303FB55B8E22E3928D /* DeletedTasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeletedTasksView.swift; sourceTree = "<group>"; };
 		654E93C785AEEDF75EA72F28 /* SessionHistoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionHistoryService.swift; sourceTree = "<group>"; };
+		69633C5E4731EC8105F16DD5 /* ReclassifySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReclassifySheet.swift; sourceTree = "<group>"; };
 		69D6B4EFD072381EC78EFF43 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		6C923BC32E8A70438F7C3A21 /* StatCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatCard.swift; sourceTree = "<group>"; };
 		6D5BB308FBDC57E52CEC8E06 /* MacSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSettingsView.swift; sourceTree = "<group>"; };
@@ -637,6 +639,7 @@
 			children = (
 				9BBB29990584FD7B2D759274 /* JournalEntryRow.swift */,
 				A4F778C1686627210DC60A54 /* JournalStreamView.swift */,
+				69633C5E4731EC8105F16DD5 /* ReclassifySheet.swift */,
 			);
 			path = Journal;
 			sourceTree = "<group>";
@@ -1021,6 +1024,7 @@
 				080F74EF6A206EF7ADD9ED7C /* ProUpgradeView.swift in Sources */,
 				0DC08140C04FEB05ABCA2E0A /* PurchaseManager.swift in Sources */,
 				8B8E619DDEFF1BCD06FB95C4 /* QuickDumpSheet.swift in Sources */,
+				0A206173721EBE8A900CF2CC /* ReclassifySheet.swift in Sources */,
 				64473C8B4FCBDD139C13CCFD /* RecordingView.swift in Sources */,
 				D344D52737DEB7786B4C4E41 /* ReviewView.swift in Sources */,
 				ED1809CC48A4CAD9588FAE49 /* RiverApp.swift in Sources */,
