@@ -1,17 +1,6 @@
 import SwiftUI
 import SwiftData
 
-/// Standalone task list screen (wraps the reusable content in a NavigationStack).
-struct TaskListView: View {
-    var body: some View {
-        NavigationStack {
-            TaskQueueContent()
-                .navigationTitle("Today")
-                .navigationBarTitleDisplayMode(.large)
-        }
-    }
-}
-
 /// Reusable task queue content (add, complete, focus, delete, swipe actions).
 /// Embeddable in a sheet or a NavigationStack. `onTaskFocused` fires after a task starts focus.
 struct TaskQueueContent: View {

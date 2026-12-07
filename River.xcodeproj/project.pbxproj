@@ -41,7 +41,6 @@
 		2B19D867E1EB1EA431C47571 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514817A853B8AB3908DC1709 /* Constants.swift */; };
 		2B7AC33FC33277AA34C05750 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7211A0F751D58A962322E6 /* AppGroup.swift */; };
 		2D40A9B43614888630C1BAFE /* DumpThoughtIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7DB336E3981D3CF87D56BF /* DumpThoughtIntent.swift */; };
-		2DA2EA8FA96F9BC839C16E1D /* PlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D4F286CDA654FFCCC908DE5 /* PlanView.swift */; };
 		30B64BD3953F350B3988B5E4 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514817A853B8AB3908DC1709 /* Constants.swift */; };
 		32FA750D74BF8CB95D36295E /* LiveActivityServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CFA0A48ECF614AB0BC27C6 /* LiveActivityServiceProtocol.swift */; };
 		34D966C824B7D90A04876D23 /* JournalEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F4B6AA7EBDEB03AD9EAE64 /* JournalEntry.swift */; };
@@ -248,7 +247,6 @@
 		157790190B4418B9824CBCB6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		1741BCD16871DD7800087E98 /* ThoughtClassificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThoughtClassificationService.swift; sourceTree = "<group>"; };
 		1C9B83F0235B0ADA68596377 /* TimerPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerPhase.swift; sourceTree = "<group>"; };
-		1D4F286CDA654FFCCC908DE5 /* PlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanView.swift; sourceTree = "<group>"; };
 		222AB40E635E5A6B322EA8A9 /* PlanningPromptBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningPromptBuilder.swift; sourceTree = "<group>"; };
 		22CFA0A48ECF614AB0BC27C6 /* LiveActivityServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityServiceProtocol.swift; sourceTree = "<group>"; };
 		236E523097722123205AB7A0 /* CircleButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleButton.swift; sourceTree = "<group>"; };
@@ -555,7 +553,6 @@
 				EBD52D357167B6A5F06FA7F2 /* DurationPickerSheet.swift */,
 				BB252DACB7002300D70A5028 /* FocusView.swift */,
 				9205B7443CF31E3C20A81DD1 /* HistoryView.swift */,
-				1D4F286CDA654FFCCC908DE5 /* PlanView.swift */,
 				47695A2E2472E3D87A14C25A /* ProUpgradeView.swift */,
 				3A035FEBB78ED3BC67F03735 /* SettingsView.swift */,
 				934611B0EE93485FFB9210AE /* SoundSettingsView.swift */,
@@ -1044,7 +1041,6 @@
 				42E6DC87EACCE9D16870628C /* JournalStreamView.swift in Sources */,
 				8661654F6C57543699ADF034 /* LiveActivityService.swift in Sources */,
 				32FA750D74BF8CB95D36295E /* LiveActivityServiceProtocol.swift in Sources */,
-				2DA2EA8FA96F9BC839C16E1D /* PlanView.swift in Sources */,
 				ED1CD9C0743D2935AC6EBF14 /* PlanningPromptBuilder.swift in Sources */,
 				3E356A6B2F7A58BDD59EE7B8 /* PlatformCapabilities.swift in Sources */,
 				080F74EF6A206EF7ADD9ED7C /* ProUpgradeView.swift in Sources */,
