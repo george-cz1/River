@@ -40,6 +40,7 @@
 		28A32EB49FB38BEF4C1996FF /* StatCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C923BC32E8A70438F7C3A21 /* StatCard.swift */; };
 		2B19D867E1EB1EA431C47571 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514817A853B8AB3908DC1709 /* Constants.swift */; };
 		2B7AC33FC33277AA34C05750 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7211A0F751D58A962322E6 /* AppGroup.swift */; };
+		2D40A9B43614888630C1BAFE /* DumpThoughtIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7DB336E3981D3CF87D56BF /* DumpThoughtIntent.swift */; };
 		2DA2EA8FA96F9BC839C16E1D /* PlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D4F286CDA654FFCCC908DE5 /* PlanView.swift */; };
 		30B64BD3953F350B3988B5E4 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514817A853B8AB3908DC1709 /* Constants.swift */; };
 		32FA750D74BF8CB95D36295E /* LiveActivityServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CFA0A48ECF614AB0BC27C6 /* LiveActivityServiceProtocol.swift */; };
@@ -114,6 +115,7 @@
 		A3B6895FA719F1C2B9E4722B /* ThoughtType.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECBFD05BE7C4B47BF283CBCC /* ThoughtType.swift */; };
 		A60C77244D3F936F207FF263 /* CircularTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A68FDB35CF7F863A93938BF6 /* CircularTimerView.swift */; };
 		A7C6C025D1C9114A0C368CB4 /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0004C8BE17F68BDBDF02E60 /* FocusActivityAttributes.swift */; };
+		AA74B4436D576919ED311785 /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7559EC2DACE073CB0CDB8DD8 /* AppShortcuts.swift */; };
 		AB450E446345CCCEA5BFAA15 /* AppBlockingServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B85E15633C7F460F0123D9E /* AppBlockingServiceProtocol.swift */; };
 		ABB2A59CA4AC238C0DC832F6 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 58BE0C407EFFA4C28B648D9C /* WatchConnectivity.framework */; };
 		ABEDD91C2118FC838A744E3F /* FocusTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9685BE9D14BA7D8972C26A8 /* FocusTask.swift */; };
@@ -121,12 +123,15 @@
 		AD6A452DCE9BBB1F1FA490EF /* WatchConnectivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C56E0922FC8C621E95A759 /* WatchConnectivityService.swift */; };
 		B148263E3D90C526D18BC635 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 58BE0C407EFFA4C28B648D9C /* WatchConnectivity.framework */; };
 		B523C32A6AC95FD270ED3A2D /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FD671BF3657A8A4A95A7BFE /* TaskListView.swift */; };
+		B7E3DC6E6BF1DC3498B353DC /* DumpThoughtIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7DB336E3981D3CF87D56BF /* DumpThoughtIntent.swift */; };
 		B8CE9CDD2BF02922B86641C7 /* FocusTimerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17C456C2E1F9CA81531EB3B /* FocusTimerIntent.swift */; };
 		BA8CE3BA04F8468797BB388C /* TimeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBC0817DB954337D31D5F1D /* TimeFormatter.swift */; };
+		BAF2195A0B0849BE4633AE41 /* DumpThoughtIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7DB336E3981D3CF87D56BF /* DumpThoughtIntent.swift */; };
 		BB35D17444EE97A9FF988E2F /* RiverWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33EDB908290CF67D66BC6FFF /* RiverWatchApp.swift */; };
 		BD4814095E93AB161C1E2B63 /* CloudSettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750EFCB5CD4D8C2DC83C0FA5 /* CloudSettingsManager.swift */; };
 		BDA6214DD29EB886A902208E /* DeviceActivityMonitorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A61708196DE1E512ED64F0 /* DeviceActivityMonitorExtension.swift */; };
 		BE024648C38DD1E7F977D4FD /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0004C8BE17F68BDBDF02E60 /* FocusActivityAttributes.swift */; };
+		BE82B04CA25F6BCF75DF2E9D /* DumpThoughtIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7DB336E3981D3CF87D56BF /* DumpThoughtIntent.swift */; };
 		BF284AC0C64A5BA1C60014FD /* AIPlanningService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0532F410926026DCBB44068D /* AIPlanningService.swift */; };
 		C114AE1CECC70112637E2185 /* RiverDeviceActivityMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 40CCDC2ABB5C11937CBF91EE /* RiverDeviceActivityMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C3C35F44CBB81814977B374E /* DebugBridgeUI in Frameworks */ = {isa = PBXBuildFile; productRef = 6172611EF883FCAA324B4493 /* DebugBridgeUI */; };
@@ -146,6 +151,7 @@
 		CF9588672CCA2FCFAB6DE5B1 /* AIPlanningService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0532F410926026DCBB44068D /* AIPlanningService.swift */; };
 		D2FF3D4D58F0A6D400489250 /* ThoughtType.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECBFD05BE7C4B47BF283CBCC /* ThoughtType.swift */; };
 		D344D52737DEB7786B4C4E41 /* ReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E813680807966C198F8B1BC7 /* ReviewView.swift */; };
+		D4CDA512DD91BA2573F93DD8 /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7559EC2DACE073CB0CDB8DD8 /* AppShortcuts.swift */; };
 		D6D198F0905FF76B78DBDE71 /* DeletedTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8813BF6CF86EDA8CF366D1AD /* DeletedTask.swift */; };
 		D7876DDACED82705536D0849 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514817A853B8AB3908DC1709 /* Constants.swift */; };
 		D7DBEDAD480669C2BCE90C49 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7211A0F751D58A962322E6 /* AppGroup.swift */; };
@@ -160,6 +166,7 @@
 		E6E642D75DFE24989418C2EE /* AppBlockingServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B85E15633C7F460F0123D9E /* AppBlockingServiceProtocol.swift */; };
 		EA398DB5CFB4736122837FCA /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72388758C0B0C84DE8D013A9 /* MenuBarView.swift */; };
 		EA8C9DB699BCD3E496DDAF60 /* MacProUpgradeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FE7CEF012A3A9F700376D5D /* MacProUpgradeView.swift */; };
+		EB9D89C7E7DA4B8073B0475D /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7559EC2DACE073CB0CDB8DD8 /* AppShortcuts.swift */; };
 		EC3E467A6AFDF1E93285BB74 /* LiveActivityServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CFA0A48ECF614AB0BC27C6 /* LiveActivityServiceProtocol.swift */; };
 		EC7F462C716EFB47400E2BAD /* TimerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0181BD8B8FF7B854E483B2E3 /* TimerState.swift */; };
 		ED1809CC48A4CAD9588FAE49 /* RiverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3B62F2C1884D660F37423A0 /* RiverApp.swift */; };
@@ -229,6 +236,7 @@
 		02ADD97C4AD2EB2750BB8779 /* FeedbackServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackServiceProtocol.swift; sourceTree = "<group>"; };
 		0532F410926026DCBB44068D /* AIPlanningService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIPlanningService.swift; sourceTree = "<group>"; };
 		07ADA814EF8CBBF21BD404FD /* CycleDot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CycleDot.swift; sourceTree = "<group>"; };
+		0A7DB336E3981D3CF87D56BF /* DumpThoughtIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DumpThoughtIntent.swift; sourceTree = "<group>"; };
 		0A83FC674E5E513628CCAB5D /* ShieldConfigurationExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldConfigurationExtension.swift; sourceTree = "<group>"; };
 		0CF6A5CAAF09049553F2F5A9 /* RiverShieldAction.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiverShieldAction.entitlements; sourceTree = "<group>"; };
 		119205866C1E3D5409CE1E2E /* TransitionSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransitionSound.swift; sourceTree = "<group>"; };
@@ -278,6 +286,7 @@
 		72388758C0B0C84DE8D013A9 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		735A8A607381D3D222E5148A /* singing-bowl.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "singing-bowl.wav"; sourceTree = "<group>"; };
 		750EFCB5CD4D8C2DC83C0FA5 /* CloudSettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSettingsManager.swift; sourceTree = "<group>"; };
+		7559EC2DACE073CB0CDB8DD8 /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		75C56E0922FC8C621E95A759 /* WatchConnectivityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchConnectivityService.swift; sourceTree = "<group>"; };
 		766AF81132354FF1CA456910 /* RiverMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiverMac.entitlements; sourceTree = "<group>"; };
 		76B9B0B62C4311C7DC814770 /* AppBlockingSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBlockingSettingsView.swift; sourceTree = "<group>"; };
@@ -429,8 +438,10 @@
 			isa = PBXGroup;
 			children = (
 				EC7211A0F751D58A962322E6 /* AppGroup.swift */,
+				7559EC2DACE073CB0CDB8DD8 /* AppShortcuts.swift */,
 				3941700A98316065B0A4DBE8 /* AppTheme.swift */,
 				514817A853B8AB3908DC1709 /* Constants.swift */,
+				0A7DB336E3981D3CF87D56BF /* DumpThoughtIntent.swift */,
 				D0004C8BE17F68BDBDF02E60 /* FocusActivityAttributes.swift */,
 				B17C456C2E1F9CA81531EB3B /* FocusTimerIntent.swift */,
 				AC0865853AFD29D490CBBBE9 /* PlatformCapabilities.swift */,
@@ -936,9 +947,11 @@
 			files = (
 				E6E642D75DFE24989418C2EE /* AppBlockingServiceProtocol.swift in Sources */,
 				2B7AC33FC33277AA34C05750 /* AppGroup.swift in Sources */,
+				AA74B4436D576919ED311785 /* AppShortcuts.swift in Sources */,
 				C43BAEDB2364476810A82579 /* AppTheme.swift in Sources */,
 				BD4814095E93AB161C1E2B63 /* CloudSettingsManager.swift in Sources */,
 				1FF7058BE3893FCE6151DBB5 /* Constants.swift in Sources */,
+				2D40A9B43614888630C1BAFE /* DumpThoughtIntent.swift in Sources */,
 				CA1364EB0FBC3EC2A33E4BB5 /* FeedbackServiceProtocol.swift in Sources */,
 				BE024648C38DD1E7F977D4FD /* FocusActivityAttributes.swift in Sources */,
 				023194DBD649458A77781745 /* FocusTimerIntent.swift in Sources */,
@@ -966,6 +979,7 @@
 				D7DBEDAD480669C2BCE90C49 /* AppGroup.swift in Sources */,
 				61C5B9E43D609445D7C2E577 /* AppTheme.swift in Sources */,
 				D7876DDACED82705536D0849 /* Constants.swift in Sources */,
+				B7E3DC6E6BF1DC3498B353DC /* DumpThoughtIntent.swift in Sources */,
 				271D94C8D3FDAC8EFD7DEC43 /* FeedbackServiceProtocol.swift in Sources */,
 				FD41DA83BE593DCB574613BD /* FocusActivityAttributes.swift in Sources */,
 				C49F4A14956ED1C20B95A91C /* FocusLiveActivity.swift in Sources */,
@@ -992,6 +1006,7 @@
 				CF2CF62F019EB9B741F3713E /* AppBlockingServiceProtocol.swift in Sources */,
 				4A3C0E9E706067CA3BA55E05 /* AppBlockingSettingsView.swift in Sources */,
 				96DDE9CD2AAD4DD9151CB139 /* AppGroup.swift in Sources */,
+				D4CDA512DD91BA2573F93DD8 /* AppShortcuts.swift in Sources */,
 				560C1AC55A914AF7C193B3E6 /* AppTheme.swift in Sources */,
 				761D636B071538FADB63ED4F /* AudioRecordingService.swift in Sources */,
 				05796F7CC153777FD8C002E6 /* CircleButton.swift in Sources */,
@@ -1003,6 +1018,7 @@
 				F5398E9732758B49DA948C1C /* CycleDot.swift in Sources */,
 				F29E60B27B617AD3B21410D1 /* DeletedTask.swift in Sources */,
 				DB95CD42C241523A9A07A3CB /* DeletedTasksView.swift in Sources */,
+				BE82B04CA25F6BCF75DF2E9D /* DumpThoughtIntent.swift in Sources */,
 				3E534B0A714AF55955F77FCD /* DurationPickerSheet.swift in Sources */,
 				3AEB1DF231545B8ABB4438F7 /* EmptyStateView.swift in Sources */,
 				04A61B60EDB7FECA82920A5B /* FeedbackServiceProtocol.swift in Sources */,
@@ -1073,6 +1089,7 @@
 				CF9588672CCA2FCFAB6DE5B1 /* AIPlanningService.swift in Sources */,
 				59B440E43D4FBCFAD9202BC5 /* AppBlockingServiceProtocol.swift in Sources */,
 				68FF44AA5D836D397580D75F /* AppGroup.swift in Sources */,
+				EB9D89C7E7DA4B8073B0475D /* AppShortcuts.swift in Sources */,
 				DE00C6351993C4743BEFC116 /* AppTheme.swift in Sources */,
 				53C44340F7B619196B1E3E26 /* AudioRecordingService.swift in Sources */,
 				A280A15B3BD92CC5B83A6150 /* CircleButton.swift in Sources */,
@@ -1081,6 +1098,7 @@
 				30B64BD3953F350B3988B5E4 /* Constants.swift in Sources */,
 				124E38E4E7AFBFF5ED8D14F3 /* CycleDot.swift in Sources */,
 				D6D198F0905FF76B78DBDE71 /* DeletedTask.swift in Sources */,
+				BAF2195A0B0849BE4633AE41 /* DumpThoughtIntent.swift in Sources */,
 				C856FD4E3B365B8FB48DF41D /* EmptyStateView.swift in Sources */,
 				0C88A01E68BE43DBF9EB4C56 /* FeedbackServiceProtocol.swift in Sources */,
 				C84AA033E82772B863FFA1E4 /* FocusActivityAttributes.swift in Sources */,

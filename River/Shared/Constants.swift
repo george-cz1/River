@@ -44,4 +44,6 @@ enum UserDefaultsKeys {
 enum NotificationNames {
     /// Posted when timer state changes (app <-> widget sync)
     static let timerStateChanged = "com.george.evolve.timerStateChanged"
+    /// Posted when a thought is queued via DumpThoughtIntent (Siri / Shortcuts / Action Button)
+    static let pendingThoughtAdded = "com.george.evolve.pendingThoughtAdded"
 }

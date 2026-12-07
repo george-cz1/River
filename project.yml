@@ -110,6 +110,7 @@ targets:
       - path: River/Shared
         excludes:
           - Components/**
+          - AppShortcuts.swift
       - path: River/Resources/Fonts
         type: folder
         buildPhase: resources

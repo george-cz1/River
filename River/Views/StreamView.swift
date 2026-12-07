@@ -27,6 +27,8 @@ struct StreamView: View {
         }
     }
 
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @State private var surfaceState: SurfaceState = .idle
     @State private var showSettings = false
     @Query(filter: #Predicate<FocusTask> { !$0.isCompleted }) private var openTasks: [FocusTask]
@@ -50,6 +52,10 @@ struct StreamView: View {
             } else if case .focus = surfaceState {
                 surfaceState = .idle
             }
+        }
+        .onAppear { Task { await processPendingThoughts() } }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await processPendingThoughts() } }
         }
         .onOpenURL { url in
             handleDeepLink(url)
@@ -142,6 +148,41 @@ struct StreamView: View {
         } catch {
             fail(message(for: error))
         }
+    }
+
+    // MARK: - Pending Thoughts (Siri / Shortcuts / Action Button)
+
+    /// Sorts thoughts queued by `DumpThoughtIntent`. Pro users get AI classification;
+    /// otherwise each thought is saved as a plain task. Failed classifications are re-queued.
+    private func processPendingThoughts() async {
+        let pending = PendingThoughtStore.drain()
+        guard !pending.isEmpty else { return }
+
+        var nextOrder = (openTasks.map(\.sortOrder).max() ?? 0) + 1
+        for thought in pending {
+            if PurchaseManager.shared.isPro {
+                do {
+                    let result = try await AIPlanningService.shared.classifyDump(
+                        brainDump: thought.text,
+                        context: makePlanningContext()
+                    )
+                    for proposed in result.tasks where !proposed.title.trimmingCharacters(in: .whitespaces).isEmpty {
+                        modelContext.insert(FocusTask(from: proposed, sortOrder: nextOrder))
+                        nextOrder += 1
+                    }
+                    for entry in result.journalEntries {
+                        modelContext.insert(JournalEntry(text: entry.text, type: entry.type))
+                    }
+                } catch {
+                    // Keep the thought for the next attempt rather than losing it.
+                    PendingThoughtStore.enqueue(thought)
+                }
+            } else {
+                modelContext.insert(FocusTask(title: thought.text, sortOrder: nextOrder))
+                nextOrder += 1
+            }
+        }
+        try? modelContext.save()
     }
 
     private func fail(_ message: String) {
