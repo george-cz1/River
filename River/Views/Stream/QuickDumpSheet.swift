@@ -124,12 +124,13 @@ struct QuickDumpSheet: View {
     private func submit() {
         guard !trimmed.isEmpty else { return }
         let value = trimmed
-        text = ""
         textFocused = false
         if purchaseManager.isPro {
+            // Keep `text` until classification succeeds so a failure can be retried.
             Task { await classify(text: value) }
         } else {
             modelContext.insert(FocusTask(title: value, sortOrder: openTasks.count))
+            text = ""
             dismiss()
         }
     }
@@ -139,6 +140,7 @@ struct QuickDumpSheet: View {
         do {
             let transcript = try await AIPlanningService.shared.transcribe(audioFileURL: url)
             try? FileManager.default.removeItem(at: url)
+            text = transcript  // preserved if classification fails
             await classify(text: transcript)
         } catch {
             try? FileManager.default.removeItem(at: url)
@@ -146,13 +148,14 @@ struct QuickDumpSheet: View {
         }
     }
 
-    private func classify(text: String) async {
+    private func classify(text input: String) async {
         phase = .working("Sorting your thoughts...")
         do {
             let result = try await AIPlanningService.shared.classifyDump(
-                brainDump: text,
+                brainDump: input,
                 context: makePlanningContext()
             )
+            text = ""
             phase = .reviewing(result)
         } catch {
             fail(message(for: error))
@@ -172,13 +175,6 @@ struct QuickDumpSheet: View {
     }
 
     private func makePlanningContext() -> PlanningContext {
-        let hour = Calendar.current.component(.hour, from: Date())
-        let timeOfDay: String
-        switch hour {
-        case 5..<12: timeOfDay = "morning"
-        case 12..<17: timeOfDay = "afternoon"
-        default: timeOfDay = "evening"
-        }
-        return PlanningContext(existingTaskCount: openTasks.count, timeOfDay: timeOfDay)
+        PlanningContext.current(openTaskCount: openTasks.count)
     }
 }

@@ -154,14 +154,7 @@ struct StreamView: View {
     }
 
     private func makePlanningContext() -> PlanningContext {
-        let hour = Calendar.current.component(.hour, from: Date())
-        let timeOfDay: String
-        switch hour {
-        case 5..<12: timeOfDay = "morning"
-        case 12..<17: timeOfDay = "afternoon"
-        default: timeOfDay = "evening"
-        }
-        return PlanningContext(existingTaskCount: openTasks.count, timeOfDay: timeOfDay)
+        PlanningContext.current(openTaskCount: openTasks.count)
     }
 
     // MARK: - Deep Links

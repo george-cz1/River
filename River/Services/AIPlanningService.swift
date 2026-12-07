@@ -5,6 +5,18 @@ import Foundation
 struct PlanningContext {
     let existingTaskCount: Int
     let timeOfDay: String   // "morning" | "afternoon" | "evening"
+
+    /// Builds a context for the current time of day.
+    static func current(openTaskCount: Int, date: Date = Date()) -> PlanningContext {
+        let hour = Calendar.current.component(.hour, from: date)
+        let timeOfDay: String
+        switch hour {
+        case 5..<12: timeOfDay = "morning"
+        case 12..<17: timeOfDay = "afternoon"
+        default: timeOfDay = "evening"
+        }
+        return PlanningContext(existingTaskCount: openTaskCount, timeOfDay: timeOfDay)
+    }
 }
 
 enum TaskCategory: String, Codable {
