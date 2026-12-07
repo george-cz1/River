@@ -58,11 +58,9 @@ struct JournalStreamView: View {
                 }
             }
         }
-        .gesture(
-            DragGesture(minimumDistance: 40).onEnded { value in
-                if value.translation.height > 80, abs(value.translation.width) < 60 { onClose() }
-            }
-        )
+        .onChange(of: presentTypes) { _, newTypes in
+            if let t = typeFilter, !newTypes.contains(t) { typeFilter = nil }
+        }
     }
 
     private var filterDots: some View {
