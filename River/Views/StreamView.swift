@@ -52,7 +52,7 @@ struct StreamView: View {
     @ViewBuilder
     private var content: some View {
         switch surfaceState {
-        case .idle: placeholder
+        case .idle: IdleView(surfaceState: $surfaceState)
         case .recording: placeholder
         case .transcribing: placeholder
         case .classifying: placeholder

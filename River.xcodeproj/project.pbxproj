@@ -42,6 +42,7 @@
 		32FA750D74BF8CB95D36295E /* LiveActivityServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CFA0A48ECF614AB0BC27C6 /* LiveActivityServiceProtocol.swift */; };
 		34D966C824B7D90A04876D23 /* JournalEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F4B6AA7EBDEB03AD9EAE64 /* JournalEntry.swift */; };
 		359E56FDE2FD37B04807C9B2 /* MacHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1212663D2873C88E7ED0253C /* MacHistoryView.swift */; };
+		35A29DA04FF689D42D0E25EE /* IdleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7879BEE90BD36F650A513A7E /* IdleView.swift */; };
 		3627CE7BE339B29ECC09E6A1 /* Nunito-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CDE3F450AE856636633F7B4E /* Nunito-Regular.ttf */; };
 		378F8949C1EC87D7CDADB277 /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 7E7DAB1D02A6F7343463EE1F /* Fonts */; };
 		3AEB1DF231545B8ABB4438F7 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C31DFE9F6A1ECB9746C2D097 /* EmptyStateView.swift */; };
@@ -271,6 +272,7 @@
 		75C56E0922FC8C621E95A759 /* WatchConnectivityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchConnectivityService.swift; sourceTree = "<group>"; };
 		766AF81132354FF1CA456910 /* RiverMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiverMac.entitlements; sourceTree = "<group>"; };
 		76B9B0B62C4311C7DC814770 /* AppBlockingSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBlockingSettingsView.swift; sourceTree = "<group>"; };
+		7879BEE90BD36F650A513A7E /* IdleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleView.swift; sourceTree = "<group>"; };
 		7979CEA7B9B6BC933F0BF94A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7999C7040E28A22C6A0652D6 /* RiverWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RiverWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7B85E15633C7F460F0123D9E /* AppBlockingServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBlockingServiceProtocol.swift; sourceTree = "<group>"; };
@@ -367,6 +369,14 @@
 				6C923BC32E8A70438F7C3A21 /* StatCard.swift */,
 			);
 			path = Components;
+			sourceTree = "<group>";
+		};
+		087CD45C7E5F3BDA4560A05C /* Stream */ = {
+			isa = PBXGroup;
+			children = (
+				7879BEE90BD36F650A513A7E /* IdleView.swift */,
+			);
+			path = Stream;
 			sourceTree = "<group>";
 		};
 		12FE704C57F230F115B91FBF /* River */ = {
@@ -517,6 +527,7 @@
 				A88907FB8F6CB47279FBCB45 /* TaskRowView.swift */,
 				9D9FCA9BAE94661677DBCF01 /* ThemePickerView.swift */,
 				8CFA3313F64EB52BD916C4CC /* Components */,
+				087CD45C7E5F3BDA4560A05C /* Stream */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -971,6 +982,7 @@
 				46BE7AC26C13BF86A1815ACC /* FocusTimerService.swift in Sources */,
 				9113C221988B39166C44EEA2 /* FocusView.swift in Sources */,
 				1FD05A9382BD95A3FF48162C /* HistoryView.swift in Sources */,
+				35A29DA04FF689D42D0E25EE /* IdleView.swift in Sources */,
 				34D966C824B7D90A04876D23 /* JournalEntry.swift in Sources */,
 				8661654F6C57543699ADF034 /* LiveActivityService.swift in Sources */,
 				32FA750D74BF8CB95D36295E /* LiveActivityServiceProtocol.swift in Sources */,
