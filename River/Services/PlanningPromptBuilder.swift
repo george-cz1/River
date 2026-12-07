@@ -62,6 +62,39 @@ enum PlanningPromptBuilder {
         """
     }
 
+    static func breakdownPrompt(taskTitle: String, context: PlanningContext) -> String {
+        """
+        You are an ADHD-aware task decomposition assistant. The user has a large, multi-step task and is stuck at the starting line. Break it into concrete single-action steps.
+
+        Task to break down: "\(taskTitle)"
+
+        ## Rules:
+
+        1. CONCRETE FIRST ACTIONS: Every step starts with an imperative verb and names a literal physical action ("Open the doc and write three bullet points"), never a vague intention.
+        2. POMODORO-SIZED: Each step takes one Pomodoro (25 minutes) or less. Be realistic, not optimistic — ADHD users underestimate by 2–3×.
+        3. ENERGY-AWARE SEQUENCING: \(energyContext(context)) Start with an easy, low-friction step to build momentum, then move to harder steps.
+        4. FIRST 2–3 ONLY: Return 5–7 steps in total in order. The first 2–3 are the ones the user will see now; the rest form a deferred queue. Write a one-sentence rationale for every step.
+        5. NO FURTHER NESTING: Every step must be single-action, so isMultiStep is always false.
+
+        ## Response format (JSON only, no prose before or after):
+
+        {
+          "tasks": [
+            {
+              "title": "string — concrete, starts with a verb",
+              "estimatedMinutes": integer,
+              "category": "warmup" | "deepWork" | "admin" | "creative",
+              "rationale": "string — one sentence",
+              "isMultiStep": false
+            }
+          ],
+          "thoughts": [],
+          "deferred": [],
+          "acknowledged": null
+        }
+        """
+    }
+
     private static func energyContext(_ context: PlanningContext) -> String {
         switch context.timeOfDay {
         case "morning":

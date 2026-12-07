@@ -97,6 +97,7 @@
 		7869D030148EFDFD62CF05C8 /* MacMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 849F171B346B7A0381D896A9 /* MacMainView.swift */; };
 		7B8CC8C4F6B20E3C38F8265D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0910AB972AAB3195E0301F0 /* ContentView.swift */; };
 		7D5664ACDB415E486878EE9A /* StreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 700FE4EADF0F1DEFA11724C3 /* StreamView.swift */; };
+		7DE82954D55F312178492182 /* TaskBreakdownSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F84CAD23D590B925DA98B7 /* TaskBreakdownSheet.swift */; };
 		8377DAD0CCEAA4A44074CD9D /* TimeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBC0817DB954337D31D5F1D /* TimeFormatter.swift */; };
 		8661654F6C57543699ADF034 /* LiveActivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A894ABE15E9B311833F380E5 /* LiveActivityService.swift */; };
 		8B8E619DDEFF1BCD06FB95C4 /* QuickDumpSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E14C2953EE4501377B9F506 /* QuickDumpSheet.swift */; };
@@ -235,6 +236,7 @@
 		0181BD8B8FF7B854E483B2E3 /* TimerState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerState.swift; sourceTree = "<group>"; };
 		01862119185F631C47588F6A /* AudioRecordingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRecordingService.swift; sourceTree = "<group>"; };
 		02ADD97C4AD2EB2750BB8779 /* FeedbackServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackServiceProtocol.swift; sourceTree = "<group>"; };
+		02F84CAD23D590B925DA98B7 /* TaskBreakdownSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskBreakdownSheet.swift; sourceTree = "<group>"; };
 		0532F410926026DCBB44068D /* AIPlanningService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIPlanningService.swift; sourceTree = "<group>"; };
 		07ADA814EF8CBBF21BD404FD /* CycleDot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CycleDot.swift; sourceTree = "<group>"; };
 		0A7DB336E3981D3CF87D56BF /* DumpThoughtIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DumpThoughtIntent.swift; sourceTree = "<group>"; };
@@ -404,6 +406,7 @@
 				9E14C2953EE4501377B9F506 /* QuickDumpSheet.swift */,
 				27D378E710E217D06A8ABE7D /* RecordingView.swift */,
 				E813680807966C198F8B1BC7 /* ReviewView.swift */,
+				02F84CAD23D590B925DA98B7 /* TaskBreakdownSheet.swift */,
 			);
 			path = Stream;
 			sourceTree = "<group>";
@@ -1056,6 +1059,7 @@
 				E6710666732DF352731A174E /* SoundSettingsView.swift in Sources */,
 				28A32EB49FB38BEF4C1996FF /* StatCard.swift in Sources */,
 				7D5664ACDB415E486878EE9A /* StreamView.swift in Sources */,
+				7DE82954D55F312178492182 /* TaskBreakdownSheet.swift in Sources */,
 				B523C32A6AC95FD270ED3A2D /* TaskListView.swift in Sources */,
 				E486A2284363D0A8D4640B8B /* TaskRowView.swift in Sources */,
 				98A9DCF0CAA59A1F9CEDC88D /* Theme.swift in Sources */,

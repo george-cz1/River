@@ -24,6 +24,7 @@ struct TaskQueueContent: View {
     @State private var isAddingTask = false
     @State private var newTaskTitle = ""
     @State private var showingProUpgrade = false
+    @State private var breakdownTarget: FocusTask?
     @FocusState private var isTextFieldFocused: Bool
     @State private var isCompletedSectionExpanded: Bool = false
 
@@ -80,6 +81,9 @@ struct TaskQueueContent: View {
             .background(AppColors.background)
             .sheet(isPresented: $showingProUpgrade) {
                 ProUpgradeView()
+            }
+            .sheet(item: $breakdownTarget) { target in
+                TaskBreakdownSheet(task: target)
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
                 timerService.handleAppForeground()
@@ -160,7 +164,14 @@ struct TaskQueueContent: View {
                     task: task,
                     onComplete: { completeTask(task) },
                     onFocus: { focusTask(task) },
-                    onDelete: { deleteTask(task) }
+                    onDelete: { deleteTask(task) },
+                    onOpenBreakdown: task.isMultiStep ? {
+                        if purchaseManager.isPro {
+                            breakdownTarget = task
+                        } else {
+                            showingProUpgrade = true
+                        }
+                    } : nil
                 )
             }
         }
@@ -311,6 +322,7 @@ private struct SwipeableTaskRow: View {
     let onComplete: () -> Void
     let onFocus: () -> Void
     let onDelete: () -> Void
+    var onOpenBreakdown: (() -> Void)? = nil
 
     @State private var offset: CGFloat = 0
     @State private var isSwiping = false
@@ -533,11 +545,13 @@ private struct SwipeableTaskRow: View {
                 }
             }
             .onTapGesture {
-                // Single tap to close swipe
+                // Single tap closes an open swipe, otherwise opens breakdown for multi-step tasks
                 if offset != 0 {
                     withAnimation(.spring(response: 0.3)) {
                         offset = 0
                     }
+                } else if !isSwiping {
+                    onOpenBreakdown?()
                 }
             }
         }

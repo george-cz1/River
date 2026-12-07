@@ -109,6 +109,28 @@ final class AIPlanningService {
         #endif
     }
 
+    /// Decomposes a large task into concrete, Pomodoro-sized steps (ordered).
+    func breakdownTask(title: String, context: PlanningContext) async throws -> [ProposedTask] {
+        isPlanning = true
+        defer { isPlanning = false }
+
+        #if DEBUG
+        try await Task.sleep(for: .seconds(1.5))
+        return mockBreakdown(for: title)
+        #else
+        let data = try await callClaude(
+            brainDump: title,
+            context: context,
+            systemPrompt: PlanningPromptBuilder.breakdownPrompt(taskTitle: title, context: context)
+        )
+        do {
+            return try ThoughtClassificationService.parse(data: data).tasks
+        } catch {
+            throw PlanningError.invalidResponse
+        }
+        #endif
+    }
+
     // MARK: - Network (Release)
 
     private func performTranscription(audioFileURL: URL) async throws -> String {
@@ -143,7 +165,7 @@ final class AIPlanningService {
     }
 
     /// Sends the brain dump plus the classification system prompt to the proxy and returns the raw response body.
-    private func callClaude(brainDump: String, context: PlanningContext) async throws -> Data {
+    private func callClaude(brainDump: String, context: PlanningContext, systemPrompt: String? = nil) async throws -> Data {
         guard let url = URL(string: "\(proxyBaseURL)/plan") else {
             throw PlanningError.invalidResponse
         }
@@ -152,7 +174,7 @@ final class AIPlanningService {
             brainDump: brainDump,
             existingTaskCount: context.existingTaskCount,
             timeOfDay: context.timeOfDay,
-            systemPrompt: PlanningPromptBuilder.systemPrompt(context: context)
+            systemPrompt: systemPrompt ?? PlanningPromptBuilder.systemPrompt(context: context)
         )
 
         var request = URLRequest(url: url)
@@ -194,6 +216,16 @@ final class AIPlanningService {
             acknowledged: plan.acknowledged,
             deferredCount: plan.deferredCount
         )
+    }
+
+    private func mockBreakdown(for title: String) -> [ProposedTask] {
+        [
+            ProposedTask(id: UUID(), title: "Open a blank note and list everything \"\(title)\" involves", estimatedMinutes: 15, category: .warmup, rationale: "Getting it out of your head makes the whole thing smaller."),
+            ProposedTask(id: UUID(), title: "Circle the three items that matter most and put them in order", estimatedMinutes: 15, category: .admin, rationale: "A short ranked list removes the decision of where to start."),
+            ProposedTask(id: UUID(), title: "Draft the first deliverable for item one, rough is fine", estimatedMinutes: 25, category: .deepWork, rationale: "Momentum from the first two steps carries you into the real work."),
+            ProposedTask(id: UUID(), title: "Share the draft with one person for feedback", estimatedMinutes: 10, category: .admin, rationale: "A small external check keeps you moving."),
+            ProposedTask(id: UUID(), title: "Revise the draft using their feedback", estimatedMinutes: 25, category: .creative, rationale: "Refining comes easier once something exists.")
+        ]
     }
 
     private func mockPlanResult() -> PlanResult {
