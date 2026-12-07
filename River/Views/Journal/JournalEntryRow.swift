@@ -74,8 +74,6 @@ struct JournalEntryRow: View {
     }
 
     private func moveToTasks() {
-        entry.userOverriddenType = ThoughtType.task.rawValue
-        modelContext.insert(FocusTask(title: entry.text))
-        try? modelContext.save()
+        entry.reclassify(to: .task, in: modelContext)
     }
 }

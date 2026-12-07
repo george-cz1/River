@@ -72,13 +72,7 @@ struct ReclassifySheet: View {
     }
 
     private func select(_ type: ThoughtType) {
-        if entry.resolvedType != type {
-            entry.userOverriddenType = type.rawValue
-            if type == .task {
-                modelContext.insert(FocusTask(title: entry.text))
-            }
-            try? modelContext.save()
-        }
+        entry.reclassify(to: type, in: modelContext)
         dismiss()
     }
 }
