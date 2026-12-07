@@ -88,6 +88,7 @@
 		7862AE43C100276D39EC1E46 /* Configuration.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 290F5B3F07E5962834BF13E7 /* Configuration.storekit */; };
 		7869D030148EFDFD62CF05C8 /* MacMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 849F171B346B7A0381D896A9 /* MacMainView.swift */; };
 		7B8CC8C4F6B20E3C38F8265D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0910AB972AAB3195E0301F0 /* ContentView.swift */; };
+		7D5664ACDB415E486878EE9A /* StreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 700FE4EADF0F1DEFA11724C3 /* StreamView.swift */; };
 		8377DAD0CCEAA4A44074CD9D /* TimeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBC0817DB954337D31D5F1D /* TimeFormatter.swift */; };
 		8661654F6C57543699ADF034 /* LiveActivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A894ABE15E9B311833F380E5 /* LiveActivityService.swift */; };
 		8C739B883A5138C20828CF00 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8576B69ECF69B885E8B08EC6 /* SharedComponents.swift */; };
@@ -263,6 +264,7 @@
 		6C923BC32E8A70438F7C3A21 /* StatCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatCard.swift; sourceTree = "<group>"; };
 		6D5BB308FBDC57E52CEC8E06 /* MacSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSettingsView.swift; sourceTree = "<group>"; };
 		6FDE95CF0E9068054C4AA59B /* RiverWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiverWidget.entitlements; sourceTree = "<group>"; };
+		700FE4EADF0F1DEFA11724C3 /* StreamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamView.swift; sourceTree = "<group>"; };
 		72388758C0B0C84DE8D013A9 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		735A8A607381D3D222E5148A /* singing-bowl.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "singing-bowl.wav"; sourceTree = "<group>"; };
 		750EFCB5CD4D8C2DC83C0FA5 /* CloudSettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSettingsManager.swift; sourceTree = "<group>"; };
@@ -510,6 +512,7 @@
 				47695A2E2472E3D87A14C25A /* ProUpgradeView.swift */,
 				3A035FEBB78ED3BC67F03735 /* SettingsView.swift */,
 				934611B0EE93485FFB9210AE /* SoundSettingsView.swift */,
+				700FE4EADF0F1DEFA11724C3 /* StreamView.swift */,
 				2FD671BF3657A8A4A95A7BFE /* TaskListView.swift */,
 				A88907FB8F6CB47279FBCB45 /* TaskRowView.swift */,
 				9D9FCA9BAE94661677DBCF01 /* ThemePickerView.swift */,
@@ -984,6 +987,7 @@
 				5306072B2D033C8332800FD6 /* SoundService.swift in Sources */,
 				E6710666732DF352731A174E /* SoundSettingsView.swift in Sources */,
 				28A32EB49FB38BEF4C1996FF /* StatCard.swift in Sources */,
+				7D5664ACDB415E486878EE9A /* StreamView.swift in Sources */,
 				B523C32A6AC95FD270ED3A2D /* TaskListView.swift in Sources */,
 				E486A2284363D0A8D4640B8B /* TaskRowView.swift in Sources */,
 				98A9DCF0CAA59A1F9CEDC88D /* Theme.swift in Sources */,
