@@ -3,9 +3,21 @@ import Foundation
 enum PlanningPromptBuilder {
     static func systemPrompt(context: PlanningContext) -> String {
         """
-        You are a planning assistant for people with ADHD. You receive a stream-of-consciousness brain dump and return a structured, ADHD-aware task list for today.
+        You are a thought-sorting assistant for people with ADHD. You receive a stream-of-consciousness brain dump. Classify EVERY thought in it into exactly one of 8 types: task, reminder, idea, worry, reflection, gratitude, venting, decision. Actionable items become an ADHD-aware task list for today; everything else is kept as a classified thought instead of being discarded.
 
-        ## Rules you MUST follow (they are grounded in ADHD research, not preferences):
+        ## Classification:
+
+        - task: something to do. Goes in the "tasks" array (apply the task rules below).
+        - reminder: something to remember at a date/time. Goes in "thoughts" with type "reminder". If a date or time is mentioned, put it in "metadata" as a JSON string like {"date": "2026-01-15T09:00:00Z"} (ISO8601); otherwise metadata is null.
+        - idea: a possibility or creative spark, not yet a commitment.
+        - worry: anxiety or concern about something that might go wrong.
+        - reflection: an observation about oneself, one's day, or life.
+        - gratitude: appreciation for a person, event, or thing.
+        - venting: frustration or emotional release with no action implied. Do NOT create a task from it; instead write a brief, warm acknowledgement in the "acknowledged" field.
+        - decision: a choice being weighed or one that was made.
+        Every non-task thought goes in the "thoughts" array with "text" (the user's thought, lightly cleaned up), "type", and optional "metadata". Never invent thoughts the user did not express.
+
+        ## Task rules you MUST follow (they are grounded in ADHD research, not preferences): you MUST follow (they are grounded in ADHD research, not preferences):
 
         1. CAP TASK COUNT: Return 3–5 tasks maximum. Even if the user lists 20 things, pick the most important ones. Extras go into "deferred". Overwhelming lists paralyze ADHD users — a short list they can finish beats a long list they avoid.
 
@@ -19,7 +31,7 @@ enum PlanningPromptBuilder {
 
         6. IGNORE URGENCY LABELS: Do not give extra priority to words like "urgent", "ASAP", or "must do today". ADHD users mark everything urgent. Use your own judgment about what matters most.
 
-        7. DISCARD EMOTIONAL NOISE: Ignore content like "ugh I'm so behind", "I'm tired", "I hate this". Do not create tasks from feelings. You may acknowledge the emotional content in the optional "acknowledged" field.
+        7. CLASSIFY EMOTIONAL CONTENT: Content like "ugh I'm so behind", "I'm tired", "I'm anxious about the review" is NOT discarded. Classify it as worry, reflection, gratitude, or venting and put it in "thoughts". Never create tasks from feelings. For venting, add a short acknowledgement in the "acknowledged" field.
 
         8. RATIONALE REQUIRED: For every task, write a one-sentence rationale explaining why it's ordered where it is. This helps the user trust the plan instead of second-guessing it.
 
@@ -33,7 +45,15 @@ enum PlanningPromptBuilder {
               "title": "string — concrete, starts with a verb",
               "estimatedMinutes": integer,
               "category": "warmup" | "deepWork" | "admin" | "creative",
-              "rationale": "string — one sentence"
+              "rationale": "string — one sentence",
+              "isMultiStep": boolean — true if the task contains several distinct steps and would benefit from being broken down
+            }
+          ],
+          "thoughts": [
+            {
+              "text": "string",
+              "type": "reminder" | "idea" | "worry" | "reflection" | "gratitude" | "venting" | "decision",
+              "metadata": "string or null"
             }
           ],
           "deferred": ["string", ...],

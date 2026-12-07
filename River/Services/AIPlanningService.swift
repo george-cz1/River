@@ -14,14 +14,6 @@ enum TaskCategory: String, Codable {
     case creative
 }
 
-struct ProposedTask: Identifiable {
-    let id: UUID
-    var title: String
-    var estimatedMinutes: Int
-    var category: TaskCategory
-    var rationale: String
-}
-
 struct PlanResult {
     let tasks: [ProposedTask]
     let deferredCount: Int
@@ -83,7 +75,25 @@ final class AIPlanningService {
         try await Task.sleep(for: .seconds(2))
         return mockPlanResult()
         #else
-        return try await performPlanning(brainDump: brainDump, context: context)
+        let result = try await classifyDump(brainDump: brainDump, context: context)
+        return PlanResult(tasks: result.tasks, deferredCount: result.deferredCount, acknowledged: result.acknowledged)
+        #endif
+    }
+
+    func classifyDump(brainDump: String, context: PlanningContext) async throws -> ClassificationResult {
+        isPlanning = true
+        defer { isPlanning = false }
+
+        #if DEBUG
+        try await Task.sleep(for: .seconds(2))
+        return mockClassificationResult()
+        #else
+        let data = try await callClaude(brainDump: brainDump, context: context)
+        do {
+            return try ThoughtClassificationService.parse(data: data)
+        } catch {
+            throw PlanningError.invalidResponse
+        }
         #endif
     }
 
@@ -120,7 +130,8 @@ final class AIPlanningService {
         }
     }
 
-    private func performPlanning(brainDump: String, context: PlanningContext) async throws -> PlanResult {
+    /// Sends the brain dump plus the classification system prompt to the proxy and returns the raw response body.
+    private func callClaude(brainDump: String, context: PlanningContext) async throws -> Data {
         guard let url = URL(string: "\(proxyBaseURL)/plan") else {
             throw PlanningError.invalidResponse
         }
@@ -128,7 +139,8 @@ final class AIPlanningService {
         let requestBody = PlanRequestBody(
             brainDump: brainDump,
             existingTaskCount: context.existingTaskCount,
-            timeOfDay: context.timeOfDay
+            timeOfDay: context.timeOfDay,
+            systemPrompt: PlanningPromptBuilder.systemPrompt(context: context)
         )
 
         var request = URLRequest(url: url)
@@ -139,20 +151,7 @@ final class AIPlanningService {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             try validateHTTPResponse(response)
-            let decoded = try JSONDecoder().decode(ServerPlanResponse.self, from: data)
-            return PlanResult(
-                tasks: decoded.tasks.map { task in
-                    ProposedTask(
-                        id: UUID(),
-                        title: task.title,
-                        estimatedMinutes: task.estimatedMinutes,
-                        category: TaskCategory(rawValue: task.category) ?? .admin,
-                        rationale: task.rationale
-                    )
-                },
-                deferredCount: decoded.deferred.count,
-                acknowledged: decoded.acknowledged
-            )
+            return data
         } catch let error as PlanningError {
             throw error
         } catch {
@@ -171,6 +170,19 @@ final class AIPlanningService {
     }
 
     // MARK: - Debug Mock
+
+    private func mockClassificationResult() -> ClassificationResult {
+        let plan = mockPlanResult()
+        return ClassificationResult(
+            tasks: plan.tasks,
+            journalEntries: [
+                ClassifiedThought(id: UUID(), text: "I'm worried I won't be ready for Tuesday's meeting", type: .worry, metadata: nil),
+                ClassifiedThought(id: UUID(), text: "Maybe record a short walkthrough video for the team", type: .idea, metadata: nil)
+            ],
+            acknowledged: plan.acknowledged,
+            deferredCount: plan.deferredCount
+        )
+    }
 
     private func mockPlanResult() -> PlanResult {
         PlanResult(
@@ -213,16 +225,5 @@ private struct PlanRequestBody: Encodable {
     let brainDump: String
     let existingTaskCount: Int
     let timeOfDay: String
-}
-
-private struct ServerPlanResponse: Decodable {
-    struct TaskResponse: Decodable {
-        let title: String
-        let estimatedMinutes: Int
-        let category: String
-        let rationale: String
-    }
-    let tasks: [TaskResponse]
-    let deferred: [String]
-    let acknowledged: String?
+    let systemPrompt: String
 }

@@ -263,6 +263,7 @@ targets:
       - path: River/Services/AIPlanningService.swift
       - path: River/Services/AudioRecordingService.swift
       - path: River/Services/PlanningPromptBuilder.swift
+      - path: River/Services/ThoughtClassificationService.swift
       - path: River/Theme.swift
       - path: River/Resources/Fonts
         type: folder

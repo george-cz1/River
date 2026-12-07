@@ -76,6 +76,7 @@
 		61C5B9E43D609445D7C2E577 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3941700A98316065B0A4DBE8 /* AppTheme.swift */; };
 		62A97CF58E53832714554E0E /* TimeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBC0817DB954337D31D5F1D /* TimeFormatter.swift */; };
 		66613A31E331F4EDAA50F84E /* TimerPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9B83F0235B0ADA68596377 /* TimerPhase.swift */; };
+		66A199415E9DBBE1697F5D63 /* ThoughtClassificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1741BCD16871DD7800087E98 /* ThoughtClassificationService.swift */; };
 		68A53EFA7ABEF1C767BD1326 /* FocusTimerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17C456C2E1F9CA81531EB3B /* FocusTimerIntent.swift */; };
 		68FF44AA5D836D397580D75F /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7211A0F751D58A962322E6 /* AppGroup.swift */; };
 		690997F6BD5BE3D780E8C6D7 /* WatchConnectivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C8BBC8BB831EC018EFEB999 /* WatchConnectivityService.swift */; };
@@ -127,6 +128,7 @@
 		C84AA033E82772B863FFA1E4 /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0004C8BE17F68BDBDF02E60 /* FocusActivityAttributes.swift */; };
 		C856FD4E3B365B8FB48DF41D /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C31DFE9F6A1ECB9746C2D097 /* EmptyStateView.swift */; };
 		C8A832EA230BF5837FFA33B5 /* SessionRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEC37079CAB17B78A2A50A72 /* SessionRecord.swift */; };
+		C8E5172F53D7C2558D3EF211 /* ThoughtClassificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1741BCD16871DD7800087E98 /* ThoughtClassificationService.swift */; };
 		C997DCFE6412CC3823634F92 /* RiverWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BC50CB71FD275B085EEFE6AF /* RiverWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C9A918F3F50CD42F0141750A /* TimerPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9B83F0235B0ADA68596377 /* TimerPhase.swift */; };
 		CA0C8CCE01536704842D42E0 /* singing-bowl.wav in Resources */ = {isa = PBXBuildFile; fileRef = 735A8A607381D3D222E5148A /* singing-bowl.wav */; };
@@ -223,6 +225,7 @@
 		119205866C1E3D5409CE1E2E /* TransitionSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransitionSound.swift; sourceTree = "<group>"; };
 		1212663D2873C88E7ED0253C /* MacHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacHistoryView.swift; sourceTree = "<group>"; };
 		157790190B4418B9824CBCB6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		1741BCD16871DD7800087E98 /* ThoughtClassificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThoughtClassificationService.swift; sourceTree = "<group>"; };
 		1C9B83F0235B0ADA68596377 /* TimerPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerPhase.swift; sourceTree = "<group>"; };
 		1D4F286CDA654FFCCC908DE5 /* PlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanView.swift; sourceTree = "<group>"; };
 		222AB40E635E5A6B322EA8A9 /* PlanningPromptBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningPromptBuilder.swift; sourceTree = "<group>"; };
@@ -478,6 +481,7 @@
 				8B43E0B69B136BD9E3AC3F13 /* PurchaseManager.swift */,
 				654E93C785AEEDF75EA72F28 /* SessionHistoryService.swift */,
 				806773B4513FBF9E2DA06BE4 /* SoundService.swift */,
+				1741BCD16871DD7800087E98 /* ThoughtClassificationService.swift */,
 				75C56E0922FC8C621E95A759 /* WatchConnectivityService.swift */,
 			);
 			path = Services;
@@ -984,6 +988,7 @@
 				E486A2284363D0A8D4640B8B /* TaskRowView.swift in Sources */,
 				98A9DCF0CAA59A1F9CEDC88D /* Theme.swift in Sources */,
 				19A0B6D1451BC321CEEC60E7 /* ThemePickerView.swift in Sources */,
+				66A199415E9DBBE1697F5D63 /* ThoughtClassificationService.swift in Sources */,
 				D2FF3D4D58F0A6D400489250 /* ThoughtType.swift in Sources */,
 				8377DAD0CCEAA4A44074CD9D /* TimeFormatter.swift in Sources */,
 				66613A31E331F4EDAA50F84E /* TimerPhase.swift in Sources */,
@@ -1050,6 +1055,7 @@
 				41E36ADFD589D4C674838C66 /* SessionRecord.swift in Sources */,
 				061BEA81D94EFF9117A395FA /* StatCard.swift in Sources */,
 				5688C42D1AB98DA92055E500 /* Theme.swift in Sources */,
+				C8E5172F53D7C2558D3EF211 /* ThoughtClassificationService.swift in Sources */,
 				A3B6895FA719F1C2B9E4722B /* ThoughtType.swift in Sources */,
 				1284034502E7CB529ED97497 /* TimeFormatter.swift in Sources */,
 				E30B5FDF73969709EEC721C7 /* TimerPhase.swift in Sources */,
