@@ -63,7 +63,10 @@ struct StreamView: View {
     @ViewBuilder
     private var content: some View {
         switch surfaceState {
-        case .idle: IdleView(surfaceState: $surfaceState)
+        case .idle:
+            IdleView(surfaceState: $surfaceState) { text in
+                Task { await classify(text: text) }
+            }
         case .recording:
             RecordingView(
                 onFinished: { url in Task { await processAudio(url: url) } },
@@ -115,7 +118,7 @@ struct StreamView: View {
         }
     }
 
-    /// Shared with the typed-text path (wired in a later integration step).
+    /// Shared by the voice path and the typed-text path (IdleView onSubmitText).
     private func classify(text: String) async {
         surfaceState = .classifying
         do {

@@ -17,8 +17,12 @@ struct IdleView: View {
     @State private var showManualAdd = false
     @FocusState private var textFocused: Bool
 
-    init(surfaceState: Binding<StreamView.SurfaceState>) {
+    /// Called with typed text for AI classification (Pro users).
+    let onSubmitText: (String) -> Void
+
+    init(surfaceState: Binding<StreamView.SurfaceState>, onSubmitText: @escaping (String) -> Void = { _ in }) {
         _surfaceState = surfaceState
+        self.onSubmitText = onSubmitText
     }
 
     var body: some View {
@@ -220,6 +224,12 @@ struct IdleView: View {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         typedText = ""
         guard !trimmed.isEmpty else { return }
+        if purchaseManager.isPro {
+            textFocused = false
+            withAnimation(.easeInOut(duration: 0.25)) { isTyping = false }
+            onSubmitText(trimmed)
+            return
+        }
         let task = FocusTask(title: trimmed, sortOrder: openTasks.count)
         modelContext.insert(task)
         textFocused = false
