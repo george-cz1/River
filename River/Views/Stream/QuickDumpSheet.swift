@@ -21,6 +21,8 @@ struct QuickDumpSheet: View {
     @State private var errorMessage: String?
     @FocusState private var textFocused: Bool
 
+    private static let draftKey = "quickDumpDraft"
+
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
@@ -50,6 +52,12 @@ struct QuickDumpSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .onAppear {
+            if text.isEmpty, let draft = UserDefaults.standard.string(forKey: Self.draftKey) {
+                text = draft
+            }
+        }
+        .onDisappear { saveDraft() }
         .alert("Something went wrong", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
@@ -120,6 +128,14 @@ struct QuickDumpSheet: View {
     }
 
     // MARK: - Actions
+
+    private func saveDraft() {
+        if trimmed.isEmpty {
+            UserDefaults.standard.removeObject(forKey: Self.draftKey)
+        } else {
+            UserDefaults.standard.set(text, forKey: Self.draftKey)
+        }
+    }
 
     private func submit() {
         guard !trimmed.isEmpty else { return }

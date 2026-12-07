@@ -33,6 +33,7 @@ struct StreamView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var surfaceState: SurfaceState = .idle
     @State private var showSettings = false
+    @State private var showProUpgrade = false
     @Query(filter: #Predicate<FocusTask> { !$0.isCompleted }) private var openTasks: [FocusTask]
     @State private var errorMessage: String?
     private var timerService = FocusTimerService.shared
@@ -46,6 +47,9 @@ struct StreamView: View {
         .animation(.easeInOut(duration: 0.25), value: surfaceState.label)
         .sheet(isPresented: $showSettings) {
             SettingsView()
+        }
+        .sheet(isPresented: $showProUpgrade) {
+            ProUpgradeView()
         }
         .tint(AppColors.focusBlue)
         .onChange(of: timerService.isFocusing, initial: true) { _, focusing in
@@ -181,8 +185,15 @@ struct StreamView: View {
                         modelContext.insert(JournalEntry(text: entry.text, type: entry.type))
                     }
                 } catch {
-                    // Keep the thought for the next attempt rather than losing it.
-                    PendingThoughtStore.enqueue(thought)
+                    var retry = thought
+                    retry.retryCount += 1
+                    if retry.retryCount >= 3 {
+                        // Give up on classification; save as a plain task so nothing is lost.
+                        modelContext.insert(FocusTask(title: thought.text, sortOrder: nextOrder))
+                        nextOrder += 1
+                    } else {
+                        PendingThoughtStore.enqueue(retry)
+                    }
                 }
             } else {
                 modelContext.insert(FocusTask(title: thought.text, sortOrder: nextOrder))
@@ -226,7 +237,11 @@ struct StreamView: View {
                 break
             }
         case "dump":
-            surfaceState = .recording
+            if PurchaseManager.shared.isPro {
+                surfaceState = .recording
+            } else {
+                showProUpgrade = true
+            }
         default:
             break
         }

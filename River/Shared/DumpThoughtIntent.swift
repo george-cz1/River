@@ -6,6 +6,20 @@ import Foundation
 struct PendingThought: Codable, Sendable, Equatable {
     let text: String
     let timestamp: Date
+    var retryCount: Int = 0
+
+    init(text: String, timestamp: Date, retryCount: Int = 0) {
+        self.text = text
+        self.timestamp = timestamp
+        self.retryCount = retryCount
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        text = try c.decode(String.self, forKey: .text)
+        timestamp = try c.decode(Date.self, forKey: .timestamp)
+        retryCount = try c.decodeIfPresent(Int.self, forKey: .retryCount) ?? 0
+    }
 }
 
 /// Queue of pending thoughts stored in App Group UserDefaults as JSON-encoded entries.

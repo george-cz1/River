@@ -17,7 +17,7 @@ enum PlanningPromptBuilder {
         - decision: a choice being weighed or one that was made.
         Every non-task thought goes in the "thoughts" array with "text" (the user's thought, lightly cleaned up), "type", and optional "metadata". Never invent thoughts the user did not express.
 
-        ## Task rules you MUST follow (they are grounded in ADHD research, not preferences): you MUST follow (they are grounded in ADHD research, not preferences):
+        ## Task rules you MUST follow (they are grounded in ADHD research, not preferences):
 
         1. CAP TASK COUNT: Return 3–5 tasks maximum. Even if the user lists 20 things, pick the most important ones. Extras go into "deferred". Overwhelming lists paralyze ADHD users — a short list they can finish beats a long list they avoid.
 
