@@ -13,7 +13,7 @@ struct QuickDumpSheet: View {
         case input
         case recording
         case working(String)
-        case reviewing(ClassificationResult)
+        case reviewing(ClassificationResult, transcript: String)
     }
 
     @State private var phase: Phase = .input
@@ -43,9 +43,10 @@ struct QuickDumpSheet: View {
                         .font(AppFonts.body)
                         .foregroundStyle(AppColors.textSecondary)
                 }
-            case .reviewing(let result):
+            case .reviewing(let result, let transcript):
                 ReviewView(
                     result: result,
+                    transcript: transcript,
                     onSaved: { _, _ in dismiss() },
                     onDiscard: { dismiss() }
                 )
@@ -72,7 +73,7 @@ struct QuickDumpSheet: View {
         VStack(spacing: 20) {
             HStack {
                 Text("Quick dump")
-                    .font(AppFonts.headline)
+                    .font(AppFonts.display(size: 22))
                     .foregroundStyle(AppColors.textPrimary)
                 Spacer()
                 Button("Close") { dismiss() }
@@ -101,9 +102,9 @@ struct QuickDumpSheet: View {
                 } label: {
                     Image(systemName: "mic.fill")
                         .font(.system(size: 18))
-                        .foregroundStyle(purchaseManager.isPro ? AppColors.sage : AppColors.border)
-                        .frame(width: 40, height: 40)
-                        .background(AppColors.sageSoft)
+                        .foregroundStyle(purchaseManager.isPro ? .white : AppColors.divider)
+                        .frame(width: 44, height: 44)
+                        .background(purchaseManager.isPro ? AppColors.accent : AppColors.surface)
                         .clipShape(Circle())
                 }
                 .disabled(!purchaseManager.isPro)
@@ -112,7 +113,7 @@ struct QuickDumpSheet: View {
                 Button { submit() } label: {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.system(size: 30))
-                        .foregroundStyle(trimmed.isEmpty ? AppColors.border : AppColors.sage)
+                        .foregroundStyle(trimmed.isEmpty ? AppColors.divider : AppColors.accent)
                 }
                 .disabled(trimmed.isEmpty)
                 .accessibilityLabel("Save thought")
@@ -171,8 +172,9 @@ struct QuickDumpSheet: View {
                 brainDump: input,
                 context: makePlanningContext()
             )
+            let inputText = input
             text = ""
-            phase = .reviewing(result)
+            phase = .reviewing(result, transcript: inputText)
         } catch {
             fail(message(for: error))
         }
