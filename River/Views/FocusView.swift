@@ -69,12 +69,15 @@ struct FocusView: View {
                 actionCircle(icon: timerService.isTimerRunning ? "pause.fill" : "play.fill", filled: true) {
                     timerService.toggleTimer()
                 }
+                .accessibilityLabel(timerService.isTimerRunning ? "Pause" : "Resume")
                 actionCircle(icon: "forward.fill", filled: false) {
                     timerService.skipPhase()
                 }
+                .accessibilityLabel("Skip phase")
                 actionCircle(icon: "brain.head.profile", filled: false) {
                     showQuickDump = true
                 }
+                .accessibilityLabel("Quick dump")
             }
 
             Button("End Focus") {
@@ -82,6 +85,7 @@ struct FocusView: View {
             }
             .font(AppFonts.caption)
             .foregroundStyle(AppColors.textSecondary)
+            .accessibilityLabel("End focus session")
             .padding(.top, 24)
             .padding(.bottom, 32)
         }
@@ -104,7 +108,7 @@ struct FocusView: View {
                 .overlay {
                     Image(systemName: icon)
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(filled ? .white : AppColors.textSecondary)
+                        .foregroundStyle(filled ? AppColors.accentForeground : AppColors.textSecondary)
                 }
         }
         .buttonStyle(.plain)

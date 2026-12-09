@@ -65,7 +65,7 @@ struct TaskBreakdownSheet: View {
                 } label: {
                     Text("Yes, break it down")
                         .font(AppFonts.headline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColors.accentForeground)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(AppColors.accent)
@@ -148,7 +148,7 @@ struct TaskBreakdownSheet: View {
                 } label: {
                     Text(approved.isEmpty ? "Add nothing" : "Add \(approved.count) \(approved.count == 1 ? "step" : "steps")")
                         .font(AppFonts.headline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColors.accentForeground)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(approved.isEmpty ? AppColors.divider : AppColors.accent)

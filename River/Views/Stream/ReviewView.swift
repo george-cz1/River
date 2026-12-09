@@ -167,7 +167,7 @@ struct ReviewView: View {
             Button(action: save) {
                 Text(primaryTitle)
                     .font(AppFonts.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppColors.accentForeground)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
                     .background(AppColors.accent)

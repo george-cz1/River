@@ -16,6 +16,7 @@ enum AppColors {
     static let surface = adaptiveColor(light: "F6F6F6", dark: "1A1A1A")
     static let divider = adaptiveColor(light: "F0F0F0", dark: "222222")
     static let accent = adaptiveColor(light: "1A1A1A", dark: "F0F0F0")
+    static let accentForeground = adaptiveColor(light: "FFFFFF", dark: "111111")
 
     static let completed = Color(hex: "8E8E93")
     static let destructive = Color(hex: "C97064")
@@ -77,7 +78,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFonts.headline)
-            .foregroundStyle(.white)
+            .foregroundStyle(AppColors.accentForeground)
             .frame(maxWidth: isFullWidth ? .infinity : nil)
             .padding(.vertical, 16)
             .padding(.horizontal, 24)

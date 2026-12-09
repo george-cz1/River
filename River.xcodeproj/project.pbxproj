@@ -23,7 +23,6 @@
 		0EF936CE2403A1847C840267 /* TimerPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9B83F0235B0ADA68596377 /* TimerPhase.swift */; };
 		124E38E4E7AFBFF5ED8D14F3 /* CycleDot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07ADA814EF8CBBF21BD404FD /* CycleDot.swift */; };
 		1284034502E7CB529ED97497 /* TimeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBC0817DB954337D31D5F1D /* TimeFormatter.swift */; };
-		132DA893BC4800DE8098D10B /* Nunito-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1A2D1938BFF6FAA8D1B74FE /* Nunito-SemiBold.ttf */; };
 		14E0E0B756030882030031BF /* RiverWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD085631F6F2E9408B680304 /* RiverWidgetBundle.swift */; };
 		16CB4ACE9FFB4CECC95F3E8E /* ConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE9EEEA4893673B71C0D0598 /* ConfirmationView.swift */; };
 		19A0B6D1451BC321CEEC60E7 /* ThemePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D9FCA9BAE94661677DBCF01 /* ThemePickerView.swift */; };
@@ -46,7 +45,6 @@
 		34D966C824B7D90A04876D23 /* JournalEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F4B6AA7EBDEB03AD9EAE64 /* JournalEntry.swift */; };
 		359E56FDE2FD37B04807C9B2 /* MacHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1212663D2873C88E7ED0253C /* MacHistoryView.swift */; };
 		35A29DA04FF689D42D0E25EE /* IdleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7879BEE90BD36F650A513A7E /* IdleView.swift */; };
-		3627CE7BE339B29ECC09E6A1 /* Nunito-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CDE3F450AE856636633F7B4E /* Nunito-Regular.ttf */; };
 		378F8949C1EC87D7CDADB277 /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 7E7DAB1D02A6F7343463EE1F /* Fonts */; };
 		3AEB1DF231545B8ABB4438F7 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C31DFE9F6A1ECB9746C2D097 /* EmptyStateView.swift */; };
 		3DF751C382130DF0C4FFB134 /* MacTaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECB6C91C9C587EED3C589930 /* MacTaskListView.swift */; };
@@ -159,7 +157,6 @@
 		D7DBEDAD480669C2BCE90C49 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7211A0F751D58A962322E6 /* AppGroup.swift */; };
 		DADB429B52D4EF5016A8E7A9 /* WaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4976E30399FFA53C98DAB9B /* WaveformView.swift */; };
 		DB95CD42C241523A9A07A3CB /* DeletedTasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 647706303FB55B8E22E3928D /* DeletedTasksView.swift */; };
-		DD5453E4BF87CD93283103E1 /* Nunito-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C7527D9DCA99DAB76026119F /* Nunito-Medium.ttf */; };
 		DE00C6351993C4743BEFC116 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3941700A98316065B0A4DBE8 /* AppTheme.swift */; };
 		E29C90FAEBBAE7F723770C23 /* AppBlockingAuthorizationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEE3FE9183099D3584F60E7F /* AppBlockingAuthorizationService.swift */; };
 		E30B5FDF73969709EEC721C7 /* TimerPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9B83F0235B0ADA68596377 /* TimerPhase.swift */; };
@@ -314,7 +311,6 @@
 		9BBB29990584FD7B2D759274 /* JournalEntryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalEntryRow.swift; sourceTree = "<group>"; };
 		9D9FCA9BAE94661677DBCF01 /* ThemePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePickerView.swift; sourceTree = "<group>"; };
 		9E14C2953EE4501377B9F506 /* QuickDumpSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickDumpSheet.swift; sourceTree = "<group>"; };
-		A1A2D1938BFF6FAA8D1B74FE /* Nunito-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Nunito-SemiBold.ttf"; sourceTree = "<group>"; };
 		A4F778C1686627210DC60A54 /* JournalStreamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalStreamView.swift; sourceTree = "<group>"; };
 		A68FDB35CF7F863A93938BF6 /* CircularTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircularTimerView.swift; sourceTree = "<group>"; };
 		A88907FB8F6CB47279FBCB45 /* TaskRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRowView.swift; sourceTree = "<group>"; };
@@ -335,10 +331,8 @@
 		BEC37079CAB17B78A2A50A72 /* SessionRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionRecord.swift; sourceTree = "<group>"; };
 		C0A61708196DE1E512ED64F0 /* DeviceActivityMonitorExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceActivityMonitorExtension.swift; sourceTree = "<group>"; };
 		C31DFE9F6A1ECB9746C2D097 /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
-		C7527D9DCA99DAB76026119F /* Nunito-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Nunito-Medium.ttf"; sourceTree = "<group>"; };
 		C78E50D5AFE0AF5EF8DC8D75 /* RiverMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RiverMacApp.swift; sourceTree = "<group>"; };
 		C7A0D432086CD3419C4DBD78 /* MacThemePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacThemePickerSheet.swift; sourceTree = "<group>"; };
-		CDE3F450AE856636633F7B4E /* Nunito-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Nunito-Regular.ttf"; sourceTree = "<group>"; };
 		CEEDFEB64D7E00DD2ACBE373 /* RiverWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiverWatch.entitlements; sourceTree = "<group>"; };
 		D0004C8BE17F68BDBDF02E60 /* FocusActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivityAttributes.swift; sourceTree = "<group>"; };
 		D317EE00D23399037B6BF1B1 /* gentle-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "gentle-chime.wav"; sourceTree = "<group>"; };
@@ -469,9 +463,6 @@
 			isa = PBXGroup;
 			children = (
 				92A4B40435378210F1543BAC /* CormorantGaramond-Light.ttf */,
-				C7527D9DCA99DAB76026119F /* Nunito-Medium.ttf */,
-				CDE3F450AE856636633F7B4E /* Nunito-Regular.ttf */,
-				A1A2D1938BFF6FAA8D1B74FE /* Nunito-SemiBold.ttf */,
 			);
 			path = Fonts;
 			sourceTree = "<group>";
@@ -937,9 +928,6 @@
 				6BF9117638DD01F9E213823C /* Assets.xcassets in Resources */,
 				7862AE43C100276D39EC1E46 /* Configuration.storekit in Resources */,
 				4F0C0A37684908747537C0F2 /* CormorantGaramond-Light.ttf in Resources */,
-				DD5453E4BF87CD93283103E1 /* Nunito-Medium.ttf in Resources */,
-				3627CE7BE339B29ECC09E6A1 /* Nunito-Regular.ttf in Resources */,
-				132DA893BC4800DE8098D10B /* Nunito-SemiBold.ttf in Resources */,
 				2600BE986EE63F906B45EBAA /* PrivacyInfo.xcprivacy in Resources */,
 				60EA2B1E05D5D08A01E06D04 /* gentle-chime.wav in Resources */,
 				CA0C8CCE01536704842D42E0 /* singing-bowl.wav in Resources */,

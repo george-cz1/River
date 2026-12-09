@@ -342,7 +342,7 @@ private struct SwipeableTaskRow: View {
                             Text("Focus")
                                 .font(.caption2)
                         }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColors.accentForeground)
                         .frame(width: actionButtonWidth)
                     }
                     Spacer()
@@ -393,7 +393,7 @@ private struct SwipeableTaskRow: View {
                             task.isCompleted ?
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 12, weight: .bold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(AppColors.accentForeground)
                                 : nil
                         )
                 }

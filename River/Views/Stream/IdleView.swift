@@ -43,6 +43,11 @@ struct IdleView: View {
             .padding(.horizontal, 24)
         }
         .gesture(journalSwipeGesture)
+        .accessibilityAction(named: "Open journal") {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                surfaceState = .journal
+            }
+        }
         .sheet(isPresented: $showUpgrade) {
             ProUpgradeView()
         }
@@ -126,7 +131,7 @@ struct IdleView: View {
                 .overlay {
                     Image(systemName: "mic.fill")
                         .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColors.accentForeground)
                 }
         }
         .buttonStyle(.plain)

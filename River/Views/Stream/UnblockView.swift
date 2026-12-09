@@ -126,7 +126,6 @@ struct UnblockView: View {
         .padding(16)
         .background(AppColors.surface)
         .clipShape(RoundedRectangle(cornerRadius: 20))
-        .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
     }
 
     // MARK: - Flow
