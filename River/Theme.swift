@@ -9,101 +9,93 @@ import AppKit
 // MARK: - App Colors
 
 enum AppColors {
-    // Primary - Dynamic based on selected theme
-    @MainActor static var river: Color {
-        ThemeManager.shared.currentTheme.accentColor
-    }
+    static let background = adaptiveColor(light: "FFFFFF", dark: "111111")
+    static let textPrimary = adaptiveColor(light: "1A1A1A", dark: "F0F0F0")
+    static let textSecondary = adaptiveColor(light: "999999", dark: "666666")
+    static let textMuted = adaptiveColor(light: "CCCCCC", dark: "333333")
+    static let surface = adaptiveColor(light: "F6F6F6", dark: "1A1A1A")
+    static let divider = adaptiveColor(light: "F0F0F0", dark: "222222")
+    static let accent = adaptiveColor(light: "1A1A1A", dark: "F0F0F0")
 
-    static let stone = Color(hex: "6B7B7C")
-
-    // Adaptive colors - Dynamic based on selected theme
-    @MainActor static var riverSoft: Color {
-        ThemeManager.shared.currentTheme.softColor
-    }
-
-    static let background = adaptiveColor(light: "F4F8F9", dark: "0F1E24")
-
-    static let surface = adaptiveColor(light: "FFFEFB", dark: "1A2F38")
-
-    static let textPrimary = adaptiveColor(light: "1E3A4C", dark: "E8F4F7")
-
-    static let textSecondary = adaptiveColor(light: "5A7A8C", dark: "8BA5B5")
-
-    static let border = adaptiveColor(light: "D8E4E8", dark: "2D4A55")
-
-    // States (same in both modes - accent colors)
     static let completed = Color(hex: "8E8E93")
     static let destructive = Color(hex: "C97064")
-    static let success = Color(hex: "4A8B9C")
     static let breakPhase = Color(hex: "4A8B9C")
-    @MainActor static var workPhase: Color { river }
 
-    // Legacy aliases
-    @MainActor static var sage: Color { river }
-    @MainActor static var sageSoft: Color { riverSoft }
-    @MainActor static var focusBlue: Color { river }
-    @MainActor static var focusBlueSoft: Color { riverSoft }
+    // Legacy aliases — point to the new fixed tokens so existing call sites compile
+    static var sage: Color { accent }
+    static var sageSoft: Color { surface }
+    static var river: Color { accent }
+    static var riverSoft: Color { surface }
+    static var focusBlue: Color { accent }
+    static var focusBlueSoft: Color { surface }
+    static var workPhase: Color { accent }
+    static let success = Color(hex: "4A8B9C")
+    static let border = divider
+    static let stone = Color(hex: "6B7B7C")
     static let sand = stone
 }
 
 // MARK: - App Typography
 
 enum AppFonts {
-    // Timer display - Cormorant Garamond for elegant, flowing zen aesthetic
     static func timerDisplay(size: CGFloat = 64) -> Font {
         .custom("CormorantGaramond-Light", size: size)
     }
 
-    // Body typography - Nunito for warm, approachable UI
-    static let title = Font.custom("Nunito-SemiBold", size: 22)
-    static let headline = Font.custom("Nunito-Medium", size: 17)
-    static let body = Font.custom("Nunito-Regular", size: 17)
-    static let caption = Font.custom("Nunito-Regular", size: 12)
-    static let caption2 = Font.custom("Nunito-Regular", size: 11)
+    static func display(size: CGFloat = 28) -> Font {
+        .system(size: size, weight: .light)
+    }
+
+    static let title = Font.system(size: 22, weight: .semibold)
+    static let headline = Font.system(size: 17, weight: .medium)
+    static let body = Font.system(size: 17, weight: .regular)
+    static let caption = Font.system(size: 12, weight: .regular)
+    static let caption2 = Font.system(size: 11, weight: .regular)
 }
 
 // MARK: - View Modifiers
 
 struct CardStyle: ViewModifier {
+    var showBorder: Bool = false
+
     func body(content: Content) -> some View {
         content
             .background(AppColors.surface)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .stroke(AppColors.border, lineWidth: 1)
+                showBorder
+                    ? RoundedRectangle(cornerRadius: 16)
+                        .stroke(AppColors.divider, lineWidth: 1)
+                    : nil
             )
     }
 }
 
 struct PrimaryButtonStyle: ButtonStyle {
-    var color: Color = AppColors.sage
     var isFullWidth: Bool = true
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFonts.headline)
-            .foregroundStyle(AppColors.surface)
+            .foregroundStyle(.white)
             .frame(maxWidth: isFullWidth ? .infinity : nil)
             .padding(.vertical, 16)
             .padding(.horizontal, 24)
-            .background(color.opacity(configuration.isPressed ? 0.85 : 1.0))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .background(AppColors.accent.opacity(configuration.isPressed ? 0.85 : 1.0))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }
 
 struct GhostButtonStyle: ButtonStyle {
-    var color: Color = AppColors.sage
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppFonts.headline)
-            .foregroundStyle(color)
+            .foregroundStyle(AppColors.textSecondary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .padding(.horizontal, 24)
-            .background(color.opacity(configuration.isPressed ? 0.06 : 0.04))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .background(AppColors.textSecondary.opacity(configuration.isPressed ? 0.06 : 0.04))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }
 

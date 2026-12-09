@@ -6,14 +6,14 @@ enum ThoughtType: String, Codable, CaseIterable, Sendable {
 
     // MARK: - Palette (semantic to the journal, independent of the theme system)
 
-    private static let sageHex = "#7FA88C"
-    private static let orangeHex = "#E8954A"
+    private static let blackHex = "#1A1A1A"
+    private static let tealHex = "#2DB5A0"
     private static let goldHex = "#D4A843"
-    private static let softRedHex = "#D86F6F"
-    private static let purpleHex = "#9B7FC9"
-    private static let greenHex = "#5DAA6E"
-    private static let greyHex = "#8E8E93"
-    private static let blueHex = "#5B8FD9"
+    private static let softRedHex = "#C97064"
+    private static let purpleHex = "#9080C0"
+    private static let greenHex = "#5AAF7A"
+    private static let greyHex = "#AAAAAA"
+    private static let blueHex = "#5A8FCC"
 
     var displayName: String {
         switch self {
@@ -30,8 +30,8 @@ enum ThoughtType: String, Codable, CaseIterable, Sendable {
 
     var color: Color {
         switch self {
-        case .task: Color(hex: Self.sageHex)
-        case .reminder: Color(hex: Self.orangeHex)
+        case .task: Color(hex: Self.blackHex)
+        case .reminder: Color(hex: Self.tealHex)
         case .idea: Color(hex: Self.goldHex)
         case .worry: Color(hex: Self.softRedHex)
         case .reflection: Color(hex: Self.purpleHex)

@@ -56,9 +56,6 @@ targets:
         NSMicrophoneUsageDescription: "River uses your microphone to capture brain dumps for AI-powered planning. Audio is sent securely to our planning service and is never stored."
         UIAppFonts:
           - CormorantGaramond-Light.ttf
-          - Nunito-Regular.ttf
-          - Nunito-Medium.ttf
-          - Nunito-SemiBold.ttf
         CFBundleURLTypes:
           - CFBundleURLName: com.george.river
             CFBundleURLSchemes:
@@ -284,9 +281,6 @@ targets:
         LSMinimumSystemVersion: "14.0"
         UIAppFonts:
           - CormorantGaramond-Light.ttf
-          - Nunito-Regular.ttf
-          - Nunito-Medium.ttf
-          - Nunito-SemiBold.ttf
     entitlements:
       path: RiverMac/RiverMac.entitlements
       properties:
