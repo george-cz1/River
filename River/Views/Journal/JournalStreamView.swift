@@ -46,8 +46,8 @@ struct JournalStreamView: View {
                 }
             }
             .searchable(text: $searchText, prompt: "Search")
-            .navigationTitle("Journal")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Your thoughts")
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(action: onClose) {
@@ -73,7 +73,7 @@ struct JournalStreamView: View {
                 } label: {
                     Circle()
                         .fill(type.color)
-                        .frame(width: 14, height: 14)
+                        .frame(width: 8, height: 8)
                         .opacity(typeFilter == nil || typeFilter == type ? 1 : 0.25)
                         .padding(6)
                 }

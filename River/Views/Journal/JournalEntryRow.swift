@@ -12,8 +12,8 @@ struct JournalEntryRow: View {
         HStack(alignment: .top, spacing: 14) {
             Circle()
                 .fill(entry.resolvedType.color)
-                .frame(width: 10, height: 10)
-                .padding(.top, 7)
+                .frame(width: 8, height: 8)
+                .padding(.top, 8)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -50,7 +50,7 @@ struct JournalEntryRow: View {
                 } label: {
                     Label("Move to Tasks", systemImage: "checklist")
                 }
-                .tint(AppColors.sage)
+                .tint(AppColors.accent)
             }
         }
         .contextMenu {

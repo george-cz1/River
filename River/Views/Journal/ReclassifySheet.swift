@@ -44,7 +44,7 @@ struct ReclassifySheet: View {
             HStack(spacing: 8) {
                 Circle()
                     .fill(type.color)
-                    .frame(width: 10, height: 10)
+                    .frame(width: 8, height: 8)
                 Text(type.displayName)
                     .font(AppFonts.headline)
                     .foregroundStyle(AppColors.textPrimary)
@@ -62,7 +62,7 @@ struct ReclassifySheet: View {
                 Capsule().fill(isCurrent ? type.color.opacity(0.18) : AppColors.surface)
             )
             .overlay(
-                Capsule().stroke(isCurrent ? type.color : AppColors.border, lineWidth: 1)
+                Capsule().stroke(isCurrent ? AppColors.accent : AppColors.divider, lineWidth: 1)
             )
             .contentShape(Capsule())
         }
