@@ -47,7 +47,7 @@ struct TaskBreakdownSheet: View {
 
     private var header: some View {
         Text(task.title)
-            .font(.custom("CormorantGaramond-Light", size: 26))
+            .font(AppFonts.display(size: 22))
             .foregroundStyle(AppColors.textPrimary)
             .lineLimit(3)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -68,7 +68,7 @@ struct TaskBreakdownSheet: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(AppColors.sage)
+                        .background(AppColors.accent)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 Button {
@@ -102,7 +102,7 @@ struct TaskBreakdownSheet: View {
                 .foregroundStyle(AppColors.textSecondary)
             Button("Try again") { Task { await loadBreakdown() } }
                 .font(AppFonts.headline)
-                .foregroundStyle(AppColors.sage)
+                .foregroundStyle(AppColors.accent)
             Button("Close") { dismiss() }
                 .font(AppFonts.headline)
                 .foregroundStyle(AppColors.textSecondary)
@@ -140,7 +140,7 @@ struct TaskBreakdownSheet: View {
                 Toggle("Mark the original as done", isOn: $markParentDone)
                     .font(AppFonts.body)
                     .foregroundStyle(AppColors.textPrimary)
-                    .tint(AppColors.sage)
+                    .tint(AppColors.accent)
                     .padding(.top, 8)
 
                 Button {
@@ -151,7 +151,7 @@ struct TaskBreakdownSheet: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
-                        .background(approved.isEmpty ? AppColors.border : AppColors.sage)
+                        .background(approved.isEmpty ? AppColors.divider : AppColors.accent)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .disabled(approved.isEmpty)
@@ -179,17 +179,17 @@ struct TaskBreakdownSheet: View {
             } label: {
                 Text(isDeferred ? "Add" : "Defer")
                     .font(AppFonts.caption)
-                    .foregroundStyle(isDeferred ? AppColors.sage : AppColors.textSecondary)
+                    .foregroundStyle(isDeferred ? AppColors.accent : AppColors.textSecondary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .overlay(Capsule().stroke(AppColors.border, lineWidth: 1))
+                    .overlay(Capsule().stroke(AppColors.divider, lineWidth: 1))
             }
             .buttonStyle(.plain)
         }
         .padding(14)
         .background(AppColors.surface)
         .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppColors.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppColors.divider, lineWidth: 1))
     }
 
     // MARK: - Actions

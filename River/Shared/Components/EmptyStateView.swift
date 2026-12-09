@@ -11,7 +11,7 @@ struct EmptyStateView: View {
         VStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: iconSize))
-                .foregroundStyle(AppColors.border)
+                .foregroundStyle(AppColors.textMuted)
 
             Text(title)
                 .font(AppFonts.headline)

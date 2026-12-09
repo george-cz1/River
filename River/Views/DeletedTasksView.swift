@@ -22,7 +22,7 @@ struct DeletedTasksView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
-                        .foregroundStyle(AppColors.focusBlue)
+                        .foregroundStyle(AppColors.accent)
                 }
                 if !deletedTasks.isEmpty {
                     ToolbarItem(placement: .destructiveAction) {
@@ -73,7 +73,7 @@ struct DeletedTasksView: View {
                     } label: {
                         Label("Restore", systemImage: "arrow.uturn.backward")
                     }
-                    .tint(AppColors.focusBlue)
+                    .tint(AppColors.accent)
                 }
             }
         }

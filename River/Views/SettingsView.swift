@@ -121,7 +121,7 @@ struct SettingsView: View {
                     Spacer()
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.textMuted)
                 }
 
                 HStack {
@@ -131,7 +131,7 @@ struct SettingsView: View {
                     Spacer()
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.textMuted)
                 }
 
                 HStack {
@@ -141,7 +141,7 @@ struct SettingsView: View {
                     Spacer()
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.textMuted)
                 }
 
                 HStack {
@@ -151,7 +151,7 @@ struct SettingsView: View {
                     Spacer()
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.textMuted)
                 }
             }
         } header: {
@@ -252,7 +252,7 @@ struct SettingsView: View {
                             .foregroundStyle(AppColors.textPrimary)
                     } icon: {
                         Image(systemName: "repeat")
-                            .foregroundStyle(AppColors.sage)
+                            .foregroundStyle(AppColors.accent)
                     }
 
                     Spacer()
@@ -284,7 +284,7 @@ struct SettingsView: View {
 
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.textMuted)
                 }
             }
         } header: {
@@ -316,7 +316,7 @@ struct SettingsView: View {
                     HStack {
                         Label("Upgrade to Pro", systemImage: "star")
                             .font(AppFonts.body)
-                            .foregroundStyle(AppColors.sage)
+                            .foregroundStyle(AppColors.accent)
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.caption)
@@ -330,7 +330,7 @@ struct SettingsView: View {
                 } label: {
                     Text("Restore Purchases")
                         .font(AppFonts.body)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.accent)
                 }
             }
         } header: {

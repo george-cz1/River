@@ -121,7 +121,7 @@ struct DurationPickerSheet: View {
                         dismiss()
                     }
                     .font(AppFonts.headline)
-                    .foregroundStyle(AppColors.sage)
+                    .foregroundStyle(AppColors.accent)
                 }
             }
         }

@@ -55,7 +55,7 @@ struct UnblockView: View {
             Spacer()
             Button("Done") { finish() }
                 .font(AppFonts.body)
-                .foregroundStyle(AppColors.sage)
+                .foregroundStyle(AppColors.accent)
         }
     }
 
@@ -78,7 +78,7 @@ struct UnblockView: View {
 
             if let question = currentQuestion {
                 Text(question)
-                    .font(AppFonts.timerDisplay(size: 32))
+                    .font(AppFonts.display(size: 22))
                     .foregroundStyle(AppColors.textPrimary)
                     .multilineTextAlignment(.center)
                     .transition(.opacity)
@@ -86,7 +86,7 @@ struct UnblockView: View {
             }
 
             if isWorking {
-                ProgressView().tint(AppColors.sage)
+                ProgressView().tint(AppColors.accent)
             }
 
             if fetchFailed, !isWorking {
@@ -97,7 +97,7 @@ struct UnblockView: View {
                         .multilineTextAlignment(.center)
                     Button("Retry") { retry() }
                         .font(AppFonts.body)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.accent)
                 }
             }
         }
@@ -118,7 +118,7 @@ struct UnblockView: View {
             Button { submit() } label: {
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.system(size: 28))
-                    .foregroundStyle(canSend ? AppColors.sage : AppColors.border)
+                    .foregroundStyle(canSend ? AppColors.accent : AppColors.divider)
             }
             .disabled(!canSend)
             .accessibilityLabel("Send answer")

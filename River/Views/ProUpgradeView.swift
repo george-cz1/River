@@ -37,12 +37,12 @@ struct ProUpgradeView: View {
         VStack(spacing: 16) {
             ZStack {
                 Circle()
-                    .fill(AppColors.sageSoft)
+                    .fill(AppColors.surface)
                     .frame(width: 80, height: 80)
 
                 Image(systemName: "star.fill")
                     .font(.system(size: 36))
-                    .foregroundStyle(AppColors.sage)
+                    .foregroundStyle(AppColors.accent)
             }
 
             VStack(spacing: 8) {
@@ -75,7 +75,7 @@ struct ProUpgradeView: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(AppColors.border, lineWidth: 1)
+                .stroke(AppColors.divider, lineWidth: 1)
         )
     }
 
@@ -142,19 +142,19 @@ struct ProUpgradeView: View {
 
     private var proFeatures: [ProFeature] {
         [
-            ProFeature(icon: "slider.horizontal.3", color: AppColors.sage,
+            ProFeature(icon: "slider.horizontal.3", color: AppColors.accent,
                        title: "Custom Timer Durations",
                        description: "Set your own work and break lengths"),
             ProFeature(icon: "checklist", color: AppColors.breakPhase,
                        title: "Unlimited Tasks",
                        description: "Add as many tasks as you need"),
-            ProFeature(icon: "chart.bar.fill", color: AppColors.sand,
+            ProFeature(icon: "chart.bar.fill", color: AppColors.textSecondary,
                        title: "Session History",
                        description: "Track your completed pomodoros over time"),
-            ProFeature(icon: "paintpalette.fill", color: AppColors.sage,
+            ProFeature(icon: "paintpalette.fill", color: AppColors.accent,
                        title: "Additional Themes",
                        description: "Customize the look of your focus sessions"),
-            ProFeature(icon: "speaker.wave.2.fill", color: AppColors.sand,
+            ProFeature(icon: "speaker.wave.2.fill", color: AppColors.textSecondary,
                        title: "Custom Sounds & Haptics",
                        description: "Personalize phase transition alerts"),
             ProFeature(icon: "hand.raised.circle.fill", color: AppColors.workPhase,
