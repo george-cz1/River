@@ -1,7 +1,6 @@
 import SwiftUI
 import SwiftData
 
-/// The calm front door: a single large mic button, a prompt, and quiet navigation.
 struct IdleView: View {
     @Binding var surfaceState: StreamView.SurfaceState
 
@@ -17,9 +16,7 @@ struct IdleView: View {
     @State private var showManualAdd = false
     @FocusState private var textFocused: Bool
 
-    /// Called with typed text for AI classification (Pro users).
     let onSubmitText: (String) -> Void
-    /// Called when the settings gear is tapped. StreamView presents SettingsView as a sheet.
     let onOpenSettings: () -> Void
 
     init(
@@ -37,15 +34,15 @@ struct IdleView: View {
             AppColors.background.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                topBar
+                topArea
                 Spacer()
-                centerStack
+                centerContent
                 Spacer()
-                bottomBar
+                bottomPill
             }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 24)
         }
+        .gesture(journalSwipeGesture)
         .sheet(isPresented: $showUpgrade) {
             ProUpgradeView()
         }
@@ -58,34 +55,29 @@ struct IdleView: View {
 
     // MARK: - Top
 
-    private var topBar: some View {
-        VStack(spacing: 12) {
-            HStack {
-                Spacer()
-                Button {
-                    onOpenSettings()
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 20, weight: .light))
-                        .foregroundStyle(AppColors.textSecondary)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Settings")
+    private var topArea: some View {
+        HStack {
+            Spacer()
+            Button { onOpenSettings() } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(AppColors.textMuted)
+                    .frame(width: 44, height: 44)
             }
-
+            .accessibilityLabel("Settings")
+        }
+        .overlay {
             if timerService.isFocusing {
-                Button {
-                    surfaceState = .focus
-                } label: {
-                    HStack(spacing: 8) {
+                Button { surfaceState = .focus } label: {
+                    HStack(spacing: 6) {
                         Image(systemName: "timer")
                         Text("Return to focus")
                     }
                     .font(AppFonts.caption)
-                    .foregroundStyle(AppColors.sage)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(AppColors.sageSoft)
+                    .foregroundStyle(AppColors.accent)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(AppColors.surface)
                     .clipShape(Capsule())
                 }
             }
@@ -94,33 +86,28 @@ struct IdleView: View {
 
     // MARK: - Center
 
-    private var centerStack: some View {
-        VStack(spacing: 40) {
+    private var centerContent: some View {
+        VStack(spacing: 8) {
             Text("What's on your mind?")
-                .font(AppFonts.timerDisplay(size: 36))
+                .font(AppFonts.display(size: 28))
                 .foregroundStyle(AppColors.textPrimary)
                 .multilineTextAlignment(.center)
 
+            Text("tap to talk, or type")
+                .font(AppFonts.caption)
+                .foregroundStyle(AppColors.textSecondary)
+
+            WaveformView(state: .idle)
+                .padding(.horizontal, -24)
+                .padding(.vertical, 12)
+
             micButton
+                .padding(.top, 8)
 
             if isTyping {
                 typeField
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
-            } else {
-                VStack(spacing: 16) {
-                    Button("Type instead") {
-                        withAnimation(.easeInOut(duration: 0.25)) { isTyping = true }
-                        textFocused = true
-                    }
-                    if purchaseManager.isPro {
-                        Button("Help me think") {
-                            surfaceState = .unblocking
-                        }
-                    }
-                }
-                .font(AppFonts.body)
-                .foregroundStyle(AppColors.textSecondary)
-                .buttonStyle(.plain)
+                    .padding(.top, 16)
             }
         }
     }
@@ -133,21 +120,52 @@ struct IdleView: View {
                 showUpgrade = true
             }
         } label: {
-            ZStack {
-                Circle()
-                    .fill(AppColors.sageSoft)
-                    .frame(width: 168, height: 168)
-                Circle()
-                    .fill(AppColors.sage)
-                    .frame(width: 120, height: 120)
-                    .shadow(color: AppColors.sage.opacity(0.3), radius: 24, y: 8)
-                Image(systemName: "mic.fill")
-                    .font(.system(size: 40, weight: .regular))
-                    .foregroundStyle(AppColors.surface)
-            }
+            Circle()
+                .fill(AppColors.accent)
+                .frame(width: 56, height: 56)
+                .overlay {
+                    Image(systemName: "mic.fill")
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(.white)
+                }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Start recording")
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.5)
+                .onEnded { _ in
+                    if purchaseManager.isPro {
+                        surfaceState = .unblocking
+                    } else {
+                        showUpgrade = true
+                    }
+                }
+        )
+    }
+
+    // MARK: - Bottom
+
+    private var bottomPill: some View {
+        Group {
+            if !isTyping {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.25)) { isTyping = true }
+                    textFocused = true
+                } label: {
+                    HStack {
+                        Text("Type a thought...")
+                            .font(AppFonts.body)
+                            .foregroundStyle(AppColors.textSecondary)
+                        Spacer()
+                    }
+                    .padding(16)
+                    .background(AppColors.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 28))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.bottom, 8)
     }
 
     private var typeField: some View {
@@ -160,69 +178,30 @@ struct IdleView: View {
                 .onSubmit { addTask(from: typedText) }
                 .lineLimit(1...4)
 
-            Button {
-                addTask(from: typedText)
-            } label: {
+            Button { addTask(from: typedText) } label: {
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.system(size: 28))
                     .foregroundStyle(typedText.trimmingCharacters(in: .whitespaces).isEmpty
-                                     ? AppColors.border : AppColors.sage)
+                                     ? AppColors.divider : AppColors.accent)
             }
             .disabled(typedText.trimmingCharacters(in: .whitespaces).isEmpty)
         }
         .padding(16)
         .background(AppColors.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
+        .clipShape(RoundedRectangle(cornerRadius: 28))
     }
 
-    // MARK: - Bottom
+    // MARK: - Gestures
 
-    private var bottomBar: some View {
-        HStack {
-            Button {
-                surfaceState = .journal
-            } label: {
-                Image(systemName: "book")
-                    .font(.system(size: 20, weight: .light))
-                    .foregroundStyle(AppColors.textSecondary)
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Journal")
-
-            Spacer()
-
-            if !purchaseManager.isPro {
-                Button {
-                    showManualAdd = true
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(AppColors.sage)
-                        .frame(width: 44, height: 44)
-                        .background(AppColors.sageSoft)
-                        .clipShape(Circle())
-                }
-                .accessibilityLabel("Add task")
-                Spacer()
-            }
-
-            Button {
-                surfaceState = .focus
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "list.bullet")
-                    if !openTasks.isEmpty {
-                        Text("\(openTasks.count)")
-                            .font(AppFonts.caption)
+    private var journalSwipeGesture: some Gesture {
+        DragGesture(minimumDistance: 50)
+            .onEnded { value in
+                if value.translation.height > 100 {
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        surfaceState = .journal
                     }
                 }
-                .font(.system(size: 18, weight: .light))
-                .foregroundStyle(AppColors.textSecondary)
-                .frame(minWidth: 44, minHeight: 44)
             }
-            .accessibilityLabel("Focus queue, \(openTasks.count) tasks")
-        }
     }
 
     // MARK: - Actions

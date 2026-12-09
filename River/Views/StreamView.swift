@@ -8,7 +8,7 @@ struct StreamView: View {
         case recording
         case transcribing
         case classifying
-        case reviewing(ClassificationResult)
+        case reviewing(ClassificationResult, transcript: String)
         case confirming(tasks: Int, thoughts: Int)
         case focus
         case journal
@@ -92,12 +92,13 @@ struct StreamView: View {
                 onError: { message in fail(message) }
             )
         case .transcribing:
-            processingView(icon: "waveform", label: "Listening...")
+            processingView(title: "Listening...")
         case .classifying:
-            processingView(icon: "brain", label: "Sorting your thoughts...")
-        case .reviewing(let result):
+            processingView(title: "Sorting your thoughts", subtitle: "finding where everything goes")
+        case .reviewing(let result, let transcript):
             ReviewView(
                 result: result,
+                transcript: transcript,
                 onSaved: { tasks, thoughts in surfaceState = .confirming(tasks: tasks, thoughts: thoughts) },
                 onDiscard: { surfaceState = .idle }
             )
@@ -117,18 +118,24 @@ struct StreamView: View {
         Text("State: \(surfaceState.label)")
     }
 
-    private func processingView(icon: String, label: String) -> some View {
+    private func processingView(title: String, subtitle: String? = nil) -> some View {
         ZStack {
             AppColors.background.ignoresSafeArea()
-            VStack(spacing: 20) {
-                Image(systemName: icon)
-                    .font(.system(size: 48))
-                    .foregroundStyle(AppColors.sage)
-                    .symbolEffect(.pulse)
-                Text(label)
-                    .font(AppFonts.headline)
+            VStack(spacing: 8) {
+                Spacer()
+                Text(title)
+                    .font(AppFonts.display(size: 28))
                     .foregroundStyle(AppColors.textPrimary)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(AppFonts.caption)
+                        .foregroundStyle(AppColors.textSecondary)
+                }
+                WaveformView(state: .processing)
+                    .padding(.vertical, 12)
+                Spacer()
             }
+            .padding(.horizontal, 24)
         }
     }
 
@@ -155,7 +162,7 @@ struct StreamView: View {
                 brainDump: text,
                 context: makePlanningContext()
             )
-            surfaceState = .reviewing(result)
+            surfaceState = .reviewing(result, transcript: text)
         } catch {
             fail(message(for: error))
         }
