@@ -5,6 +5,7 @@ import SwiftData
 /// summary of auto-approved journal entries.
 struct ReviewView: View {
     let result: ClassificationResult
+    let transcript: String
     /// Called after saving with (tasks added, thoughts captured).
     let onSaved: (Int, Int) -> Void
     let onDiscard: () -> Void
@@ -15,9 +16,11 @@ struct ReviewView: View {
     @State private var tasks: [ProposedTask]
     @State private var excluded: Set<UUID> = []
     @State private var expandedGroups: Set<ThoughtType> = []
+    @State private var showTranscript = false
 
-    init(result: ClassificationResult, onSaved: @escaping (Int, Int) -> Void, onDiscard: @escaping () -> Void) {
+    init(result: ClassificationResult, transcript: String, onSaved: @escaping (Int, Int) -> Void, onDiscard: @escaping () -> Void) {
         self.result = result
+        self.transcript = transcript
         self.onSaved = onSaved
         self.onDiscard = onDiscard
         _tasks = State(initialValue: result.tasks)
@@ -61,8 +64,33 @@ struct ReviewView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Here's what I heard")
-                .font(AppFonts.timerDisplay(size: 34))
+                .font(AppFonts.display(size: 28))
                 .foregroundStyle(AppColors.textPrimary)
+            if !transcript.isEmpty {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) { showTranscript.toggle() }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "quote.opening")
+                            .font(.caption2)
+                        Text(showTranscript ? "Hide transcript" : "Show transcript")
+                            .font(AppFonts.caption)
+                        Image(systemName: showTranscript ? "chevron.up" : "chevron.down")
+                            .font(.caption2)
+                    }
+                    .foregroundStyle(AppColors.textSecondary)
+                }
+                .buttonStyle(.plain)
+                if showTranscript {
+                    Text(transcript)
+                        .font(AppFonts.caption)
+                        .foregroundStyle(AppColors.textSecondary)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(AppColors.textSecondary.opacity(0.08))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+            }
             if let acknowledged = result.acknowledged {
                 Text(acknowledged)
                     .font(AppFonts.body)
@@ -142,7 +170,7 @@ struct ReviewView: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(AppColors.sage)
+                    .background(AppColors.accent)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
             }
             .buttonStyle(.plain)
@@ -204,7 +232,7 @@ private struct ReviewTaskRow: View {
             Button(action: onToggle) {
                 Image(systemName: isIncluded ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 22))
-                    .foregroundStyle(isIncluded ? ThoughtType.task.color : AppColors.textSecondary)
+                    .foregroundStyle(isIncluded ? AppColors.accent : AppColors.textSecondary)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isIncluded ? "Exclude task" : "Include task")
@@ -221,7 +249,9 @@ private struct ReviewTaskRow: View {
                 .monospacedDigit()
         }
         .padding(16)
-        .modifier(CardStyle())
+        .background(AppColors.background)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.divider, lineWidth: 1))
         .opacity(isIncluded ? 1 : 0.5)
     }
 }

@@ -15,9 +15,9 @@ struct ConfirmationView: View {
             VStack(spacing: 16) {
                 Image(systemName: "checkmark.circle")
                     .font(.system(size: 44, weight: .light))
-                    .foregroundStyle(AppColors.sage)
+                    .foregroundStyle(AppColors.accent)
                 Text("Captured, sorted, you're free.")
-                    .font(AppFonts.timerDisplay(size: 28))
+                    .font(AppFonts.display(size: 28))
                     .foregroundStyle(AppColors.textPrimary)
                     .multilineTextAlignment(.center)
                 if !summary.isEmpty {
