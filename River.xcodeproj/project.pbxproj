@@ -157,6 +157,7 @@
 		D6D198F0905FF76B78DBDE71 /* DeletedTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8813BF6CF86EDA8CF366D1AD /* DeletedTask.swift */; };
 		D7876DDACED82705536D0849 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514817A853B8AB3908DC1709 /* Constants.swift */; };
 		D7DBEDAD480669C2BCE90C49 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7211A0F751D58A962322E6 /* AppGroup.swift */; };
+		DADB429B52D4EF5016A8E7A9 /* WaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4976E30399FFA53C98DAB9B /* WaveformView.swift */; };
 		DB95CD42C241523A9A07A3CB /* DeletedTasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 647706303FB55B8E22E3928D /* DeletedTasksView.swift */; };
 		DD5453E4BF87CD93283103E1 /* Nunito-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C7527D9DCA99DAB76026119F /* Nunito-Medium.ttf */; };
 		DE00C6351993C4743BEFC116 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3941700A98316065B0A4DBE8 /* AppTheme.swift */; };
@@ -341,6 +342,7 @@
 		CEEDFEB64D7E00DD2ACBE373 /* RiverWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiverWatch.entitlements; sourceTree = "<group>"; };
 		D0004C8BE17F68BDBDF02E60 /* FocusActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivityAttributes.swift; sourceTree = "<group>"; };
 		D317EE00D23399037B6BF1B1 /* gentle-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "gentle-chime.wav"; sourceTree = "<group>"; };
+		D4976E30399FFA53C98DAB9B /* WaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformView.swift; sourceTree = "<group>"; };
 		D8F3BA9DE45BE042244FA620 /* RiverDeviceActivityMonitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RiverDeviceActivityMonitor.entitlements; sourceTree = "<group>"; };
 		E44EAE902A0CDA37D4C341DD /* MacDurationPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDurationPickerSheet.swift; sourceTree = "<group>"; };
 		E6C83AAE251568FE1F0C00D3 /* UnblockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnblockView.swift; sourceTree = "<group>"; };
@@ -408,6 +410,7 @@
 				E813680807966C198F8B1BC7 /* ReviewView.swift */,
 				02F84CAD23D590B925DA98B7 /* TaskBreakdownSheet.swift */,
 				E6C83AAE251568FE1F0C00D3 /* UnblockView.swift */,
+				D4976E30399FFA53C98DAB9B /* WaveformView.swift */,
 			);
 			path = Stream;
 			sourceTree = "<group>";
@@ -1071,6 +1074,7 @@
 				3E167D48468F0103C144AC2F /* TransitionSound.swift in Sources */,
 				786CD1D968EBC180F2345392 /* UnblockView.swift in Sources */,
 				AD6A452DCE9BBB1F1FA490EF /* WatchConnectivityService.swift in Sources */,
+				DADB429B52D4EF5016A8E7A9 /* WaveformView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
