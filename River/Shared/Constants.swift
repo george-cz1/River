@@ -36,6 +36,11 @@ enum UserDefaultsKeys {
 
     // History
     static let sessionHistory = "sessionHistory"
+
+    // Planning Ritual
+    static let planningRitualEnabled = "planningRitualEnabled"
+    static let planningRitualHour = "planningRitualHour"
+    static let planningRitualMinute = "planningRitualMinute"
 }
 
 // MARK: - Darwin Notification Names

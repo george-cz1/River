@@ -13,6 +13,7 @@ struct StreamView: View {
         case focus
         case journal
         case unblocking
+        case planning
 
         var label: String {
             switch self {
@@ -25,6 +26,7 @@ struct StreamView: View {
             case .focus: "focus"
             case .journal: "journal"
             case .unblocking: "unblocking"
+            case .planning: "planning"
             }
         }
     }
@@ -108,6 +110,11 @@ struct StreamView: View {
         case .journal: JournalStreamView(onClose: { surfaceState = .idle })
         case .unblocking:
             UnblockView(
+                onClose: { surfaceState = .idle },
+                onFinished: { tasks, thoughts in surfaceState = .confirming(tasks: tasks, thoughts: thoughts) }
+            )
+        case .planning:
+            PlanningView(
                 onClose: { surfaceState = .idle },
                 onFinished: { tasks, thoughts in surfaceState = .confirming(tasks: tasks, thoughts: thoughts) }
             )
@@ -246,6 +253,12 @@ struct StreamView: View {
         case "dump":
             if PurchaseManager.shared.isPro {
                 surfaceState = .recording
+            } else {
+                showProUpgrade = true
+            }
+        case "plan":
+            if PurchaseManager.shared.isPro {
+                surfaceState = .planning
             } else {
                 showProUpgrade = true
             }

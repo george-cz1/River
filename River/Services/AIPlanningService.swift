@@ -61,7 +61,7 @@ final class AIPlanningService {
 
     // Proxy base URL — set to deployed worker URL before release.
     // DEBUG builds use mock data so the UI is testable without a running proxy.
-    private let proxyBaseURL = "https://river-proxy.workers.dev"
+    private let proxyBaseURL = "https://river-proxy.river-proxy.workers.dev"
 
     private init() {}
 
@@ -71,42 +71,27 @@ final class AIPlanningService {
         isTranscribing = true
         defer { isTranscribing = false }
 
-        #if DEBUG
-        try await Task.sleep(for: .seconds(1.5))
-        return "I need to finish the deck for the Tuesday meeting, also reply to Sarah's email about the contract review, oh and I completely forgot to pay the electric bill, and I was thinking I should probably review the Q3 numbers before the call."
-        #else
         return try await performTranscription(audioFileURL: audioFileURL)
-        #endif
     }
 
     func plan(brainDump: String, context: PlanningContext) async throws -> PlanResult {
         isPlanning = true
         defer { isPlanning = false }
 
-        #if DEBUG
-        try await Task.sleep(for: .seconds(2))
-        return mockPlanResult()
-        #else
         let result = try await classifyDump(brainDump: brainDump, context: context)
         return PlanResult(tasks: result.tasks, deferredCount: result.deferredCount, acknowledged: result.acknowledged)
-        #endif
     }
 
     func classifyDump(brainDump: String, context: PlanningContext) async throws -> ClassificationResult {
         isPlanning = true
         defer { isPlanning = false }
 
-        #if DEBUG
-        try await Task.sleep(for: .seconds(2))
-        return mockClassificationResult()
-        #else
         let data = try await callClaude(brainDump: brainDump, context: context)
         do {
             return try ThoughtClassificationService.parse(data: data)
         } catch {
             throw PlanningError.invalidResponse
         }
-        #endif
     }
 
     /// Decomposes a large task into concrete, Pomodoro-sized steps (ordered).
@@ -114,10 +99,6 @@ final class AIPlanningService {
         isPlanning = true
         defer { isPlanning = false }
 
-        #if DEBUG
-        try await Task.sleep(for: .seconds(1.5))
-        return mockBreakdown(for: title)
-        #else
         let data = try await callClaude(
             brainDump: title,
             context: context,
@@ -128,23 +109,11 @@ final class AIPlanningService {
         } catch {
             throw PlanningError.invalidResponse
         }
-        #endif
     }
 
     /// Returns the next Unblock Mode question given the thread so far ("Q: ..." / "A: ..." lines),
     /// or `PlanningPromptBuilder.unblockDoneMarker` when the session is complete.
     func unblockQuestion(thread: [String], context: PlanningContext) async throws -> String {
-        #if DEBUG
-        try await Task.sleep(for: .seconds(1))
-        let answers = thread.filter { $0.hasPrefix("A:") }.count
-        let questions = [
-            "Is there anything you've been putting off?",
-            "What's one thing nagging at you right now?",
-            "What would make today feel like a win?",
-            "Anything you're worried about but haven't said out loud?"
-        ]
-        return answers < questions.count ? questions[answers] : PlanningPromptBuilder.unblockDoneMarker
-        #else
         let data = try await callClaude(
             brainDump: thread.joined(separator: "\n"),
             context: context,
@@ -157,11 +126,9 @@ final class AIPlanningService {
               !text.isEmpty else {
             throw PlanningError.invalidResponse
         }
-        // Reject raw JSON (e.g. an unexpected proxy payload), but allow a bare done marker.
         let isDone = text.range(of: PlanningPromptBuilder.unblockDoneMarker, options: .caseInsensitive) != nil
         if !isDone, text.hasPrefix("{") || text.hasPrefix("[") { throw PlanningError.invalidResponse }
         return text
-        #endif
     }
 
     // MARK: - Network (Release)
@@ -198,6 +165,10 @@ final class AIPlanningService {
     }
 
     /// Sends the brain dump plus the classification system prompt to the proxy and returns the raw response body.
+    func callClaudeRaw(brainDump: String, context: PlanningContext, systemPrompt: String) async throws -> Data {
+        return try await callClaude(brainDump: brainDump, context: context, systemPrompt: systemPrompt)
+    }
+
     private func callClaude(brainDump: String, context: PlanningContext, systemPrompt: String? = nil) async throws -> Data {
         guard let url = URL(string: "\(proxyBaseURL)/plan") else {
             throw PlanningError.invalidResponse

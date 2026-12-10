@@ -98,6 +98,7 @@
 		7DE82954D55F312178492182 /* TaskBreakdownSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02F84CAD23D590B925DA98B7 /* TaskBreakdownSheet.swift */; };
 		8377DAD0CCEAA4A44074CD9D /* TimeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FBC0817DB954337D31D5F1D /* TimeFormatter.swift */; };
 		8661654F6C57543699ADF034 /* LiveActivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A894ABE15E9B311833F380E5 /* LiveActivityService.swift */; };
+		874235B17982CFC4605970B5 /* PlanningRitualService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 257264406BC60C8D5BEB8159 /* PlanningRitualService.swift */; };
 		8B8E619DDEFF1BCD06FB95C4 /* QuickDumpSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E14C2953EE4501377B9F506 /* QuickDumpSheet.swift */; };
 		8C739B883A5138C20828CF00 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8576B69ECF69B885E8B08EC6 /* SharedComponents.swift */; };
 		901C160BAE060A4722FDAF4B /* temple-bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = 36238522479BCEE50769FE93 /* temple-bell.wav */; };
@@ -134,6 +135,7 @@
 		BE82B04CA25F6BCF75DF2E9D /* DumpThoughtIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7DB336E3981D3CF87D56BF /* DumpThoughtIntent.swift */; };
 		BF284AC0C64A5BA1C60014FD /* AIPlanningService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0532F410926026DCBB44068D /* AIPlanningService.swift */; };
 		C114AE1CECC70112637E2185 /* RiverDeviceActivityMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 40CCDC2ABB5C11937CBF91EE /* RiverDeviceActivityMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C14AFA8819D9D8C6027F7D2D /* PlanningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8954C40F8834AB2508BD7C /* PlanningView.swift */; };
 		C3C35F44CBB81814977B374E /* DebugBridgeUI in Frameworks */ = {isa = PBXBuildFile; productRef = 6172611EF883FCAA324B4493 /* DebugBridgeUI */; };
 		C43BAEDB2364476810A82579 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3941700A98316065B0A4DBE8 /* AppTheme.swift */; };
 		C49F4A14956ED1C20B95A91C /* FocusLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56E0680CF3D06D0F3A6B9F72 /* FocusLiveActivity.swift */; };
@@ -178,6 +180,7 @@
 		F393A1D5869F6419B333E002 /* PlatformCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0865853AFD29D490CBBBE9 /* PlatformCapabilities.swift */; };
 		F46DACB71BD1B4BDCC9E4A11 /* PlatformCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0865853AFD29D490CBBBE9 /* PlatformCapabilities.swift */; };
 		F5398E9732758B49DA948C1C /* CycleDot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07ADA814EF8CBBF21BD404FD /* CycleDot.swift */; };
+		FC7A40D9A526406BFAC4943B /* PlanningNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A40B847C827BE199DAE65E47 /* PlanningNotificationService.swift */; };
 		FD41DA83BE593DCB574613BD /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0004C8BE17F68BDBDF02E60 /* FocusActivityAttributes.swift */; };
 /* End PBXBuildFile section */
 
@@ -248,6 +251,7 @@
 		222AB40E635E5A6B322EA8A9 /* PlanningPromptBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningPromptBuilder.swift; sourceTree = "<group>"; };
 		22CFA0A48ECF614AB0BC27C6 /* LiveActivityServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityServiceProtocol.swift; sourceTree = "<group>"; };
 		236E523097722123205AB7A0 /* CircleButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircleButton.swift; sourceTree = "<group>"; };
+		257264406BC60C8D5BEB8159 /* PlanningRitualService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningRitualService.swift; sourceTree = "<group>"; };
 		25FB5BC9FC5FB5B5195E6CDA /* ShieldActionExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShieldActionExtension.swift; sourceTree = "<group>"; };
 		264C468807D8DA4CC1272FB8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		27D378E710E217D06A8ABE7D /* RecordingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingView.swift; sourceTree = "<group>"; };
@@ -265,6 +269,7 @@
 		40CCDC2ABB5C11937CBF91EE /* RiverDeviceActivityMonitor.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = RiverDeviceActivityMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		4556C4B327FE39C7111D38D1 /* RiverMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RiverMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		47695A2E2472E3D87A14C25A /* ProUpgradeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProUpgradeView.swift; sourceTree = "<group>"; };
+		4A8954C40F8834AB2508BD7C /* PlanningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningView.swift; sourceTree = "<group>"; };
 		4F5C4D10974F95D9F1D7C98A /* AddTaskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTaskView.swift; sourceTree = "<group>"; };
 		514817A853B8AB3908DC1709 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		55314C5062FD93E657D9F889 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -311,6 +316,7 @@
 		9BBB29990584FD7B2D759274 /* JournalEntryRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalEntryRow.swift; sourceTree = "<group>"; };
 		9D9FCA9BAE94661677DBCF01 /* ThemePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePickerView.swift; sourceTree = "<group>"; };
 		9E14C2953EE4501377B9F506 /* QuickDumpSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickDumpSheet.swift; sourceTree = "<group>"; };
+		A40B847C827BE199DAE65E47 /* PlanningNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningNotificationService.swift; sourceTree = "<group>"; };
 		A4F778C1686627210DC60A54 /* JournalStreamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalStreamView.swift; sourceTree = "<group>"; };
 		A68FDB35CF7F863A93938BF6 /* CircularTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircularTimerView.swift; sourceTree = "<group>"; };
 		A88907FB8F6CB47279FBCB45 /* TaskRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRowView.swift; sourceTree = "<group>"; };
@@ -399,6 +405,7 @@
 			children = (
 				EE9EEEA4893673B71C0D0598 /* ConfirmationView.swift */,
 				7879BEE90BD36F650A513A7E /* IdleView.swift */,
+				4A8954C40F8834AB2508BD7C /* PlanningView.swift */,
 				9E14C2953EE4501377B9F506 /* QuickDumpSheet.swift */,
 				27D378E710E217D06A8ABE7D /* RecordingView.swift */,
 				E813680807966C198F8B1BC7 /* ReviewView.swift */,
@@ -518,7 +525,9 @@
 				750EFCB5CD4D8C2DC83C0FA5 /* CloudSettingsManager.swift */,
 				B38529EEC58C1AA33A98F5D2 /* FocusTimerService.swift */,
 				A894ABE15E9B311833F380E5 /* LiveActivityService.swift */,
+				A40B847C827BE199DAE65E47 /* PlanningNotificationService.swift */,
 				222AB40E635E5A6B322EA8A9 /* PlanningPromptBuilder.swift */,
+				257264406BC60C8D5BEB8159 /* PlanningRitualService.swift */,
 				8B43E0B69B136BD9E3AC3F13 /* PurchaseManager.swift */,
 				654E93C785AEEDF75EA72F28 /* SessionHistoryService.swift */,
 				806773B4513FBF9E2DA06BE4 /* SoundService.swift */,
@@ -1032,7 +1041,10 @@
 				42E6DC87EACCE9D16870628C /* JournalStreamView.swift in Sources */,
 				8661654F6C57543699ADF034 /* LiveActivityService.swift in Sources */,
 				32FA750D74BF8CB95D36295E /* LiveActivityServiceProtocol.swift in Sources */,
+				FC7A40D9A526406BFAC4943B /* PlanningNotificationService.swift in Sources */,
 				ED1CD9C0743D2935AC6EBF14 /* PlanningPromptBuilder.swift in Sources */,
+				874235B17982CFC4605970B5 /* PlanningRitualService.swift in Sources */,
+				C14AFA8819D9D8C6027F7D2D /* PlanningView.swift in Sources */,
 				3E356A6B2F7A58BDD59EE7B8 /* PlatformCapabilities.swift in Sources */,
 				080F74EF6A206EF7ADD9ED7C /* ProUpgradeView.swift in Sources */,
 				0DC08140C04FEB05ABCA2E0A /* PurchaseManager.swift in Sources */,
