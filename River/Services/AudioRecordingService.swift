@@ -15,6 +15,11 @@ final class AudioRecordingService {
     private(set) var elapsedSeconds: TimeInterval = 0
     private(set) var levels: [Float] = Array(repeating: -60, count: 40)
 
+    var normalizedLevel: CGFloat {
+        let raw = CGFloat(levels.last ?? -60)
+        return CGFloat(max(0, min(1, (raw + 50) / 50)))
+    }
+
     private var recorder: AVAudioRecorder?
     private var levelTimer: Timer?
     private let maxDuration: TimeInterval = 120

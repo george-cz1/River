@@ -13,12 +13,21 @@ struct SettingsView: View {
     @State private var showingThemePicker = false
     @State private var showingSoundSettings = false
     @State private var showingAppBlocking = false
+    @State private var planningRitualEnabled = PlanningNotificationService.shared.isEnabled
+    @State private var planningTime = {
+        let service = PlanningNotificationService.shared
+        var components = DateComponents()
+        components.hour = service.scheduledHour
+        components.minute = service.scheduledMinute
+        return Calendar.current.date(from: components) ?? Date()
+    }()
 
     var body: some View {
         NavigationStack {
             List {
                 timerSection
                 cycleSection
+                planningSection
                 proFeaturesSection
                 dataSection
                 proSection
@@ -45,6 +54,75 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingAppBlocking) {
                 AppBlockingSettingsView()
+            }
+        }
+    }
+
+    // MARK: - Planning Ritual Section
+
+    private var planningSection: some View {
+        Section {
+            if purchaseManager.isPro {
+                Toggle(isOn: $planningRitualEnabled) {
+                    Label("Morning Planning", systemImage: "sunrise.fill")
+                        .font(AppFonts.body)
+                        .foregroundStyle(AppColors.textPrimary)
+                }
+                .tint(AppColors.accent)
+                .onChange(of: planningRitualEnabled) { _, enabled in
+                    Task {
+                        if enabled {
+                            let components = Calendar.current.dateComponents([.hour, .minute], from: planningTime)
+                            await PlanningNotificationService.shared.enable(
+                                hour: components.hour ?? 8,
+                                minute: components.minute ?? 0
+                            )
+                        } else {
+                            PlanningNotificationService.shared.disable()
+                        }
+                    }
+                }
+
+                if planningRitualEnabled {
+                    DatePicker(
+                        selection: $planningTime,
+                        displayedComponents: .hourAndMinute
+                    ) {
+                        Label("Reminder time", systemImage: "clock")
+                            .font(AppFonts.body)
+                            .foregroundStyle(AppColors.textPrimary)
+                    }
+                    .onChange(of: planningTime) { _, newTime in
+                        let components = Calendar.current.dateComponents([.hour, .minute], from: newTime)
+                        Task {
+                            await PlanningNotificationService.shared.updateTime(
+                                hour: components.hour ?? 8,
+                                minute: components.minute ?? 0
+                            )
+                        }
+                    }
+                }
+            } else {
+                HStack {
+                    Label("Morning Planning", systemImage: "sunrise.fill")
+                        .font(AppFonts.body)
+                        .foregroundStyle(AppColors.textSecondary)
+                    Spacer()
+                    Image(systemName: "lock.fill")
+                        .font(.caption)
+                        .foregroundStyle(AppColors.textMuted)
+                }
+            }
+        } header: {
+            Text("Planning Ritual")
+                .font(AppFonts.caption2)
+                .foregroundStyle(AppColors.textSecondary)
+                .textCase(nil)
+        } footer: {
+            if purchaseManager.isPro && planningRitualEnabled {
+                Text("River will ask you to plan your day each morning. Long-press the mic to start anytime.")
+                    .font(AppFonts.caption2)
+                    .foregroundStyle(AppColors.textMuted)
             }
         }
     }
@@ -121,7 +199,7 @@ struct SettingsView: View {
                     Spacer()
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.textMuted)
                 }
 
                 HStack {
@@ -131,7 +209,7 @@ struct SettingsView: View {
                     Spacer()
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.textMuted)
                 }
 
                 HStack {
@@ -141,7 +219,7 @@ struct SettingsView: View {
                     Spacer()
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.textMuted)
                 }
 
                 HStack {
@@ -151,7 +229,7 @@ struct SettingsView: View {
                     Spacer()
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.textMuted)
                 }
             }
         } header: {
@@ -252,7 +330,7 @@ struct SettingsView: View {
                             .foregroundStyle(AppColors.textPrimary)
                     } icon: {
                         Image(systemName: "repeat")
-                            .foregroundStyle(AppColors.sage)
+                            .foregroundStyle(AppColors.accent)
                     }
 
                     Spacer()
@@ -284,7 +362,7 @@ struct SettingsView: View {
 
                     Image(systemName: "lock.fill")
                         .font(.caption)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.textMuted)
                 }
             }
         } header: {
@@ -316,7 +394,7 @@ struct SettingsView: View {
                     HStack {
                         Label("Upgrade to Pro", systemImage: "star")
                             .font(AppFonts.body)
-                            .foregroundStyle(AppColors.sage)
+                            .foregroundStyle(AppColors.accent)
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.caption)
@@ -330,7 +408,7 @@ struct SettingsView: View {
                 } label: {
                     Text("Restore Purchases")
                         .font(AppFonts.body)
-                        .foregroundStyle(AppColors.sage)
+                        .foregroundStyle(AppColors.accent)
                 }
             }
         } header: {

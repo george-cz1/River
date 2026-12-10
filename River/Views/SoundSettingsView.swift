@@ -68,7 +68,7 @@ struct SoundSettingsView: View {
                                 .foregroundStyle(AppColors.textPrimary)
                         } icon: {
                             Image(systemName: sound.icon)
-                                .foregroundStyle(AppColors.river)
+                                .foregroundStyle(AppColors.accent)
                         }
 
                         Spacer()
@@ -121,10 +121,10 @@ struct SoundSettingsView: View {
                         .foregroundStyle(AppColors.textPrimary)
                 } icon: {
                     Image(systemName: "hand.tap.fill")
-                        .foregroundStyle(AppColors.river)
+                        .foregroundStyle(AppColors.accent)
                 }
             }
-            .tint(AppColors.river)
+            .tint(AppColors.accent)
         } header: {
             Text("Physical Feedback")
                 .font(AppFonts.caption2)

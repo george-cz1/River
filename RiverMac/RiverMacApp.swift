@@ -11,7 +11,7 @@ struct RiverMacApp: App {
     @State private var cloudSettingsManager = CloudSettingsManager.shared
 
     var sharedModelContainer: ModelContainer = {
-        let schema = Schema([FocusTask.self, DeletedTask.self, SessionRecord.self])
+        let schema = Schema([FocusTask.self, DeletedTask.self, SessionRecord.self, JournalEntry.self])
         do {
             let configuration = ModelConfiguration(
                 schema: schema,

@@ -5,6 +5,18 @@ import Foundation
 struct PlanningContext {
     let existingTaskCount: Int
     let timeOfDay: String   // "morning" | "afternoon" | "evening"
+
+    /// Builds a context for the current time of day.
+    static func current(openTaskCount: Int, date: Date = Date()) -> PlanningContext {
+        let hour = Calendar.current.component(.hour, from: date)
+        let timeOfDay: String
+        switch hour {
+        case 5..<12: timeOfDay = "morning"
+        case 12..<17: timeOfDay = "afternoon"
+        default: timeOfDay = "evening"
+        }
+        return PlanningContext(existingTaskCount: openTaskCount, timeOfDay: timeOfDay)
+    }
 }
 
 enum TaskCategory: String, Codable {
@@ -12,14 +24,6 @@ enum TaskCategory: String, Codable {
     case deepWork
     case admin
     case creative
-}
-
-struct ProposedTask: Identifiable {
-    let id: UUID
-    var title: String
-    var estimatedMinutes: Int
-    var category: TaskCategory
-    var rationale: String
 }
 
 struct PlanResult {
@@ -57,7 +61,7 @@ final class AIPlanningService {
 
     // Proxy base URL — set to deployed worker URL before release.
     // DEBUG builds use mock data so the UI is testable without a running proxy.
-    private let proxyBaseURL = "https://river-proxy.workers.dev"
+    private let proxyBaseURL = "https://river-proxy.river-proxy.workers.dev"
 
     private init() {}
 
@@ -67,24 +71,64 @@ final class AIPlanningService {
         isTranscribing = true
         defer { isTranscribing = false }
 
-        #if DEBUG
-        try await Task.sleep(for: .seconds(1.5))
-        return "I need to finish the deck for the Tuesday meeting, also reply to Sarah's email about the contract review, oh and I completely forgot to pay the electric bill, and I was thinking I should probably review the Q3 numbers before the call."
-        #else
         return try await performTranscription(audioFileURL: audioFileURL)
-        #endif
     }
 
     func plan(brainDump: String, context: PlanningContext) async throws -> PlanResult {
         isPlanning = true
         defer { isPlanning = false }
 
-        #if DEBUG
-        try await Task.sleep(for: .seconds(2))
-        return mockPlanResult()
-        #else
-        return try await performPlanning(brainDump: brainDump, context: context)
-        #endif
+        let result = try await classifyDump(brainDump: brainDump, context: context)
+        return PlanResult(tasks: result.tasks, deferredCount: result.deferredCount, acknowledged: result.acknowledged)
+    }
+
+    func classifyDump(brainDump: String, context: PlanningContext) async throws -> ClassificationResult {
+        isPlanning = true
+        defer { isPlanning = false }
+
+        let data = try await callClaude(brainDump: brainDump, context: context)
+        do {
+            return try ThoughtClassificationService.parse(data: data)
+        } catch {
+            throw PlanningError.invalidResponse
+        }
+    }
+
+    /// Decomposes a large task into concrete, Pomodoro-sized steps (ordered).
+    func breakdownTask(title: String, context: PlanningContext) async throws -> [ProposedTask] {
+        isPlanning = true
+        defer { isPlanning = false }
+
+        let data = try await callClaude(
+            brainDump: title,
+            context: context,
+            systemPrompt: PlanningPromptBuilder.breakdownPrompt(taskTitle: title, context: context)
+        )
+        do {
+            return try ThoughtClassificationService.parse(data: data).tasks
+        } catch {
+            throw PlanningError.invalidResponse
+        }
+    }
+
+    /// Returns the next Unblock Mode question given the thread so far ("Q: ..." / "A: ..." lines),
+    /// or `PlanningPromptBuilder.unblockDoneMarker` when the session is complete.
+    func unblockQuestion(thread: [String], context: PlanningContext) async throws -> String {
+        let data = try await callClaude(
+            brainDump: thread.joined(separator: "\n"),
+            context: context,
+            systemPrompt: PlanningPromptBuilder.unblockPrompt(thread: thread, context: context)
+        )
+        if let decoded = try? JSONDecoder().decode(UnblockResponse.self, from: data) {
+            return decoded.question.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        guard let text = String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty else {
+            throw PlanningError.invalidResponse
+        }
+        let isDone = text.range(of: PlanningPromptBuilder.unblockDoneMarker, options: .caseInsensitive) != nil
+        if !isDone, text.hasPrefix("{") || text.hasPrefix("[") { throw PlanningError.invalidResponse }
+        return text
     }
 
     // MARK: - Network (Release)
@@ -120,7 +164,12 @@ final class AIPlanningService {
         }
     }
 
-    private func performPlanning(brainDump: String, context: PlanningContext) async throws -> PlanResult {
+    /// Sends the brain dump plus the classification system prompt to the proxy and returns the raw response body.
+    func callClaudeRaw(brainDump: String, context: PlanningContext, systemPrompt: String) async throws -> Data {
+        return try await callClaude(brainDump: brainDump, context: context, systemPrompt: systemPrompt)
+    }
+
+    private func callClaude(brainDump: String, context: PlanningContext, systemPrompt: String? = nil) async throws -> Data {
         guard let url = URL(string: "\(proxyBaseURL)/plan") else {
             throw PlanningError.invalidResponse
         }
@@ -128,7 +177,8 @@ final class AIPlanningService {
         let requestBody = PlanRequestBody(
             brainDump: brainDump,
             existingTaskCount: context.existingTaskCount,
-            timeOfDay: context.timeOfDay
+            timeOfDay: context.timeOfDay,
+            systemPrompt: systemPrompt ?? PlanningPromptBuilder.systemPrompt(context: context)
         )
 
         var request = URLRequest(url: url)
@@ -139,20 +189,7 @@ final class AIPlanningService {
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             try validateHTTPResponse(response)
-            let decoded = try JSONDecoder().decode(ServerPlanResponse.self, from: data)
-            return PlanResult(
-                tasks: decoded.tasks.map { task in
-                    ProposedTask(
-                        id: UUID(),
-                        title: task.title,
-                        estimatedMinutes: task.estimatedMinutes,
-                        category: TaskCategory(rawValue: task.category) ?? .admin,
-                        rationale: task.rationale
-                    )
-                },
-                deferredCount: decoded.deferred.count,
-                acknowledged: decoded.acknowledged
-            )
+            return data
         } catch let error as PlanningError {
             throw error
         } catch {
@@ -171,6 +208,29 @@ final class AIPlanningService {
     }
 
     // MARK: - Debug Mock
+
+    private func mockClassificationResult() -> ClassificationResult {
+        let plan = mockPlanResult()
+        return ClassificationResult(
+            tasks: plan.tasks,
+            journalEntries: [
+                ClassifiedThought(id: UUID(), text: "I'm worried I won't be ready for Tuesday's meeting", type: .worry, metadata: nil),
+                ClassifiedThought(id: UUID(), text: "Maybe record a short walkthrough video for the team", type: .idea, metadata: nil)
+            ],
+            acknowledged: plan.acknowledged,
+            deferredCount: plan.deferredCount
+        )
+    }
+
+    private func mockBreakdown(for title: String) -> [ProposedTask] {
+        [
+            ProposedTask(id: UUID(), title: "Open a blank note and list everything \"\(title)\" involves", estimatedMinutes: 15, category: .warmup, rationale: "Getting it out of your head makes the whole thing smaller."),
+            ProposedTask(id: UUID(), title: "Circle the three items that matter most and put them in order", estimatedMinutes: 15, category: .admin, rationale: "A short ranked list removes the decision of where to start."),
+            ProposedTask(id: UUID(), title: "Draft the first deliverable for item one, rough is fine", estimatedMinutes: 25, category: .deepWork, rationale: "Momentum from the first two steps carries you into the real work."),
+            ProposedTask(id: UUID(), title: "Share the draft with one person for feedback", estimatedMinutes: 10, category: .admin, rationale: "A small external check keeps you moving."),
+            ProposedTask(id: UUID(), title: "Revise the draft using their feedback", estimatedMinutes: 25, category: .creative, rationale: "Refining comes easier once something exists.")
+        ]
+    }
 
     private func mockPlanResult() -> PlanResult {
         PlanResult(
@@ -209,20 +269,13 @@ private struct TranscriptResponse: Decodable {
     let text: String
 }
 
+private struct UnblockResponse: Decodable {
+    let question: String
+}
+
 private struct PlanRequestBody: Encodable {
     let brainDump: String
     let existingTaskCount: Int
     let timeOfDay: String
-}
-
-private struct ServerPlanResponse: Decodable {
-    struct TaskResponse: Decodable {
-        let title: String
-        let estimatedMinutes: Int
-        let category: String
-        let rationale: String
-    }
-    let tasks: [TaskResponse]
-    let deferred: [String]
-    let acknowledged: String?
+    let systemPrompt: String
 }

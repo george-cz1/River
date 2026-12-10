@@ -1,7 +1,11 @@
 import SwiftUI
 import SwiftData
 
-struct TaskListView: View {
+/// Reusable task queue content (add, complete, focus, delete, swipe actions).
+/// Embeddable in a sheet or a NavigationStack. `onTaskFocused` fires after a task starts focus.
+struct TaskQueueContent: View {
+    var onTaskFocused: (() -> Void)? = nil
+
     @Environment(\.modelContext) private var modelContext
     @Query(sort: [SortDescriptor(\FocusTask.sortOrder), SortDescriptor(\FocusTask.createdAt)])
     private var tasks: [FocusTask]
@@ -9,6 +13,7 @@ struct TaskListView: View {
     @State private var isAddingTask = false
     @State private var newTaskTitle = ""
     @State private var showingProUpgrade = false
+    @State private var breakdownTarget: FocusTask?
     @FocusState private var isTextFieldFocused: Bool
     @State private var isCompletedSectionExpanded: Bool = false
 
@@ -31,8 +36,7 @@ struct TaskListView: View {
     var completedTasks: [FocusTask] { tasks.filter { $0.isCompleted } }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
+        ScrollView {
                 VStack(spacing: 20) {
                     // Focus Card (always visible)
                     focusCard
@@ -64,10 +68,11 @@ struct TaskListView: View {
                 .padding(.top, 20)
             }
             .background(AppColors.background)
-            .navigationTitle("Today")
-            .navigationBarTitleDisplayMode(.large)
             .sheet(isPresented: $showingProUpgrade) {
                 ProUpgradeView()
+            }
+            .sheet(item: $breakdownTarget) { target in
+                TaskBreakdownSheet(task: target)
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
                 timerService.handleAppForeground()
@@ -75,7 +80,6 @@ struct TaskListView: View {
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
                 timerService.handleAppBackground()
             }
-        }
     }
 
     // MARK: - Focus Card
@@ -101,7 +105,7 @@ struct TaskListView: View {
             VStack(spacing: 12) {
                 Image(systemName: "scope")
                     .font(.system(size: 40))
-                    .foregroundStyle(AppColors.sage)
+                    .foregroundStyle(AppColors.accent)
 
                 Text("No task in focus")
                     .font(AppFonts.headline)
@@ -113,11 +117,11 @@ struct TaskListView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 40)
-            .background(AppColors.sageSoft)
+            .background(AppColors.surface)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
-                    .stroke(AppColors.border, lineWidth: 1)
+                    .stroke(AppColors.divider, lineWidth: 1)
             )
             .padding(.horizontal, 20)
         }
@@ -149,7 +153,14 @@ struct TaskListView: View {
                     task: task,
                     onComplete: { completeTask(task) },
                     onFocus: { focusTask(task) },
-                    onDelete: { deleteTask(task) }
+                    onDelete: { deleteTask(task) },
+                    onOpenBreakdown: task.isMultiStep ? {
+                        if purchaseManager.isPro {
+                            breakdownTarget = task
+                        } else {
+                            showingProUpgrade = true
+                        }
+                    } : nil
                 )
             }
         }
@@ -220,7 +231,7 @@ struct TaskListView: View {
         } label: {
             Image(systemName: "plus.circle.fill")
                 .font(.system(size: 28))
-                .foregroundStyle(AppColors.sage)
+                .foregroundStyle(AppColors.accent)
         }
     }
 
@@ -253,6 +264,7 @@ struct TaskListView: View {
 
     private func focusTask(_ task: FocusTask) {
         timerService.startFocus(taskTitle: task.title)
+        onTaskFocused?()
     }
 
     private func unfocusTask(_ task: FocusTask) {
@@ -299,6 +311,7 @@ private struct SwipeableTaskRow: View {
     let onComplete: () -> Void
     let onFocus: () -> Void
     let onDelete: () -> Void
+    var onOpenBreakdown: (() -> Void)? = nil
 
     @State private var offset: CGFloat = 0
     @State private var isSwiping = false
@@ -329,13 +342,13 @@ private struct SwipeableTaskRow: View {
                             Text("Focus")
                                 .font(.caption2)
                         }
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppColors.accentForeground)
                         .frame(width: actionButtonWidth)
                     }
                     Spacer()
                 }
                 .frame(height: 56)
-                .background(AppColors.sage)
+                .background(AppColors.accent)
                 .clipShape(RoundedRectangle(cornerRadius: 16))
             }
 
@@ -370,17 +383,17 @@ private struct SwipeableTaskRow: View {
             HStack(spacing: 12) {
                 Button(action: onComplete) {
                     Circle()
-                        .stroke(task.isCompleted ? AppColors.sage : AppColors.sage, lineWidth: 2)
+                        .stroke(AppColors.accent, lineWidth: 2)
                         .background(
                             Circle()
-                                .fill(task.isCompleted ? AppColors.sage : Color.clear)
+                                .fill(task.isCompleted ? AppColors.accent : Color.clear)
                         )
                         .frame(width: 20, height: 20)
                         .overlay(
                             task.isCompleted ?
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 12, weight: .bold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(AppColors.accentForeground)
                                 : nil
                         )
                 }
@@ -397,7 +410,7 @@ private struct SwipeableTaskRow: View {
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
-                    .stroke(AppColors.border, lineWidth: 1)
+                    .stroke(AppColors.divider, lineWidth: 1)
             )
             .offset(x: offset)
             .gesture(
@@ -521,11 +534,13 @@ private struct SwipeableTaskRow: View {
                 }
             }
             .onTapGesture {
-                // Single tap to close swipe
+                // Single tap closes an open swipe, otherwise opens breakdown for multi-step tasks
                 if offset != 0 {
                     withAnimation(.spring(response: 0.3)) {
                         offset = 0
                     }
+                } else if !isSwiping {
+                    onOpenBreakdown?()
                 }
             }
         }
@@ -581,7 +596,7 @@ private struct SwipeableFocusCard: View {
                 HStack(spacing: 12) {
                     Button(action: onComplete) {
                         Circle()
-                            .stroke(AppColors.sage, lineWidth: 2)
+                            .stroke(AppColors.accent, lineWidth: 2)
                             .frame(width: 20, height: 20)
                     }
                     .buttonStyle(.plain)
@@ -597,7 +612,7 @@ private struct SwipeableFocusCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16)
-                        .stroke(AppColors.border, lineWidth: 1)
+                        .stroke(AppColors.divider, lineWidth: 1)
                 )
                 .offset(x: offset)
                 .gesture(
@@ -667,12 +682,12 @@ private struct SwipeableFocusCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(timerService.formattedTime)
                             .font(AppFonts.timerDisplay(size: 48))
-                            .foregroundStyle(AppColors.sage)
+                            .foregroundStyle(AppColors.accent)
                             .id(timerService.tickCount)
 
                         Text(timerService.timerPhase.displayName.uppercased())
                             .font(.system(.caption2, weight: .semibold))
-                            .foregroundStyle(AppColors.sage)
+                            .foregroundStyle(AppColors.accent)
                             .tracking(1)
                     }
 
@@ -682,11 +697,11 @@ private struct SwipeableFocusCard: View {
                     Button(action: { timerService.toggleTimer() }) {
                         Image(systemName: timerService.isTimerRunning ? "pause" : "play")
                             .font(.system(size: 28, weight: .medium))
-                            .foregroundStyle(AppColors.sage)
+                            .foregroundStyle(AppColors.accent)
                             .frame(width: 72, height: 72)
                             .overlay(
                                 Circle()
-                                    .stroke(AppColors.sage, lineWidth: 2)
+                                    .stroke(AppColors.accent, lineWidth: 2)
                             )
                     }
                     .buttonStyle(.plain)
@@ -702,7 +717,7 @@ private struct SwipeableFocusCard: View {
                         CycleDot(
                             isFilled: index < completed,
                             isInProgress: index == completed && isWorkPhase,
-                            color: AppColors.sage,
+                            color: AppColors.accent,
                             size: 8
                         )
                     }
@@ -711,11 +726,11 @@ private struct SwipeableFocusCard: View {
             .padding(.horizontal, 8)
         }
         .padding(16)
-        .background(AppColors.sageSoft)
+        .background(AppColors.surface)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(AppColors.border, lineWidth: 1)
+                .stroke(AppColors.divider, lineWidth: 1)
         )
         .padding(.horizontal, 20)
     }
@@ -763,7 +778,7 @@ private struct CompletedTaskRow: View {
             HStack(spacing: 12) {
                 Button(action: onUncomplete) {
                     Circle()
-                        .fill(AppColors.sage)
+                        .fill(AppColors.completed)
                         .frame(width: 20, height: 20)
                         .overlay(
                             Image(systemName: "checkmark")
@@ -785,7 +800,7 @@ private struct CompletedTaskRow: View {
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
-                    .stroke(AppColors.border, lineWidth: 1)
+                    .stroke(AppColors.divider, lineWidth: 1)
             )
             .opacity(0.7)
             .offset(x: offset)
@@ -850,7 +865,7 @@ private struct InlineAddTaskCard: View {
     var body: some View {
         HStack(spacing: 12) {
             Circle()
-                .stroke(AppColors.sage, lineWidth: 2)
+                .stroke(AppColors.accent, lineWidth: 2)
                 .frame(width: 20, height: 20)
 
             TextField("What do you need to do?", text: $title)
@@ -868,7 +883,7 @@ private struct InlineAddTaskCard: View {
             Button(action: onDone) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 22))
-                    .foregroundStyle(AppColors.sage)
+                    .foregroundStyle(AppColors.accent)
             }
             .buttonStyle(.plain)
         }
@@ -877,7 +892,7 @@ private struct InlineAddTaskCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(AppColors.border, lineWidth: 1)
+                .stroke(AppColors.divider, lineWidth: 1)
         )
     }
 }
