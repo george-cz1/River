@@ -161,17 +161,288 @@ When you're ready to work, River surfaces one task at a time with the Pomodoro t
 
 ### 4. Design Direction
 
-**Aesthetic:** Pure white. Extremely minimal. Fluid motion. Every interaction feels like exhaling.
+**Aesthetic:** Pure white canvas. Extremely minimal chrome. Interactive elements carry all the visual weight. Every interaction feels like exhaling.
 
-**Principles:**
-- White space is the primary design element
-- Typography: Cormorant Garamond for display (already in app), Nunito for UI (already in app)
-- Color is used sparingly — the journal stream dots, the focus timer accent, the sage green for interactive elements
-- Transitions between states (idle → recording → sorting → reviewing → focus) should be fluid animations, not page switches
-- No hard borders. Soft shadows, subtle dividers, generous padding.
-- The mic button is the visual anchor of the idle state — large, centered, inviting.
+**Reference:** Sleep Cycle's voice-reactive waveform screen — the waveform IS the interface, everything else steps back. River adapts this for a light background with voice-responsive organic waveforms as the hero element.
 
-**This needs a dedicated design pass.** The design is the founder's highest priority and must not be compromised. A separate design spec with detailed interaction mockups and animation definitions should follow this product spec. Every screen state and every transition needs to be designed individually.
+#### 4.1 Visual Philosophy
+
+- **White space is the primary design element.** The app should feel like mostly whitespace + the waveform. Every screen starts from a pure white (#FFFFFF) background.
+- **Interactive elements are the highlight.** The magic comes from motion and interaction (waveform, transitions, micro-animations), not from decorative design tokens (gradients, shadows, borders).
+- **No tab bar.** Navigation is gesture-based. The stream is home; other surfaces are reached through gestures and contextual transitions.
+- **No hard borders.** No card outlines, no divider lines. Hierarchy comes from spacing, typography weight, and subtle opacity differences.
+- **One accent element per screen.** Each screen has exactly one visual anchor — the waveform on stream, the timer ring on focus, the color dots on journal. Everything else is black, gray, or white.
+
+#### 4.2 Color System
+
+**Base:**
+| Token | Value | Usage |
+|-------|-------|-------|
+| Background | `#FFFFFF` | Every screen's canvas |
+| Text primary | `#1A1A1A` | Headings, body text |
+| Text secondary | `#999999` | Subtitles, hints, labels |
+| Text muted | `#CCCCCC` | Placeholders, disabled |
+| Surface | `#F6F6F6` | Input fields, subtle containers |
+| Divider | `#F0F0F0` | Rare; only where spacing alone isn't enough |
+
+**Waveform palette** (the app's signature visual):
+Seven layered strands blending cool-to-warm across the waveform:
+| Strand | RGB | Character |
+|--------|-----|-----------|
+| 1 | `rgb(45, 190, 170)` | Teal — the lead strand, most visible |
+| 2 | `rgb(70, 170, 200)` | Cyan — cool undertone |
+| 3 | `rgb(90, 155, 215)` | Blue — center depth |
+| 4 | `rgb(130, 140, 200)` | Blue-purple — transition |
+| 5 | `rgb(170, 130, 180)` | Soft purple — warmth begins |
+| 6 | `rgb(200, 150, 140)` | Warm coral — the warm accent strand |
+| 7 | `rgb(55, 180, 185)` | Sky — a bright secondary teal |
+
+The waveform uses fractal Brownian motion noise for organic, natural movement — not simple sine waves. Each strand has its own frequency, speed, seed, and vertical offset. A Gaussian envelope concentrates amplitude in the center, fading toward the edges.
+
+**Journal thought-type dots:**
+| Type | Color | Hex |
+|------|-------|-----|
+| Task | Black | `#1A1A1A` |
+| Idea | Gold | `#D4A843` |
+| Worry | Soft red | `#C97064` |
+| Reflection | Purple | `#9080C0` |
+| Gratitude | Green | `#5AAF7A` |
+| Venting | Gray | `#AAAAAA` |
+| Decision | Blue | `#5A8FCC` |
+| Reminder | Teal | `#2DB5A0` |
+
+These dots are small (8px) and understated — they add a subtle color trace to the journal timeline without making it feel busy.
+
+**Interactive accent:** The mic button and primary actions use solid black (`#1A1A1A`). No colored buttons, no gradients on interactive chrome. The waveform carries all the color; buttons are neutral.
+
+#### 4.3 The Waveform
+
+The waveform is River's signature element — the equivalent of Sleep Cycle's voice visualization, adapted for a white background and brain dumping.
+
+**Behavior by state:**
+
+| State | Amplitude | Speed | Opacity | Feeling |
+|-------|-----------|-------|---------|---------|
+| Idle | 3–7px | 0.25x | 0.12–0.30 | Barely perceptible breathing. Alive but quiet. |
+| Listening | 15–40px | 1.4x | 0.28–0.60 | Energetic, pulsing with voice input. The strands dance. |
+| Processing | 8–15px | 0.5x | 0.18–0.35 | Steady rhythm, like sorting. Calm but active. |
+
+**Physics:**
+- Fractal noise (4-octave fBm) drives each strand independently
+- Gaussian envelope: `exp(-x² * 2.2)` concentrates energy in the center
+- Each strand has a unique seed, so they never move in lockstep
+- State transitions use linear interpolation (lerp at 0.04/frame) for smooth morphing between idle/listening/processing — no snapping
+- In listening state, an additional pulse modulation (`sin(t * 4.2)`) adds voice-reactive energy bursts
+- Strand line widths vary from 0.7px (idle) to 1.8px (listening peak) with per-strand sinusoidal modulation
+
+**Placement:** The waveform sits at vertical center of the screen, spanning full width with no margins. It's the visual equator of the stream screen — the prompt text above, the mic button below.
+
+#### 4.4 Typography
+
+Two fonts, used sparingly:
+
+| Role | Font | Weight | Size | Usage |
+|------|------|--------|------|-------|
+| Display | System (SF Pro) | Light (300) | 26–28px | Screen prompts: "What's on your mind?" |
+| Body | System (SF Pro) | Regular (400) | 15–17px | Task titles, journal entries, labels |
+| Caption | System (SF Pro) | Regular (400) | 12–13px | Timestamps, metadata, secondary info |
+| Timer | Cormorant Garamond | Light | 64px | Focus timer display (keep existing) |
+
+**Key change from current:** Replace Nunito with the system font (SF Pro) for all UI text. Nunito is warm but adds visual weight; the system font disappears into iOS, letting the interactive elements be the personality. Keep Cormorant Garamond only for the timer display, where its elegance serves the focus ritual.
+
+**Text color is always either `#1A1A1A` (primary) or `#999999` (secondary).** No intermediate grays. This two-level hierarchy keeps the type system dead simple.
+
+#### 4.5 Screen-by-Screen Design
+
+**Stream — Idle:**
+```
+┌──────────────────────────┐
+│          9:41             │  ← status bar, nothing else
+│                           │
+│                           │
+│   What's on your mind?    │  ← light weight, centered
+│   tap to talk, or type    │  ← #999, small
+│                           │
+│ ~~~ organic waveform ~~~  │  ← full-width, breathing gently
+│                           │
+│         [ ● ]             │  ← black mic button, 56px
+│                           │
+│  ┌─────────────────────┐  │
+│  │ or type here...   ↑ │  │  ← #F6F6F6 pill, subtle
+│  └─────────────────────┘  │
+│          ─────            │  ← home indicator
+└──────────────────────────┘
+```
+- No header, no navigation icons, no settings gear visible
+- The entire screen is one gesture surface: swipe down → journal, long press mic → unblock mode
+- Settings: accessed via a subtle "..." or through iOS Settings bundle
+
+**Stream — Listening:**
+```
+┌──────────────────────────┐
+│          9:41             │
+│                           │
+│                           │
+│      I'm listening        │  ← text changes smoothly
+│  say whatever comes to    │
+│          mind             │
+│                           │
+│ ≈≈≈ WAVEFORM ALIVE ≈≈≈   │  ← amplified, pulsing with voice
+│                           │
+│         [ ■ ]             │  ← stop icon, button pulses
+│                           │
+│        0:12               │  ← recording duration, #999
+│                           │
+│          ─────            │
+└──────────────────────────┘
+```
+- The waveform is the feedback — no progress bar, no VU meter, just the organic strands responding to voice
+- Recording duration is subtle, below the button
+
+**Stream — Processing:**
+```
+┌──────────────────────────┐
+│          9:41             │
+│                           │
+│                           │
+│   Sorting your thoughts   │
+│  finding where everything │
+│          goes             │
+│                           │
+│ ~~~ waveform settling ~~~ │  ← moderate, rhythmic
+│                           │
+│         [ ⠿ ]             │  ← subtle loading state in button
+│                           │
+│                           │
+│          ─────            │
+└──────────────────────────┘
+```
+
+**Review:**
+```
+┌──────────────────────────┐
+│          9:41             │
+│                           │
+│   Here's what I heard     │  ← Cormorant, large
+│   ▸ Show transcript       │  ← collapsible, secondary
+│                           │
+│   "That sounds heavy."    │  ← acknowledged (if venting)
+│                           │
+│   Tasks                   │  ← section label, #999
+│   ☑ Reply to Mike         │  ← approve/reject per task
+│   ☑ Finish the report     │
+│                           │
+│   Captured                │
+│   ● 2 reflections         │  ← collapsed by default
+│   ● 1 worry               │
+│                           │
+│  ┌────────────────────┐   │
+│  │   Add all to Today │   │  ← primary action, black bg
+│  └────────────────────┘   │
+│        Discard            │  ← secondary, #999
+│          ─────            │
+└──────────────────────────┘
+```
+- Review keeps the current structure but with the new color system
+- Primary button is solid black with white text — consistent with the black mic button
+
+**Journal Stream:**
+```
+┌──────────────────────────┐
+│          9:41             │
+│                           │
+│   Your thoughts           │  ← light weight heading
+│                           │
+│   ● I keep thinking about │  ← purple dot = reflection
+│     Sarah. She's been...  │
+│     2 hours ago           │
+│                           │
+│   ● Had a great coffee    │  ← green dot = gratitude
+│     with James today      │
+│     Yesterday             │
+│                           │
+│   ● What if the launch    │  ← soft red dot = worry
+│     doesn't go well?      │
+│     Yesterday             │
+│                           │
+│   ● New app idea: a...    │  ← gold dot = idea
+│     2 days ago            │
+│                           │
+│          ─────            │
+└──────────────────────────┘
+```
+- Reached by swiping down from stream, or tapping a "thoughts" label
+- Pure list, no cards, no borders — just text, dots, and timestamps
+- Scroll is infinite; loads more as you go
+
+**Focus (Timer Active):**
+```
+┌──────────────────────────┐
+│          9:41             │
+│                           │
+│                           │
+│                           │
+│        18:42              │  ← Cormorant Garamond, large
+│                           │
+│   Reply to Mike about     │  ← current task, centered
+│        dinner             │
+│                           │
+│        ~15 min            │  ← estimate, #999
+│                           │
+│                           │
+│    ⏸     ⏭     💭        │  ← pause, skip, quick dump
+│                           │
+│          ─────            │
+└──────────────────────────┘
+```
+- Timer display keeps Cormorant Garamond — this is the one place ornamental type earns its keep
+- Three bottom actions: pause, skip, quick dump (brain icon)
+- No progress ring — just the number, counting down
+
+#### 4.6 Navigation Model
+
+No tab bar. The app is a single surface that transforms:
+
+| From | Gesture / Action | To |
+|------|------------------|----|
+| Stream (idle) | Tap mic | Stream (listening) |
+| Stream (idle) | Type + send | Stream (processing) |
+| Stream (idle) | Swipe down | Journal stream |
+| Stream (idle) | Long press mic | Unblock mode |
+| Stream (listening) | Tap stop | Stream (processing) |
+| Stream (processing) | Auto | Review |
+| Review | Approve | Focus queue / Stream (idle) |
+| Journal | Swipe up | Stream (idle) |
+| Focus queue | Tap task | Focus (timer) |
+| Focus (timer) | Timer ends | Stream (idle) |
+| Focus (timer) | Quick dump | Overlay sheet (timer keeps running) |
+| Any screen | Subtle gear/... | Settings |
+
+**Key principle:** You always return to stream (idle) — it's home. There's no "back" in the traditional sense; the surface flows between states.
+
+#### 4.7 Animation Principles
+
+- **State transitions use spring animations** (`response: 0.5, dampingFraction: 0.85`) — never linear, never instant
+- **Text transitions use crossfade** (0.3s ease) — the prompt text morphs between "What's on your mind?" → "I'm listening" → "Sorting" without jumping
+- **The waveform never stops.** Even in idle, it breathes. It's the heartbeat of the app.
+- **Review slides up** from the bottom as a full-screen sheet, not a push navigation
+- **Journal pulls down** like a drawer from above the stream — the waveform compresses upward as the journal entries appear below
+- **No loading spinners.** The waveform's processing state IS the loading indicator.
+
+#### 4.8 Component Tokens
+
+| Component | Background | Text | Corner radius | Shadow |
+|-----------|------------|------|---------------|--------|
+| Screen | `#FFFFFF` | — | — | None |
+| Input pill | `#F6F6F6` | `#CCCCCC` placeholder | 28px (pill) | None |
+| Primary button | `#1A1A1A` | `#FFFFFF` | 14px | None |
+| Ghost button | transparent | `#999999` | — | None |
+| Mic button | `#1A1A1A` | white icon | 50% (circle) | None |
+| Task card (review) | `#FFFFFF` | `#1A1A1A` | 12px | None, 1px `#F0F0F0` border |
+| Journal entry | `#FFFFFF` | `#1A1A1A` | — | None |
+| Color dot | thought-type color | — | 50% (circle) | None |
+
+**Everything is flat.** No shadows, no gradients, no blur. The only visual depth comes from the waveform's layered strands and the animation system.
 
 ## What's Left to the Builder
 

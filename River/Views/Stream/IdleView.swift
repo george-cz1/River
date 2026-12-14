@@ -42,12 +42,6 @@ struct IdleView: View {
             }
             .padding(.horizontal, 24)
         }
-        .gesture(journalSwipeGesture)
-        .accessibilityAction(named: "Open journal") {
-            withAnimation(.easeInOut(duration: 0.3)) {
-                surfaceState = .journal
-            }
-        }
         .sheet(isPresented: $showUpgrade) {
             ProUpgradeView()
         }
@@ -62,6 +56,20 @@ struct IdleView: View {
 
     private var topArea: some View {
         HStack {
+            if PlanningNotificationService.shared.isEnabled && purchaseManager.isPro {
+                Button { surfaceState = .planning } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "sunrise.fill")
+                        Text("Plan my day")
+                    }
+                    .font(AppFonts.caption)
+                    .foregroundStyle(AppColors.accent)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(AppColors.surface)
+                    .clipShape(Capsule())
+                }
+            }
             Spacer()
             Button { onOpenSettings() } label: {
                 Image(systemName: "ellipsis")
@@ -194,19 +202,6 @@ struct IdleView: View {
         .padding(16)
         .background(AppColors.surface)
         .clipShape(RoundedRectangle(cornerRadius: 28))
-    }
-
-    // MARK: - Gestures
-
-    private var journalSwipeGesture: some Gesture {
-        DragGesture(minimumDistance: 50)
-            .onEnded { value in
-                if value.translation.height > 100 {
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        surfaceState = .journal
-                    }
-                }
-            }
     }
 
     // MARK: - Actions

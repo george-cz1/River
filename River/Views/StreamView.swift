@@ -11,7 +11,6 @@ struct StreamView: View {
         case reviewing(ClassificationResult, transcript: String)
         case confirming(tasks: Int, thoughts: Int)
         case focus
-        case journal
         case unblocking
         case planning
 
@@ -24,7 +23,6 @@ struct StreamView: View {
             case .reviewing: "reviewing"
             case .confirming: "confirming"
             case .focus: "focus"
-            case .journal: "journal"
             case .unblocking: "unblocking"
             case .planning: "planning"
             }
@@ -107,7 +105,6 @@ struct StreamView: View {
         case .confirming(let tasks, let thoughts):
             ConfirmationView(taskCount: tasks, thoughtCount: thoughts) { surfaceState = .idle }
         case .focus: FocusView(onClose: { surfaceState = .idle })
-        case .journal: JournalStreamView(onClose: { surfaceState = .idle })
         case .unblocking:
             UnblockView(
                 onClose: { surfaceState = .idle },

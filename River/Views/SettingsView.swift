@@ -120,7 +120,7 @@ struct SettingsView: View {
                 .textCase(nil)
         } footer: {
             if purchaseManager.isPro && planningRitualEnabled {
-                Text("River will ask you to plan your day each morning. Long-press the mic to start anytime.")
+                Text("River will send a notification each morning to plan your day. Tap \"Plan my day\" on the home screen to start anytime.")
                     .font(AppFonts.caption2)
                     .foregroundStyle(AppColors.textMuted)
             }

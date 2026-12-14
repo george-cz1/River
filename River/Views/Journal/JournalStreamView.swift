@@ -3,7 +3,7 @@ import SwiftData
 
 /// Calm, chronological stream of everything captured. No counts, no badges.
 struct JournalStreamView: View {
-    let onClose: () -> Void
+    var onClose: (() -> Void)? = nil
 
     @Query(sort: \JournalEntry.createdAt, order: .reverse) private var entries: [JournalEntry]
     @State private var typeFilter: ThoughtType?
@@ -49,12 +49,14 @@ struct JournalStreamView: View {
             .navigationTitle("Your thoughts")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(action: onClose) {
-                        Image(systemName: "chevron.down")
-                            .foregroundStyle(AppColors.textSecondary)
+                if let onClose {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(action: onClose) {
+                            Image(systemName: "chevron.down")
+                                .foregroundStyle(AppColors.textSecondary)
+                        }
+                        .accessibilityLabel("Back")
                     }
-                    .accessibilityLabel("Back")
                 }
             }
         }

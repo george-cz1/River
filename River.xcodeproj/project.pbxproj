@@ -123,6 +123,7 @@
 		ACCCD444E2AADA4A48E12085 /* FocusTimerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17C456C2E1F9CA81531EB3B /* FocusTimerIntent.swift */; };
 		AD6A452DCE9BBB1F1FA490EF /* WatchConnectivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C56E0922FC8C621E95A759 /* WatchConnectivityService.swift */; };
 		B148263E3D90C526D18BC635 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 58BE0C407EFFA4C28B648D9C /* WatchConnectivity.framework */; };
+		B28BE47FB5492ED5632A984C /* FlowTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C6B1D3FB46BEF691CDB147 /* FlowTabView.swift */; };
 		B523C32A6AC95FD270ED3A2D /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FD671BF3657A8A4A95A7BFE /* TaskListView.swift */; };
 		B7E3DC6E6BF1DC3498B353DC /* DumpThoughtIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A7DB336E3981D3CF87D56BF /* DumpThoughtIntent.swift */; };
 		B8CE9CDD2BF02922B86641C7 /* FocusTimerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17C456C2E1F9CA81531EB3B /* FocusTimerIntent.swift */; };
@@ -308,6 +309,7 @@
 		849F171B346B7A0381D896A9 /* MacMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMainView.swift; sourceTree = "<group>"; };
 		8576B69ECF69B885E8B08EC6 /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
 		8813BF6CF86EDA8CF366D1AD /* DeletedTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeletedTask.swift; sourceTree = "<group>"; };
+		89C6B1D3FB46BEF691CDB147 /* FlowTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowTabView.swift; sourceTree = "<group>"; };
 		8B43E0B69B136BD9E3AC3F13 /* PurchaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseManager.swift; sourceTree = "<group>"; };
 		9205B7443CF31E3C20A81DD1 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		92A4B40435378210F1543BAC /* CormorantGaramond-Light.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "CormorantGaramond-Light.ttf"; sourceTree = "<group>"; };
@@ -554,6 +556,7 @@
 				76B9B0B62C4311C7DC814770 /* AppBlockingSettingsView.swift */,
 				647706303FB55B8E22E3928D /* DeletedTasksView.swift */,
 				EBD52D357167B6A5F06FA7F2 /* DurationPickerSheet.swift */,
+				89C6B1D3FB46BEF691CDB147 /* FlowTabView.swift */,
 				BB252DACB7002300D70A5028 /* FocusView.swift */,
 				9205B7443CF31E3C20A81DD1 /* HistoryView.swift */,
 				47695A2E2472E3D87A14C25A /* ProUpgradeView.swift */,
@@ -1029,6 +1032,7 @@
 				3E534B0A714AF55955F77FCD /* DurationPickerSheet.swift in Sources */,
 				3AEB1DF231545B8ABB4438F7 /* EmptyStateView.swift in Sources */,
 				04A61B60EDB7FECA82920A5B /* FeedbackServiceProtocol.swift in Sources */,
+				B28BE47FB5492ED5632A984C /* FlowTabView.swift in Sources */,
 				A7C6C025D1C9114A0C368CB4 /* FocusActivityAttributes.swift in Sources */,
 				ABEDD91C2118FC838A744E3F /* FocusTask.swift in Sources */,
 				ACCCD444E2AADA4A48E12085 /* FocusTimerIntent.swift in Sources */,

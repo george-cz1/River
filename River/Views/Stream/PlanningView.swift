@@ -12,16 +12,19 @@ struct PlanningView: View {
     @State private var currentQuestion: String?
     @State private var answer = ""
     @State private var isWorking = false
+    @State private var isRecording = false
+    @State private var isTranscribing = false
     @State private var taskCount = 0
     @State private var thoughtCount = 0
     @State private var errorMessage: String?
     @State private var fetchFailed = false
     @State private var finishRequested = false
     @State private var memoryContext: PlanningRitualService.MemoryContext?
+    @State private var recordingService = AudioRecordingService()
     @FocusState private var inputFocused: Bool
 
     private var canSend: Bool {
-        !isWorking && currentQuestion != nil
+        !isWorking && !isRecording && !isTranscribing && currentQuestion != nil
             && !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
@@ -29,20 +32,60 @@ struct PlanningView: View {
         thread.filter { $0.hasPrefix("A:") }.count
     }
 
+    private var waveformState: WaveformState {
+        if isRecording { return .listening }
+        if isWorking || isTranscribing { return .processing }
+        return .idle
+    }
+
     var body: some View {
         ZStack {
             AppColors.background.ignoresSafeArea()
             VStack(spacing: 0) {
                 topBar
+
+                // --- Top half: AI question area ---
                 Spacer(minLength: 0)
-                conversation
+                aiArea
                 Spacer(minLength: 0)
-                inputBar
+
+                // --- Center: Waveform divider ---
+                WaveformView(state: waveformState, audioLevel: isRecording ? recordingService.normalizedLevel : 0)
+                    .frame(height: 60)
+                    .padding(.horizontal, -24)
+
+                // --- Bottom half: User response area ---
+                Spacer(minLength: 0)
+                userArea
+                Spacer(minLength: 0)
+
+                micAndInput
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
         }
         .task { await fetchFirstQuestion() }
+        .onChange(of: recordingFinishedURL) { _, url in
+            guard let url else { return }
+            Task { await handleRecordingFinished(url: url) }
+        }
+        .onChange(of: recordingFailure) { _, message in
+            guard let message else { return }
+            errorMessage = "Recording failed: \(message)"
+            isRecording = false
+        }
+    }
+
+    // MARK: - Recording state helpers
+
+    private var recordingFinishedURL: URL? {
+        if case .finished(let url) = recordingService.state { return url }
+        return nil
+    }
+
+    private var recordingFailure: String? {
+        if case .failed(let error) = recordingService.state { return error.localizedDescription }
+        return nil
     }
 
     // MARK: - Subviews
@@ -69,29 +112,14 @@ struct PlanningView: View {
         }
     }
 
-    private var conversation: some View {
-        VStack(spacing: 20) {
-            if exchangeCount == 0 {
+    private var aiArea: some View {
+        VStack(spacing: 12) {
+            if exchangeCount == 0 && !isWorking {
                 Text("Good \(planningContext().timeOfDay)")
                     .font(AppFonts.display(size: 28))
                     .foregroundStyle(AppColors.textPrimary)
                     .transition(.opacity)
             }
-
-            ScrollView {
-                VStack(spacing: 6) {
-                    ForEach(Array(thread.enumerated()), id: \.offset) { _, line in
-                        Text(String(line.dropFirst(3)))
-                            .font(AppFonts.caption)
-                            .foregroundStyle(AppColors.textSecondary.opacity(line.hasPrefix("Q:") ? 0.6 : 0.9))
-                            .italic(line.hasPrefix("A:"))
-                            .multilineTextAlignment(.center)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .defaultScrollAnchor(.bottom)
-            .frame(maxHeight: 160)
 
             if let question = currentQuestion {
                 Text(question)
@@ -100,11 +128,6 @@ struct PlanningView: View {
                     .multilineTextAlignment(.center)
                     .transition(.opacity)
                     .id(question)
-            }
-
-            if isWorking {
-                WaveformView(state: .processing)
-                    .frame(height: 60)
             }
 
             if fetchFailed, !isWorking {
@@ -132,28 +155,134 @@ struct PlanningView: View {
         .animation(.easeInOut(duration: 0.25), value: currentQuestion)
     }
 
-    private var inputBar: some View {
-        HStack(spacing: 12) {
-            TextField("Type your answer", text: $answer, axis: .vertical)
-                .font(AppFonts.body)
-                .foregroundStyle(AppColors.textPrimary)
-                .focused($inputFocused)
-                .submitLabel(.send)
-                .onSubmit { submit() }
-                .lineLimit(1...4)
-                .disabled(currentQuestion == nil)
-
-            Button { submit() } label: {
-                Image(systemName: "arrow.up.circle.fill")
-                    .font(.system(size: 28))
-                    .foregroundStyle(canSend ? AppColors.accent : AppColors.divider)
+    private var userArea: some View {
+        ScrollView {
+            VStack(spacing: 6) {
+                ForEach(Array(thread.enumerated()), id: \.offset) { _, line in
+                    HStack {
+                        if line.hasPrefix("A:") { Spacer() }
+                        Text(String(line.dropFirst(3)))
+                            .font(AppFonts.caption)
+                            .foregroundStyle(line.hasPrefix("Q:") ? AppColors.textSecondary.opacity(0.6) : AppColors.textPrimary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(line.hasPrefix("A:") ? AppColors.surface : Color.clear)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        if line.hasPrefix("Q:") { Spacer() }
+                    }
+                }
             }
-            .disabled(!canSend)
-            .accessibilityLabel("Send answer")
+            .frame(maxWidth: .infinity)
         }
-        .padding(16)
-        .background(AppColors.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .defaultScrollAnchor(.bottom)
+        .frame(maxHeight: 140)
+    }
+
+    private var micAndInput: some View {
+        VStack(spacing: 12) {
+            if isRecording {
+                HStack {
+                    Text(formatElapsed(recordingService.elapsedSeconds))
+                        .font(AppFonts.caption)
+                        .foregroundStyle(AppColors.textSecondary)
+                        .monospacedDigit()
+                    Spacer()
+                    Button("Cancel") {
+                        recordingService.cancel()
+                        isRecording = false
+                    }
+                    .font(AppFonts.caption)
+                    .foregroundStyle(AppColors.textSecondary)
+                }
+            }
+
+            if isTranscribing {
+                Text("Listening...")
+                    .font(AppFonts.caption)
+                    .foregroundStyle(AppColors.textSecondary)
+            }
+
+            HStack(spacing: 12) {
+                TextField("Type your answer", text: $answer, axis: .vertical)
+                    .font(AppFonts.body)
+                    .foregroundStyle(AppColors.textPrimary)
+                    .focused($inputFocused)
+                    .submitLabel(.send)
+                    .onSubmit { submit() }
+                    .lineLimit(1...4)
+                    .disabled(currentQuestion == nil || isRecording || isTranscribing)
+
+                if canSend {
+                    Button { submit() } label: {
+                        Image(systemName: "arrow.up.circle.fill")
+                            .font(.system(size: 28))
+                            .foregroundStyle(AppColors.accent)
+                    }
+                    .accessibilityLabel("Send answer")
+                } else {
+                    Button { isRecording ? stopRecording() : startRecording() } label: {
+                        Circle()
+                            .fill(isRecording ? AppColors.accent : AppColors.accent)
+                            .frame(width: 36, height: 36)
+                            .overlay {
+                                if isRecording {
+                                    RoundedRectangle(cornerRadius: 3)
+                                        .fill(AppColors.accentForeground)
+                                        .frame(width: 14, height: 14)
+                                } else {
+                                    Image(systemName: "mic.fill")
+                                        .font(.system(size: 14, weight: .regular))
+                                        .foregroundStyle(AppColors.accentForeground)
+                                }
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(currentQuestion == nil || isWorking || isTranscribing)
+                    .accessibilityLabel(isRecording ? "Stop recording" : "Start recording")
+                }
+            }
+            .padding(16)
+            .background(AppColors.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+        }
+    }
+
+    // MARK: - Recording
+
+    private func startRecording() {
+        Task {
+            let granted = await recordingService.requestPermission()
+            guard granted else {
+                errorMessage = "Microphone access is required. Enable it in Settings."
+                return
+            }
+            do {
+                try recordingService.startRecording()
+                isRecording = true
+            } catch {
+                errorMessage = "Could not start recording: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func stopRecording() {
+        recordingService.stopRecording()
+        isRecording = false
+    }
+
+    private func handleRecordingFinished(url: URL) async {
+        isTranscribing = true
+        do {
+            let transcript = try await AIPlanningService.shared.transcribe(audioFileURL: url)
+            try? FileManager.default.removeItem(at: url)
+            isTranscribing = false
+            answer = transcript
+            submit()
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            isTranscribing = false
+            errorMessage = "Transcription failed. Please try again."
+        }
     }
 
     // MARK: - Flow
@@ -259,7 +388,6 @@ struct PlanningView: View {
         isWorking = true
 
         Task {
-            // Save the user's answer as a journal entry for future memory.
             modelContext.insert(JournalEntry(text: text, type: .reflection))
             thoughtCount += 1
             try? modelContext.save()
@@ -304,6 +432,11 @@ struct PlanningView: View {
 
     private func message(for error: Error) -> String {
         (error as? AIPlanningService.PlanningError)?.errorDescription ?? "Something went wrong. Please try again."
+    }
+
+    private func formatElapsed(_ seconds: TimeInterval) -> String {
+        let s = Int(seconds)
+        return String(format: "%d:%02d", s / 60, s % 60)
     }
 }
 
