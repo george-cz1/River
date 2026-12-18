@@ -11,6 +11,16 @@ struct TimerState: Codable, Equatable, Sendable {
     var phaseEndDate: Date?
     var totalSeconds: Int
     var completedPomodoros: Int
+    // Optional for timers restored from earlier builds.
+    var focusTaskID: UUID?
+    var learningToken: String?
+    var focusStartedAt: Date?
+    private var priorWorkSeconds: Int?
+
+    var measuredWorkSeconds: Int {
+        let current = timerPhase == .work ? max(0, workDuration - remainingSeconds) : 0
+        return (priorWorkSeconds ?? 0) + min(current, workDuration)
+    }
 
     // MARK: - Configurable Durations (seconds)
     var workDuration: Int
@@ -108,6 +118,7 @@ struct TimerState: Codable, Equatable, Sendable {
         case .idle:
             startWorkPhase()
         case .work:
+            priorWorkSeconds = measuredWorkSeconds
             completedPomodoros += 1
             if completedPomodoros % pomodorosBeforeLongBreak == 0 {
                 startLongBreak()
@@ -120,6 +131,7 @@ struct TimerState: Codable, Equatable, Sendable {
     }
 
     mutating func resetToIdle() {
+        priorWorkSeconds = measuredWorkSeconds
         timerPhase = .idle
         isTimerRunning = false
         phaseEndDate = nil

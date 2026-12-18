@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 
 /// Offers to break a large multi-step task into concrete, Pomodoro-sized steps.
-/// Shows the first few steps with approve/defer controls; approved steps become `FocusTask`s
-/// sequenced right after the parent.
+/// Approved steps lead the queue, with the original kept for follow-up.
 struct TaskBreakdownSheet: View {
     let task: FocusTask
+    var onAdded: ((FocusTask) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -23,7 +23,7 @@ struct TaskBreakdownSheet: View {
     @State private var phase: Phase = .prompt
     /// IDs of proposed steps the user has deferred (not added to the queue).
     @State private var deferredIDs: Set<UUID> = []
-    @State private var markParentDone = true
+    @State private var markParentDone = false
 
     var body: some View {
         ZStack {
@@ -55,7 +55,7 @@ struct TaskBreakdownSheet: View {
 
     private var promptView: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("This is a big one. Want me to break it down?")
+            Text("Would a smaller first step help?")
                 .font(AppFonts.body)
                 .foregroundStyle(AppColors.textSecondary)
 
@@ -63,19 +63,20 @@ struct TaskBreakdownSheet: View {
                 Button {
                     Task { await loadBreakdown() }
                 } label: {
-                    Text("Yes, break it down")
+                    Text("Find a first step")
                         .font(AppFonts.headline)
                         .foregroundStyle(AppColors.accentForeground)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(AppColors.accent)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .clipShape(Capsule())
                 }
                 Button {
-                    task.isMultiStep = false
+                    if task.projectID == nil { task.projectID = task.id }
+        task.isMultiStep = false
                     dismiss()
                 } label: {
-                    Text("No, I'll work on it as-is")
+                    Text("Keep as is")
                         .font(AppFonts.headline)
                         .foregroundStyle(AppColors.textSecondary)
                         .frame(maxWidth: .infinity)
@@ -88,7 +89,7 @@ struct TaskBreakdownSheet: View {
     private var loadingView: some View {
         HStack(spacing: 12) {
             ProgressView()
-            Text("Finding a way in...")
+            Text("Finding a first step…")
                 .font(AppFonts.body)
                 .foregroundStyle(AppColors.textSecondary)
         }
@@ -112,7 +113,7 @@ struct TaskBreakdownSheet: View {
     private func reviewView(_ steps: [ProposedTask]) -> some View {
         let visible = Array(steps.prefix(Self.visibleStepCount))
         let later = Array(steps.dropFirst(Self.visibleStepCount))
-        let approved = visible.filter { !deferredIDs.contains($0.id) }
+        let approved = steps.filter { !deferredIDs.contains($0.id) }
 
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
@@ -125,16 +126,11 @@ struct TaskBreakdownSheet: View {
                 }
 
                 if !later.isEmpty {
-                    Text("Saved for later (\(later.count))")
+                    Text("Then")
                         .font(AppFonts.caption)
                         .foregroundStyle(AppColors.textSecondary)
                         .padding(.top, 8)
-                    ForEach(later) { step in
-                        Text(step.title)
-                            .font(AppFonts.caption)
-                            .foregroundStyle(AppColors.textSecondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                    ForEach(later) { step in stepRow(step) }
                 }
 
                 Toggle("Mark the original as done", isOn: $markParentDone)
@@ -152,7 +148,7 @@ struct TaskBreakdownSheet: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(approved.isEmpty ? AppColors.divider : AppColors.accent)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .clipShape(Capsule())
                 }
                 .disabled(approved.isEmpty)
                 .padding(.top, 8)
@@ -168,7 +164,7 @@ struct TaskBreakdownSheet: View {
                     .font(AppFonts.body)
                     .foregroundStyle(isDeferred ? AppColors.textSecondary : AppColors.textPrimary)
                     .strikethrough(isDeferred)
-                Text("\(step.estimatedMinutes) min")
+                Text(step.estimatedMinutes > 0 ? FocusTask.effortLabel(step.estimatedMinutes) : "No estimate")
                     .font(AppFonts.caption)
                     .foregroundStyle(AppColors.textSecondary)
             }
@@ -177,7 +173,7 @@ struct TaskBreakdownSheet: View {
             Button {
                 if isDeferred { deferredIDs.remove(step.id) } else { deferredIDs.insert(step.id) }
             } label: {
-                Text(isDeferred ? "Add" : "Defer")
+                Text(isDeferred ? "Add" : "Later")
                     .font(AppFonts.caption)
                     .foregroundStyle(isDeferred ? AppColors.accent : AppColors.textSecondary)
                     .padding(.horizontal, 10)
@@ -186,10 +182,7 @@ struct TaskBreakdownSheet: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(14)
-        .background(AppColors.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppColors.divider, lineWidth: 1))
+        .padding(.vertical, 10)
     }
 
     // MARK: - Actions
@@ -211,19 +204,33 @@ struct TaskBreakdownSheet: View {
 
     private func commit(_ approved: [ProposedTask]) {
         guard !approved.isEmpty else { return }
-        let parentOrder = task.sortOrder
-        // Make room directly after the parent so the steps queue up right behind it.
-        let allTasks = (try? modelContext.fetch(FetchDescriptor<FocusTask>())) ?? []
-        for other in allTasks where other.sortOrder > parentOrder && other.id != task.id {
-            other.sortOrder += approved.count
+        guard let queued = try? modelContext.fetch(FetchDescriptor<FocusTask>(
+            predicate: #Predicate { !$0.isCompleted },
+            sortBy: [SortDescriptor(\.sortOrder), SortDescriptor(\.createdAt)]
+        )), queued.contains(where: { $0.id == task.id }) else {
+            phase = .failed("Couldn’t find this task in Flow.")
+            return
         }
+        let firstOrder = (queued.first?.sortOrder ?? 0) - approved.count
+        var first: FocusTask?
         for (index, step) in approved.enumerated() {
             var proposed = step
             proposed.isMultiStep = false
-            modelContext.insert(FocusTask(from: proposed, sortOrder: parentOrder + 1 + index))
+            let child = FocusTask(from: proposed, sortOrder: firstOrder + index)
+            child.projectID = task.projectID ?? task.id
+            modelContext.insert(child)
+            if first == nil { first = child }
         }
+        if task.projectID == nil { task.projectID = task.id }
         task.isMultiStep = false
-        if markParentDone { task.isCompleted = true }
-        dismiss()
+        if markParentDone { task.setCompleted(true) }
+        do {
+            try modelContext.save()
+            if let first { onAdded?(first) }
+            dismiss()
+        } catch {
+            modelContext.rollback()
+            phase = .failed("Couldn’t save the steps. Try again.")
+        }
     }
 }
