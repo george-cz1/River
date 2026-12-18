@@ -1,0 +1,16 @@
+# Local Xcode products and personal workspace state
+/build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult/
+.DS_Store
+
+# Local testing and browser sessions
+/.gstack/
+__pycache__/
+*.pyc
+/.river-private/
+.env
+.env.*
+!.env.example
