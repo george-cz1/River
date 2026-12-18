@@ -34,7 +34,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>River uses your microphone to capture brain dumps for AI-powered planning. Audio is sent securely to our planning service and is never stored.</string>
+	<string>River records voice notes and sends audio for transcription. Pending Stream recordings stay on your device until transcribed.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIAppFonts</key>

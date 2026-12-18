@@ -236,12 +236,12 @@ struct MacTaskListView: View {
     }
 
     private func completeTask(_ task: FocusTask) {
-        task.isCompleted = true
+        task.setCompleted(true)
         if timerService.focusedTaskTitle == task.title { timerService.endFocus() }
     }
 
     private func uncompleteTask(_ task: FocusTask) {
-        task.isCompleted = false
+        task.setCompleted(false)
     }
 }
 

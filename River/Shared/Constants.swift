@@ -31,9 +31,6 @@ enum UserDefaultsKeys {
     static let transitionSound = "transitionSound"
     static let hapticsEnabled = "hapticsEnabled"
 
-    // Theme
-    static let selectedTheme = "selectedTheme"
-
     // History
     static let sessionHistory = "sessionHistory"
 

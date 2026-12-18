@@ -47,7 +47,7 @@ struct FocusView: View {
 
             VStack(spacing: 12) {
                 Text(timerService.formattedTime)
-                    .font(AppFonts.timerDisplay())
+                    .font(.system(size: 62, weight: .thin)).monospacedDigit()
                     .foregroundStyle(AppColors.textPrimary)
 
                 if let title = timerService.focusedTaskTitle {

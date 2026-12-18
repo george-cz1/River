@@ -56,8 +56,7 @@ private struct CompactLeadingView: View {
 private struct CompactTrailingView: View {
     let context: ActivityViewContext<FocusActivityAttributes>
 
-    private var theme: AppTheme { SharedTheme.current() }
-    private var accentColor: Color { theme.accentColor }
+    private let accentColor = Color.white
 
     var body: some View {
         Group {
@@ -81,8 +80,7 @@ private struct CompactTrailingView: View {
 private struct MinimalView: View {
     let context: ActivityViewContext<FocusActivityAttributes>
 
-    private var theme: AppTheme { SharedTheme.current() }
-    private var accentColor: Color { theme.accentColor }
+    private let accentColor = Color.white
 
     var body: some View {
         ZStack {
@@ -212,8 +210,7 @@ private struct ExpandedCenterView: View {
 private struct ExpandedBottomView: View {
     let context: ActivityViewContext<FocusActivityAttributes>
 
-    private var theme: AppTheme { SharedTheme.current() }
-    private var accentColor: Color { theme.accentColor }
+    private let accentColor = Color.white
 
     var body: some View {
         VStack(spacing: 8) {
@@ -258,9 +255,8 @@ private struct ExpandedBottomView: View {
 private struct LockScreenView: View {
     let context: ActivityViewContext<FocusActivityAttributes>
 
-    private var theme: AppTheme { SharedTheme.current() }
-    private var accentColor: Color { theme.accentColor }
-    private var softColor: Color { theme.softColor }
+    private let accentColor = Color.primary
+    private let softColor = Color(uiColor: .systemBackground)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

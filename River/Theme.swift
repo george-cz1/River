@@ -11,8 +11,8 @@ import AppKit
 enum AppColors {
     static let background = adaptiveColor(light: "FFFFFF", dark: "111111")
     static let textPrimary = adaptiveColor(light: "1A1A1A", dark: "F0F0F0")
-    static let textSecondary = adaptiveColor(light: "999999", dark: "666666")
-    static let textMuted = adaptiveColor(light: "CCCCCC", dark: "333333")
+    static let textSecondary = adaptiveColor(light: "686868", dark: "ABABAB")
+    static let textMuted = adaptiveColor(light: "707070", dark: "A0A0A0")
     static let surface = adaptiveColor(light: "F6F6F6", dark: "1A1A1A")
     static let divider = adaptiveColor(light: "F0F0F0", dark: "222222")
     static let accent = adaptiveColor(light: "1A1A1A", dark: "F0F0F0")
@@ -39,6 +39,8 @@ enum AppColors {
 // MARK: - App Typography
 
 enum AppFonts {
+    static let prompt = Font.system(.title, weight: .light)
+    static let journalBody = Font.body
     static func timerDisplay(size: CGFloat = 64) -> Font {
         .custom("CormorantGaramond-Light", size: size)
     }

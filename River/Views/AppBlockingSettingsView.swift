@@ -2,7 +2,6 @@ import SwiftUI
 import FamilyControls
 
 struct AppBlockingSettingsView: View {
-    @Environment(\.dismiss) private var dismiss
     @State private var authService = AppBlockingAuthorizationService.shared
     @State private var blockingService = AppBlockingService.shared
     @State private var isPickerPresented = false
@@ -10,129 +9,72 @@ struct AppBlockingSettingsView: View {
     @State private var errorMessage: String?
 
     var body: some View {
-        NavigationStack {
-            List {
-                if !authService.isAuthorized {
-                    authorizationSection
-                } else {
-                    appSelectionSection
-                    if blockingService.hasSelectedApps {
-                        testSection
-                    }
-                }
-            }
-            .navigationTitle("App Blocking")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        dismiss()
-                    }
-                }
-            }
-            .familyActivityPicker(
-                isPresented: $isPickerPresented,
-                selection: $blockingService.selectedApps
-            )
-            .alert("Authorization Error", isPresented: .constant(errorMessage != nil)) {
-                Button("OK") {
-                    errorMessage = nil
-                }
-            } message: {
-                if let errorMessage {
-                    Text(errorMessage)
-                }
-            }
-        }
-    }
-
-    private var authorizationSection: some View {
-        Section {
-            VStack(spacing: 16) {
-                Image(systemName: "hand.raised.circle.fill")
-                    .font(.system(size: 60))
-                    .foregroundStyle(.blue)
-                    .padding(.top)
-
-                Text("Screen Time Permission Required")
-                    .font(.headline)
-
-                Text("To block distracting apps during focus sessions, River needs access to Screen Time.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-
-                Button("Request Permission") {
-                    Task {
-                        do {
-                            try await authService.requestAuthorization()
-                        } catch {
-                            errorMessage = "Failed to request authorization: \(error.localizedDescription)"
+        List {
+            if !authService.isAuthorized {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text("A quieter focus session")
+                        .font(.title2.weight(.light))
+                    Text("Allow Screen Time access to choose which apps River blocks during focus.")
+                        .foregroundStyle(.secondary)
+                    Button("Allow Screen Time access") {
+                        Task {
+                            do { try await authService.requestAuthorization() }
+                            catch { errorMessage = error.localizedDescription }
                         }
                     }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
                 }
-                .buttonStyle(.borderedProminent)
-                .padding(.bottom)
-            }
-            .frame(maxWidth: .infinity)
-        }
-    }
-
-    private var appSelectionSection: some View {
-        Section {
-            Button {
-                isPickerPresented = true
-            } label: {
-                HStack {
-                    Label("Select Apps to Block", systemImage: "app.badge.checkmark")
-                    Spacer()
-                    if blockingService.selectedAppsCount > 0 {
-                        Text("\(blockingService.selectedAppsCount) selected")
-                            .foregroundStyle(.secondary)
+                .padding(.vertical, 24)
+                .listRowSeparator(.hidden)
+            } else {
+                Section {
+                    Button {
+                        isPickerPresented = true
+                    } label: {
+                        LabeledContent("Choose apps", value: "\(blockingService.selectedAppsCount) selected")
+                    }
+                    .disabled(showingTestSheet)
+                    if blockingService.hasSelectedApps {
+                        Button("Clear selection", role: .destructive) {
+                            blockingService.selectedApps = FamilyActivitySelection()
+                        }
+                        .disabled(showingTestSheet)
+                    }
+                } footer: {
+                    Text("Selected apps and categories are blocked while the focus timer runs.")
+                }
+                if blockingService.hasSelectedApps {
+                    Section {
+                        Button(showingTestSheet ? "Stop preview" : "Preview blocking") {
+                            if showingTestSheet { stopPreview() }
+                            else {
+                                blockingService.enableBlocking()
+                                showingTestSheet = blockingService.isBlocking
+                            }
+                        }
+                        .disabled(blockingService.isBlocking && !showingTestSheet)
+                    } footer: {
+                        if showingTestSheet { Text("Try opening a selected app. Leaving this screen ends the preview.") }
                     }
                 }
             }
-
-            if blockingService.hasSelectedApps {
-                Button(role: .destructive) {
-                    blockingService.selectedApps = FamilyActivitySelection()
-                } label: {
-                    Label("Clear Selection", systemImage: "trash")
-                }
-            }
-        } header: {
-            Text("App Selection")
-        } footer: {
-            Text("Selected apps will be blocked when a focus timer is running. You can select up to 50 apps or use categories for broader blocking.")
         }
+        .riverSettingsList()
+        .navigationTitle("App blocking")
+        .navigationBarTitleDisplayMode(.inline)
+        .familyActivityPicker(isPresented: $isPickerPresented, selection: $blockingService.selectedApps)
+        .onDisappear { stopPreview() }
+        .alert("Screen Time access", isPresented: Binding(
+            get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("OK") { errorMessage = nil }
+        } message: { Text(errorMessage ?? "") }
     }
 
-    private var testSection: some View {
-        Section {
-            Button {
-                blockingService.enableBlocking()
-                showingTestSheet = true
-            } label: {
-                Label("Test Blocking", systemImage: "testtube.2")
-            }
-
-            if showingTestSheet {
-                Button {
-                    blockingService.disableBlocking()
-                    showingTestSheet = false
-                } label: {
-                    Label("Stop Test", systemImage: "stop.circle")
-                        .foregroundStyle(.red)
-                }
-            }
-        } header: {
-            Text("Testing")
-        } footer: {
-            Text("Test your app blocking configuration. Try opening a blocked app after enabling the test.")
-        }
+    private func stopPreview() {
+        guard showingTestSheet else { return }
+        if !FocusTimerService.shared.isTimerRunning { blockingService.disableBlocking() }
+        showingTestSheet = false
     }
-}
-
-#Preview {
-    AppBlockingSettingsView()
 }

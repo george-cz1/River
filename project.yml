@@ -53,7 +53,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         NSSupportsLiveActivities: true
-        NSMicrophoneUsageDescription: "River uses your microphone to capture brain dumps for AI-powered planning. Audio is sent securely to our planning service and is never stored."
+        NSMicrophoneUsageDescription: "River records voice notes and sends audio for transcription. Pending Stream recordings stay on your device until transcribed."
         UIAppFonts:
           - CormorantGaramond-Light.ttf
         CFBundleURLTypes:
@@ -259,6 +259,7 @@ targets:
       - path: River/Services/CloudSettingsManager.swift
       - path: River/Services/PurchaseManager.swift
       - path: River/Services/AIPlanningService.swift
+      - path: River/Services/RiverAccess.swift
       - path: River/Services/AudioRecordingService.swift
       - path: River/Services/PlanningPromptBuilder.swift
       - path: River/Services/ThoughtClassificationService.swift
@@ -279,12 +280,14 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSMinimumSystemVersion: "14.0"
+        NSMicrophoneUsageDescription: "River records voice notes and sends audio for transcription to help plan your day."
         UIAppFonts:
           - CormorantGaramond-Light.ttf
     entitlements:
       path: RiverMac/RiverMac.entitlements
       properties:
         com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
         com.apple.security.device.audio-input: true
         com.apple.security.application-groups:
           - group.com.george.evolve

@@ -15,12 +15,8 @@ struct MacProUpgradeView: View {
         VStack(spacing: 0) {
             // Header
             VStack(spacing: 12) {
-                Image(systemName: "star.circle.fill")
-                    .font(.system(size: 48))
-                    .foregroundStyle(AppColors.river)
-
-                Text("Upgrade River")
-                    .font(.system(.title2, design: .rounded, weight: .bold))
+                Text("River Pro")
+                    .font(.largeTitle.weight(.light))
                     .foregroundStyle(AppColors.textPrimary)
 
                 Text("Choose the plan that works for you")
@@ -38,7 +34,6 @@ struct MacProUpgradeView: View {
                     subtitle: "One-time purchase",
                     features: [
                         "Custom timer durations",
-                        "All color themes",
                         "Session history on this Mac",
                     ],
                     isHighlighted: false,
@@ -121,7 +116,7 @@ struct MacProUpgradeView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.caption)
-                            .foregroundStyle(AppColors.breakPhase)
+                            .foregroundStyle(AppColors.accent)
                         Text(feature)
                             .font(AppFonts.caption)
                             .foregroundStyle(AppColors.textPrimary)
@@ -134,7 +129,7 @@ struct MacProUpgradeView: View {
             if isCurrent {
                 Label("Current Plan", systemImage: "checkmark.circle.fill")
                     .font(AppFonts.caption)
-                    .foregroundStyle(AppColors.breakPhase)
+                    .foregroundStyle(AppColors.accent)
                     .frame(maxWidth: .infinity)
             } else {
                 Button(action: action) {

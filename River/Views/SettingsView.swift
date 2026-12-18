@@ -7,494 +7,190 @@ struct SettingsView: View {
     @AppStorage(UserDefaultsKeys.pomodorosBeforeLongBreak) private var pomodorosBeforeLongBreak: Int = TimerDefaults.pomodorosBeforeLongBreak
 
     @Environment(PurchaseManager.self) private var purchaseManager
+    @State private var showTour = false
     @State private var showingProUpgrade = false
-    @State private var showingDeletedTasks = false
-    @State private var showingHistory = false
-    @State private var showingThemePicker = false
-    @State private var showingSoundSettings = false
-    @State private var showingAppBlocking = false
-    @State private var planningRitualEnabled = PlanningNotificationService.shared.isEnabled
-    @State private var planningTime = {
-        let service = PlanningNotificationService.shared
-        var components = DateComponents()
-        components.hour = service.scheduledHour
-        components.minute = service.scheduledMinute
-        return Calendar.current.date(from: components) ?? Date()
-    }()
+    @Environment(\.dismiss) private var dismiss
+    @State private var planning = PlanningNotificationService.shared
+    @State private var reminderEnabled = PlanningNotificationService.shared.isEnabled
+    @State private var reminderTime = Calendar.current.date(
+        bySettingHour: PlanningNotificationService.shared.scheduledHour,
+        minute: PlanningNotificationService.shared.scheduledMinute, second: 0, of: Date()
+    ) ?? Date()
+    @State private var updatingReminder = false
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
             List {
-                timerSection
-                cycleSection
-                planningSection
-                proFeaturesSection
-                dataSection
-                proSection
+                Section {
+                    Button("How River works") { showTour = true }
+                }
+                #if DEBUG
+                Section("Developer") {
+                    NavigationLink("Conversation history") { ConversationHistoryView() }
+                }
+                #endif
+                Section("Planning") {
+                    NavigationLink("What River remembers") { PlanningMemoryView() }
+                    SmartReminderControl()
+                    proControl("Daily reminder") {
+                        Toggle("Daily reminder", isOn: $reminderEnabled)
+                            .onChange(of: reminderEnabled) { _, _ in updateReminder() }
+                            .disabled(updatingReminder)
+                        if reminderEnabled {
+                            DatePicker("Remind me at", selection: $reminderTime, displayedComponents: .hourAndMinute)
+                                .onChange(of: reminderTime) { _, _ in updateReminder() }
+                            if !planning.isAuthorized && !updatingReminder {
+                                Button("Allow notifications in Settings") {
+                                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                                }
+                                .font(.subheadline)
+                            }
+                        }
+                    }
+                }
+                Section("Focus") {
+                    proControl("Focus timer", value: "\(workDuration / 60) min") {
+                        NavigationLink {
+                            timerSettings
+                        } label: {
+                            LabeledContent("Focus timer", value: "\(workDuration / 60) min")
+                        }
+                    }
+                    proControl("Sounds & haptics") {
+                        NavigationLink("Sounds & haptics") { SoundSettingsView() }
+                    }
+                    proControl("App blocking") {
+                        NavigationLink("App blocking") { AppBlockingSettingsView() }
+                    }
+                }
+                Section("Activity") {
+                    proControl("Session history") {
+                        NavigationLink("Session history") { HistoryView() }
+                    }
+                    NavigationLink("Deleted tasks") { DeletedTasksView() }
+                }
+                Section { RiverAccessSettings() }
+                Section("Account") {
+                    if purchaseManager.isPro {
+                        LabeledContent(purchaseManager.isSync ? "River Sync" : "River Pro", value: accessStatus)
+                    } else {
+                        Button("Explore River Pro") { showingProUpgrade = true }
+                        Button("Restore purchases") { Task { await purchaseManager.restorePurchases() } }
+                            .disabled(purchaseManager.isLoading)
+                        if let error = purchaseManager.error {
+                            Text(error).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                }
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .background(AppColors.background)
+            .riverSettingsList()
             .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.large)
-            .sheet(isPresented: $showingProUpgrade) {
-                ProUpgradeView()
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
             }
-            .sheet(isPresented: $showingDeletedTasks) {
-                DeletedTasksView()
+            .fullScreenCover(isPresented: $showTour) {
+                FirstVisit(replay: true) { showTour = false }
             }
-            .sheet(isPresented: $showingHistory) {
-                HistoryView()
+            .sheet(isPresented: $showingProUpgrade) { ProUpgradeView() }
+            .task(id: scenePhase) {
+                if scenePhase == .active { await planning.checkAuthorization() }
             }
-            .sheet(isPresented: $showingThemePicker) {
-                ThemePickerView()
-            }
-            .sheet(isPresented: $showingSoundSettings) {
-                SoundSettingsView()
-            }
-            .sheet(isPresented: $showingAppBlocking) {
-                AppBlockingSettingsView()
+        }
+        .tint(AppColors.accent)
+    }
+
+    @ViewBuilder private func proControl<Content: View>(
+        _ title: String, value: String? = nil, @ViewBuilder content: () -> Content
+    ) -> some View {
+        if purchaseManager.isPro {
+            content()
+        } else {
+            Button { showingProUpgrade = true } label: {
+                HStack {
+                    Text(title)
+                    Spacer()
+                    if let value { Text(value).foregroundStyle(.secondary) }
+                    Text("Pro").font(.footnote).foregroundStyle(.secondary)
+                }
             }
         }
     }
 
-    // MARK: - Planning Ritual Section
-
-    private var planningSection: some View {
-        Section {
-            if purchaseManager.isPro {
-                Toggle(isOn: $planningRitualEnabled) {
-                    Label("Morning Planning", systemImage: "sunrise.fill")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textPrimary)
-                }
-                .tint(AppColors.accent)
-                .onChange(of: planningRitualEnabled) { _, enabled in
-                    Task {
-                        if enabled {
-                            let components = Calendar.current.dateComponents([.hour, .minute], from: planningTime)
-                            await PlanningNotificationService.shared.enable(
-                                hour: components.hour ?? 8,
-                                minute: components.minute ?? 0
-                            )
-                        } else {
-                            PlanningNotificationService.shared.disable()
-                        }
-                    }
-                }
-
-                if planningRitualEnabled {
-                    DatePicker(
-                        selection: $planningTime,
-                        displayedComponents: .hourAndMinute
-                    ) {
-                        Label("Reminder time", systemImage: "clock")
-                            .font(AppFonts.body)
-                            .foregroundStyle(AppColors.textPrimary)
-                    }
-                    .onChange(of: planningTime) { _, newTime in
-                        let components = Calendar.current.dateComponents([.hour, .minute], from: newTime)
-                        Task {
-                            await PlanningNotificationService.shared.updateTime(
-                                hour: components.hour ?? 8,
-                                minute: components.minute ?? 0
-                            )
-                        }
-                    }
-                }
-            } else {
-                HStack {
-                    Label("Morning Planning", systemImage: "sunrise.fill")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textSecondary)
-                    Spacer()
-                    Image(systemName: "lock.fill")
-                        .font(.caption)
-                        .foregroundStyle(AppColors.textMuted)
-                }
-            }
-        } header: {
-            Text("Planning Ritual")
-                .font(AppFonts.caption2)
-                .foregroundStyle(AppColors.textSecondary)
-                .textCase(nil)
-        } footer: {
-            if purchaseManager.isPro && planningRitualEnabled {
-                Text("River will send a notification each morning to plan your day. Tap \"Plan my day\" on the home screen to start anytime.")
-                    .font(AppFonts.caption2)
-                    .foregroundStyle(AppColors.textMuted)
-            }
-        }
+    private var accessStatus: String {
+        #if DEBUG
+        if purchaseManager.debugTier != .none { return "Debug" }
+        #endif
+        return "Active"
     }
 
-    // MARK: - Pro Features Section
-
-    private var proFeaturesSection: some View {
-        Section {
-            if purchaseManager.isPro {
-                Button {
-                    showingHistory = true
-                } label: {
-                    HStack {
-                        Label("Session History", systemImage: "clock.arrow.circlepath")
-                            .font(AppFonts.body)
-                            .foregroundStyle(AppColors.textPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundStyle(AppColors.textSecondary)
+    private var timerSettings: some View {
+        List {
+            Section("Duration") {
+                DurationRow(label: "Focus", value: $workDuration, range: 1...60, presets: [15, 25, 45, 50])
+                DurationRow(label: "Short break", value: $shortBreakDuration, range: 1...30, presets: [5, 10, 15])
+                DurationRow(label: "Long break", value: $longBreakDuration, range: 5...60, presets: [15, 20, 30, 45])
+            }
+            Section("Rhythm") {
+                Picker("Long break after", selection: $pomodorosBeforeLongBreak) {
+                    ForEach(1...10, id: \.self) { count in
+                        Text(count == 1 ? "1 session" : "\(count) sessions").tag(count)
                     }
-                }
-                .buttonStyle(.plain)
-
-                Button {
-                    showingThemePicker = true
-                } label: {
-                    HStack {
-                        Label("Themes", systemImage: "paintbrush.fill")
-                            .font(AppFonts.body)
-                            .foregroundStyle(AppColors.textPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundStyle(AppColors.textSecondary)
-                    }
-                }
-                .buttonStyle(.plain)
-
-                Button {
-                    showingSoundSettings = true
-                } label: {
-                    HStack {
-                        Label("Sounds & Haptics", systemImage: "speaker.wave.2.fill")
-                            .font(AppFonts.body)
-                            .foregroundStyle(AppColors.textPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundStyle(AppColors.textSecondary)
-                    }
-                }
-                .buttonStyle(.plain)
-
-                Button {
-                    showingAppBlocking = true
-                } label: {
-                    HStack {
-                        Label("Focus Blocking", systemImage: "hand.raised.circle.fill")
-                            .font(AppFonts.body)
-                            .foregroundStyle(AppColors.textPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundStyle(AppColors.textSecondary)
-                    }
-                }
-                .buttonStyle(.plain)
-            } else {
-                HStack {
-                    Label("Session History", systemImage: "clock.arrow.circlepath")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textSecondary)
-                    Spacer()
-                    Image(systemName: "lock.fill")
-                        .font(.caption)
-                        .foregroundStyle(AppColors.textMuted)
-                }
-
-                HStack {
-                    Label("Themes", systemImage: "paintbrush.fill")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textSecondary)
-                    Spacer()
-                    Image(systemName: "lock.fill")
-                        .font(.caption)
-                        .foregroundStyle(AppColors.textMuted)
-                }
-
-                HStack {
-                    Label("Sounds & Haptics", systemImage: "speaker.wave.2.fill")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textSecondary)
-                    Spacer()
-                    Image(systemName: "lock.fill")
-                        .font(.caption)
-                        .foregroundStyle(AppColors.textMuted)
-                }
-
-                HStack {
-                    Label("Focus Blocking", systemImage: "hand.raised.circle.fill")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textSecondary)
-                    Spacer()
-                    Image(systemName: "lock.fill")
-                        .font(.caption)
-                        .foregroundStyle(AppColors.textMuted)
                 }
             }
-        } header: {
-            Text("Pro Features")
-                .font(AppFonts.caption2)
-                .foregroundStyle(AppColors.textSecondary)
-                .textCase(nil)
         }
+        .riverSettingsList()
+        .navigationTitle("Focus timer")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    // MARK: - Data Section
-
-    private var dataSection: some View {
-        Section {
-            Button {
-                showingDeletedTasks = true
-            } label: {
-                HStack {
-                    Label("Deleted Tasks", systemImage: "trash")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(AppColors.textSecondary)
-                }
-            }
-            .buttonStyle(.plain)
-        } header: {
-            Text("Data")
-                .font(AppFonts.caption2)
-                .foregroundStyle(AppColors.textSecondary)
-                .textCase(nil)
-        }
-    }
-
-    // MARK: - Timer Durations Section
-
-    private var timerSection: some View {
-        Section {
-            if purchaseManager.isPro {
-                DurationRow(
-                    label: "Work",
-                    iconName: "timer",
-                    iconColor: AppColors.workPhase,
-                    value: $workDuration,
-                    range: 1...60,
-                    unit: "min",
-                    presets: [15, 25, 45, 50]
-                )
-
-                DurationRow(
-                    label: "Short Break",
-                    iconName: "cup.and.saucer",
-                    iconColor: AppColors.breakPhase,
-                    value: $shortBreakDuration,
-                    range: 1...30,
-                    unit: "min",
-                    presets: [5, 10, 15]
-                )
-
-                DurationRow(
-                    label: "Long Break",
-                    iconName: "leaf",
-                    iconColor: AppColors.breakPhase,
-                    value: $longBreakDuration,
-                    range: 5...60,
-                    unit: "min",
-                    presets: [15, 20, 30, 45]
-                )
-            } else {
-                lockedDurationRow(label: "Work", value: 25, iconName: "timer", iconColor: AppColors.workPhase)
-                lockedDurationRow(label: "Short Break", value: 5, iconName: "cup.and.saucer", iconColor: AppColors.breakPhase)
-                lockedDurationRow(label: "Long Break", value: 15, iconName: "leaf", iconColor: AppColors.breakPhase)
-
-                ProFeatureLock(feature: "Custom timer durations") {
-                    showingProUpgrade = true
-                }
-                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-            }
-        } header: {
-            Text("Timer Durations")
-                .font(AppFonts.caption2)
-                .foregroundStyle(AppColors.textSecondary)
-                .textCase(nil)
-        }
-    }
-
-    // MARK: - Cycle Section
-
-    private var cycleSection: some View {
-        Section {
-            if purchaseManager.isPro {
-                HStack {
-                    Label {
-                        Text("Sessions before long break")
-                            .font(AppFonts.body)
-                            .foregroundStyle(AppColors.textPrimary)
-                    } icon: {
-                        Image(systemName: "repeat")
-                            .foregroundStyle(AppColors.accent)
-                    }
-
-                    Spacer()
-
-                    Text("\(pomodorosBeforeLongBreak)")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textPrimary)
-                        .frame(minWidth: 20)
-
-                    Stepper("", value: $pomodorosBeforeLongBreak, in: 1...10)
-                        .labelsHidden()
-                }
-            } else {
-                HStack {
-                    Label {
-                        Text("Sessions before long break")
-                            .font(AppFonts.body)
-                            .foregroundStyle(AppColors.textSecondary)
-                    } icon: {
-                        Image(systemName: "repeat")
-                            .foregroundStyle(AppColors.completed)
-                    }
-
-                    Spacer()
-
-                    Text("4")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textSecondary)
-
-                    Image(systemName: "lock.fill")
-                        .font(.caption)
-                        .foregroundStyle(AppColors.textMuted)
-                }
-            }
-        } header: {
-            Text("Cycle")
-                .font(AppFonts.caption2)
-                .foregroundStyle(AppColors.textSecondary)
-                .textCase(nil)
-        }
-    }
-
-    // MARK: - Pro Section
-
-    private var proSection: some View {
-        Section {
-            if purchaseManager.isPro {
-                HStack {
-                    Label("River Pro", systemImage: "star.fill")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textPrimary)
-                    Spacer()
-                    Text("Unlocked")
-                        .font(AppFonts.caption)
-                        .foregroundStyle(AppColors.breakPhase)
-                }
-            } else {
-                Button {
-                    showingProUpgrade = true
-                } label: {
-                    HStack {
-                        Label("Upgrade to Pro", systemImage: "star")
-                            .font(AppFonts.body)
-                            .foregroundStyle(AppColors.accent)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundStyle(AppColors.textSecondary)
-                    }
-                }
-                .buttonStyle(.plain)
-
-                Button {
-                    Task { await purchaseManager.restorePurchases() }
-                } label: {
-                    Text("Restore Purchases")
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.accent)
-                }
-            }
-        } header: {
-            Text("Account")
-                .font(AppFonts.caption2)
-                .foregroundStyle(AppColors.textSecondary)
-                .textCase(nil)
-        }
-    }
-
-    // MARK: - Locked Row
-
-    private func lockedDurationRow(label: String, value: Int, iconName: String, iconColor: Color) -> some View {
-        HStack {
-            Label {
-                Text(label)
-                    .font(AppFonts.body)
-                    .foregroundStyle(AppColors.textSecondary)
-            } icon: {
-                Image(systemName: iconName)
-                    .foregroundStyle(iconColor.opacity(0.5))
-            }
-
-            Spacer()
-
-            Text("\(value) min")
-                .font(AppFonts.body)
-                .foregroundStyle(AppColors.textSecondary)
+    private func updateReminder() {
+        guard reminderEnabled else { planning.disable(); return }
+        guard !updatingReminder else { return }
+        updatingReminder = true
+        Task {
+            defer { updatingReminder = false }
+            repeat {
+                let time = reminderTime
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
+                await planning.enable(hour: parts.hour ?? 8, minute: parts.minute ?? 0)
+                if time == reminderTime { break }
+            } while reminderEnabled
         }
     }
 }
 
-// MARK: - Duration Row
-
-struct DurationRow: View {
+private struct DurationRow: View {
     let label: String
-    let iconName: String
-    let iconColor: Color
     @Binding var value: Int
     let range: ClosedRange<Int>
-    let unit: String
     let presets: [Int]
-
     @State private var showingPicker = false
 
-    // Value is stored in seconds, displayed in minutes
-    private var minutes: Int {
-        get { value / 60 }
-    }
-
     var body: some View {
-        Button {
-            showingPicker = true
-        } label: {
-            HStack {
-                Label {
-                    Text(label)
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textPrimary)
-                } icon: {
-                    Image(systemName: iconName)
-                        .foregroundStyle(iconColor)
-                }
-
-                Spacer()
-
-                Text("\(minutes) \(unit)")
-                    .font(AppFonts.body)
-                    .foregroundStyle(AppColors.textPrimary)
-
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(AppColors.textSecondary)
-            }
+        Button { showingPicker = true } label: {
+            LabeledContent(label, value: "\(value / 60) min")
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .sheet(isPresented: $showingPicker) {
-            DurationPickerSheet(
-                label: label,
-                iconName: iconName,
-                iconColor: iconColor,
-                value: $value,
-                range: range,
-                unit: unit,
-                presets: presets
-            )
+            DurationPickerSheet(label: label, value: $value, range: range, presets: presets)
         }
+    }
+}
+
+extension View {
+    func riverSettingsList() -> some View {
+        listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .environment(\.defaultMinListRowHeight, 56)
+            .environment(\.defaultMinListHeaderHeight, 48)
+            .listRowSeparatorTint(AppColors.divider)
+            .textCase(nil)
+            .background(AppColors.background)
+            .tint(AppColors.accent)
     }
 }

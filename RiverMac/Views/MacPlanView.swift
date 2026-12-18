@@ -372,17 +372,7 @@ struct MacPlanView: View {
     }
 
     private func makePlanningContext() -> PlanningContext {
-        let hour = Calendar.current.component(.hour, from: Date())
-        let timeOfDay: String
-        switch hour {
-        case 5..<12: timeOfDay = "morning"
-        case 12..<17: timeOfDay = "afternoon"
-        default: timeOfDay = "evening"
-        }
-        return PlanningContext(
-            existingTaskCount: existingTasks.filter { !$0.isCompleted }.count,
-            timeOfDay: timeOfDay
-        )
+        .current(openTaskCount: existingTasks.filter { !$0.isCompleted }.count)
     }
 
     private func formatElapsed(_ seconds: TimeInterval) -> String {

@@ -287,7 +287,7 @@ struct TaskQueueContent: View {
 
     private func completeTask(_ task: FocusTask) {
         // Mark task as completed
-        task.isCompleted = true
+        task.setCompleted(true)
 
         // End focus if this task was focused
         if timerService.focusedTaskTitle == task.title {
@@ -296,7 +296,7 @@ struct TaskQueueContent: View {
     }
 
     private func uncompleteTask(_ task: FocusTask) {
-        task.isCompleted = false
+        task.setCompleted(false)
     }
 
     private var phaseColor: Color {
