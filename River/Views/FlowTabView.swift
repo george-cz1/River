@@ -14,6 +14,8 @@ struct FlowTabView: View {
     @State private var editingReminder: UUID?
     @State private var finishedID: UUID?
     @State private var sheet: Sheet?
+    @State private var showingProjects = false
+    @State private var projectID: UUID?
     @State private var newTitle = ""
     @State private var laterExpanded = false
     @State private var completedExpanded = false
@@ -78,50 +80,24 @@ struct FlowTabView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                ScrollView {
-                    VStack(spacing: 18) {
-                        if !timer.isFocusing {
-                            weekOverview
-                            Divider()
-                        }
-                        if timer.isFocusing {
-                            activeSession
-                        } else if let finished {
-                            completion(finished)
-                        } else if let current {
-                            suggestion(current)
-                        } else if schedule != nil && !open.isEmpty {
-                            heading("Nothing else is ready.")
-                            Text("Check Still open or review your plan.").foregroundStyle(.secondary)
-                        } else if !open.isEmpty {
-                            heading("Waiting on a few things.")
-                            Text("Open All tasks to see what’s holding them up.").foregroundStyle(.secondary)
-                        } else {
-                            heading("Nothing waiting.")
-                            primary("Add a task", action: add)
-                        }
+                if !timer.isFocusing {
+                    Picker("Flow view", selection: $showingProjects) {
+                        Text("Today & Week").tag(false)
+                        Text("Projects").tag(true)
                     }
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24).padding(.vertical, 12)
-                    .frame(maxWidth: .infinity)
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.26), value: finishedID)
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 20).padding(.vertical, 8)
                 }
-                .defaultScrollAnchor(timer.isFocusing ? .center : .top)
-                .scrollBounceBehavior(.basedOnSize)
-
-                HStack(spacing: 32) {
-                    NavigationLink { PlanAheadView(selection: $selection) } label: {
-                        Label("Plan ahead", systemImage: "calendar").frame(minHeight: 48)
-                    }
-                    Button { sheet = .queue } label: {
-                        Label("All tasks", systemImage: "list.bullet").frame(minHeight: 48)
-                    }
+                if showingProjects && !timer.isFocusing {
+                    projects
+                } else {
+                    dailyFlow
                 }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .padding(.bottom, 12)
             }
             .background(AppColors.background)
+            .navigationDestination(item: $projectID) { id in
+                projectDetail(id)
+            }
             .navigationTitle("Flow")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -169,6 +145,8 @@ struct FlowTabView: View {
             dayStore.expire()
         }
         .onChange(of: selection) { _, _ in
+            showingProjects = false
+            projectID = nil
             editingReminder = nil
             finishedID = nil
             sheet = nil
@@ -177,6 +155,51 @@ struct FlowTabView: View {
             if active { finishedID = nil }
             else if schedule != nil && finishedID == nil { selection = "" }
         }
+    }
+
+    @ViewBuilder private var dailyFlow: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                if !timer.isFocusing {
+                    weekOverview
+                    Divider()
+                }
+                if timer.isFocusing {
+                    activeSession
+                } else if let finished {
+                    completion(finished)
+                } else if let current {
+                    suggestion(current)
+                } else if schedule != nil && !open.isEmpty {
+                    heading("Nothing else is ready.")
+                    Text("Check Still open or review your plan.").foregroundStyle(.secondary)
+                } else if !open.isEmpty {
+                    heading("Waiting on a few things.")
+                    Text("Open All tasks to see what’s holding them up.").foregroundStyle(.secondary)
+                } else {
+                    heading("Nothing waiting.")
+                    primary("Add a task", action: add)
+                }
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 24).padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.26), value: finishedID)
+        }
+        .defaultScrollAnchor(timer.isFocusing ? .center : .top)
+        .scrollBounceBehavior(.basedOnSize)
+
+        HStack(spacing: 32) {
+            NavigationLink { PlanAheadView(selection: $selection) } label: {
+                Label("Plan ahead", systemImage: "calendar").frame(minHeight: 48)
+            }
+            Button { sheet = .queue } label: {
+                Label("All tasks", systemImage: "list.bullet").frame(minHeight: 48)
+            }
+        }
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
+        .padding(.bottom, 12)
     }
 
     @ViewBuilder private var weekOverview: some View {
@@ -292,7 +315,9 @@ struct FlowTabView: View {
                 .font(.footnote).foregroundStyle(.secondary).frame(minHeight: 44)
         }
         if task.isProjectStep, let goal = tasks.first(where: { $0.id == task.projectID && !$0.isCompleted && $0.isProjectGoal }) {
-            Text(goal.projectSummary).font(.footnote).foregroundStyle(.secondary)
+            Button { projectID = goal.id } label: {
+                Label(goal.projectSummary, systemImage: "folder").font(.subheadline)
+            }
         }
         let block = nextBlock
         let scheduled = block?.id == task.id
@@ -435,6 +460,95 @@ struct FlowTabView: View {
         .presentationDragIndicator(.visible)
     }
 
+    // A goal and its steps are the existing records. Scheduling never changes membership.
+    @ViewBuilder private var projects: some View {
+        let goals = tasks.filter(\.isProjectGoal)
+        let grouped = Dictionary(grouping: tasks.filter(\.isProjectStep), by: \.projectID)
+        if goals.isEmpty {
+            ContentUnavailableView("No projects yet", systemImage: "folder",
+                description: Text("When you break a task into steps, the goal and its steps appear here."))
+        } else {
+            List {
+                ForEach([false, true], id: \.self) { done in
+                    let matches = goals.filter { $0.isCompleted == done }
+                    if !matches.isEmpty {
+                        Section(done ? "Completed goals" : "Open goals") {
+                            ForEach(matches) { goal in
+                                let steps = grouped[goal.id] ?? []
+                                Button { projectID = goal.id } label: {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: "folder").foregroundStyle(AppColors.accent)
+                                        VStack(alignment: .leading, spacing: 5) {
+                                            Text(goal.projectSummary).font(.headline)
+                                            Text(progressLabel(steps)).font(.subheadline).foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    .padding(.vertical, 6).contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+            }
+            .listStyle(.plain)
+        }
+    }
+
+    private func progressLabel(_ steps: [FocusTask]) -> String {
+        guard !steps.isEmpty else { return "No steps yet" }
+        return "\(steps.filter(\.isCompleted).count) of \(steps.count) steps done"
+    }
+
+    @ViewBuilder private func projectDetail(_ id: UUID) -> some View {
+        if let goal = tasks.first(where: { $0.id == id && $0.isProjectGoal }) {
+            let steps = tasks.filter { $0.projectID == id && $0.isProjectStep }
+            let blocks = schedule?.remaining(tasks: tasks, now: today).blocks ?? []
+            let times = Dictionary(grouping: blocks, by: \.id)
+            List {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(goal.projectSummary).font(.title2.bold())
+                        Text(progressLabel(steps)).foregroundStyle(.secondary)
+                        if !steps.isEmpty {
+                            ProgressView(value: Double(steps.filter(\.isCompleted).count), total: Double(steps.count))
+                                .accessibilityHidden(true)
+                        }
+                    }.padding(.vertical, 6)
+                }
+                ForEach([false, true], id: \.self) { done in
+                    let members = steps.filter { $0.isCompleted == done }
+                    if !members.isEmpty {
+                        Section(done ? "Completed" : "Open steps") {
+                            ForEach(members) { step in
+                                VStack(alignment: .leading, spacing: 0) {
+                                    row(step)
+                                    if !done {
+                                        if let slots = times[step.id] {
+                                            ForEach(slots) { slot in
+                                                Label(timeLabel(slot), systemImage: "calendar")
+                                            }
+                                        } else {
+                                            Text(plannedIDs.contains(step.id) ? "Today’s plan" : "Not scheduled")
+                                        }
+                                    }
+                                }
+                                .font(.subheadline)
+                            }
+                        }
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .navigationTitle("Project")
+            .navigationBarTitleDisplayMode(.inline)
+        } else {
+            ContentUnavailableView("Project unavailable", systemImage: "folder")
+        }
+    }
+
     @ViewBuilder private func durationChoices(_ task: FocusTask) -> some View {
         ForEach([5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240], id: \.self) { minutes in
             Button(FocusTask.effortLabel(minutes)) {
@@ -455,15 +569,7 @@ struct FlowTabView: View {
         let goal = task.isProjectGoal && tasks.contains { !$0.isCompleted && $0.isProjectStep && $0.projectID == task.id }
         return HStack(spacing: 8) {
             Button {
-                if task.isCompleted {
-                    task.setCompleted(false)
-                    if persist() {
-                        ScheduleLearning.forget(task.id)
-                        if task.id == finishedID { finishedID = nil }
-                    }
-                } else {
-                    complete(task)
-                }
+                toggleCompletion(task)
             } label: {
                 Image(systemName: task.isCompleted ? "checkmark.circle" : "circle")
                     .frame(width: 44, height: 44)
@@ -537,8 +643,22 @@ struct FlowTabView: View {
     }
 
     private func select(_ task: FocusTask) {
+        projectID = nil
+        showingProjects = false
         selection = task.id.uuidString
         finishedID = nil
+    }
+
+    private func toggleCompletion(_ task: FocusTask) {
+        if task.isCompleted {
+            task.setCompleted(false)
+            if persist() {
+                ScheduleLearning.forget(task.id)
+                if task.id == finishedID { finishedID = nil }
+            }
+        } else {
+            complete(task)
+        }
     }
 
     private func complete(_ task: FocusTask) {

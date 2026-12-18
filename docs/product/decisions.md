@@ -27,3 +27,9 @@ Implementation began with the review and week together. A deadline, reserved wor
 ## 18 December 2026 · Saving the redesign
 
 One person handles Git at a time. Review the changed files, leave out local builds, private data and personal settings, and group changes by purpose. After a milestone, record the checks and outstanding work, commit on the redesign branch and verify the approved push against the remote branch. A checkpoint does not publish a release or merge changes into main.
+
+## 18 December 2026 · Projects in Flow
+
+Show existing goals and all their linked steps together before changing storage. Scheduling a step changes when it appears in the week, while its project membership stays the same. Both views use the same task for completion and restoration. Keep the goal’s own status separate from its step count.
+
+Start with one goal per project. A project that spans multiple goals needs a separate design and an upgrade test with fictional records before any phone data changes. Keep the conversation rules independent of that work.

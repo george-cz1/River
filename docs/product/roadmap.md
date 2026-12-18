@@ -2,7 +2,13 @@
 
 [Project brief](river-handoff.md) · [Decisions](decisions.md)
 
-**18 December 2026 · First conversation to Flow**
+**18 December 2026 · Projects in Flow**
+
+Codex added **Today & Week** and **Projects** in [Flow](../../River/Views/FlowTabView.swift). Open Projects to find an existing goal, including its scheduled, unscheduled and completed steps. The folder under a suggested step opens the same project. This first version reads existing task links. It cannot yet combine multiple goals or collect related Thoughts into a single project.
+
+The River simulator build passed. A temporary iPhone simulator walkthrough checked the empty state, then a fictional project with three steps. Completing a scheduled step changed progress from one to two. Restoring it through All tasks returned progress to one. No phone data was changed.
+
+Next, test a separate project record on fictional data before changing storage. Check that rerunning the upgrade preserves links, dates, reminders and completed work without merging unrelated goals. Planning and resuming inside a project follow that check.
 
 ## Current walkthrough
 
