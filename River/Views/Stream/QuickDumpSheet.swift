@@ -12,7 +12,8 @@ struct QuickDumpSheet: View {
     private enum Phase {
         case input
         case recording
-        case working(String)
+        case working
+        case saved(StreamCaptures.Receipt)
         case reviewing(ClassificationResult, transcript: String)
     }
 
@@ -36,18 +37,15 @@ struct QuickDumpSheet: View {
                     onCancel: { phase = .input },
                     onError: { fail($0) }
                 )
-            case .working(let label):
-                VStack(spacing: 16) {
-                    ProgressView()
-                    Text(label)
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textSecondary)
-                }
+            case .working:
+                WaveformView(state: .processing)
+            case .saved(let receipt):
+                ConfirmationView(saved: receipt) { dismiss() }
             case .reviewing(let result, let transcript):
                 ReviewView(
                     result: result,
                     transcript: transcript,
-                    onSaved: { _, _ in dismiss() },
+                    onSaved: { phase = .saved($0) },
                     onDiscard: { dismiss() }
                 )
             }
@@ -72,7 +70,7 @@ struct QuickDumpSheet: View {
     private var inputView: some View {
         VStack(spacing: 20) {
             HStack {
-                Text("Quick dump")
+                Text("Capture a thought")
                     .font(AppFonts.display(size: 22))
                     .foregroundStyle(AppColors.textPrimary)
                 Spacer()
@@ -80,7 +78,7 @@ struct QuickDumpSheet: View {
                     .font(AppFonts.caption)
                     .foregroundStyle(AppColors.textSecondary)
             }
-            Text("Get it out of your head. Your timer keeps running.")
+            Text("Your timer keeps running.")
                 .font(AppFonts.caption)
                 .foregroundStyle(AppColors.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -102,7 +100,7 @@ struct QuickDumpSheet: View {
                 } label: {
                     Image(systemName: "mic.fill")
                         .font(.system(size: 18))
-                        .foregroundStyle(purchaseManager.isPro ? .white : AppColors.divider)
+                        .foregroundStyle(purchaseManager.isPro ? AppColors.accentForeground : AppColors.textMuted)
                         .frame(width: 44, height: 44)
                         .background(purchaseManager.isPro ? AppColors.accent : AppColors.surface)
                         .clipShape(Circle())
@@ -146,14 +144,21 @@ struct QuickDumpSheet: View {
             // Keep `text` until classification succeeds so a failure can be retried.
             Task { await classify(text: value) }
         } else {
-            modelContext.insert(FocusTask(title: value, sortOrder: openTasks.count))
-            text = ""
-            dismiss()
+            let task = FocusTask(title: value, sortOrder: openTasks.count)
+            modelContext.insert(task)
+            do {
+                try modelContext.save()
+                text = ""
+                phase = .saved(.init(tasks: [task.id]))
+            } catch {
+                modelContext.delete(task)
+                fail("Couldn’t save. Please try again.")
+            }
         }
     }
 
     private func processAudio(url: URL) async {
-        phase = .working("Listening...")
+        phase = .working
         do {
             let transcript = try await AIPlanningService.shared.transcribe(audioFileURL: url)
             try? FileManager.default.removeItem(at: url)
@@ -166,7 +171,7 @@ struct QuickDumpSheet: View {
     }
 
     private func classify(text input: String) async {
-        phase = .working("Sorting your thoughts...")
+        phase = .working
         do {
             let result = try await AIPlanningService.shared.classifyDump(
                 brainDump: input,

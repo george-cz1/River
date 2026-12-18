@@ -10,6 +10,7 @@ struct ProposedTask: Identifiable, Sendable {
     var rationale: String
     /// True when the task likely contains several distinct steps (used by on-demand breakdown).
     var isMultiStep: Bool = false
+    var timingPhrase: String? = nil
 }
 
 struct ClassifiedThought: Identifiable, Sendable {
@@ -24,6 +25,10 @@ struct ClassificationResult: Sendable {
     let journalEntries: [ClassifiedThought]
     let acknowledged: String?
     let deferredCount: Int
+    var work: [TaskWork] = []
+    var deferred: [String] = []
+    var needsReview = false
+    var candidates: [ConversationMemory] = []
 
     init(tasks: [ProposedTask], journalEntries: [ClassifiedThought], acknowledged: String?, deferredCount: Int = 0) {
         self.tasks = tasks
@@ -38,7 +43,7 @@ struct ClassificationResult: Sendable {
 enum ThoughtClassificationService {
     enum ParseError: Error { case invalidJSON }
 
-    static func parse(data: Data) throws -> ClassificationResult {
+    static func parse(data: Data, source: String? = nil) throws -> ClassificationResult {
         let cleaned = stripCodeFences(data)
         let decoded: RawResponse
         do {
@@ -51,10 +56,11 @@ enum ThoughtClassificationService {
             ProposedTask(
                 id: UUID(),
                 title: raw.title,
-                estimatedMinutes: raw.estimatedMinutes ?? 25,
+                estimatedMinutes: TaskWork.minutes(raw.estimatedMinutes, phrase: raw.effortPhrase, source: raw.source, message: source),
                 category: TaskCategory(rawValue: raw.category ?? "") ?? .admin,
                 rationale: raw.rationale ?? "",
-                isMultiStep: raw.isMultiStep ?? false
+                isMultiStep: raw.isMultiStep ?? false,
+                timingPhrase: validatedTiming(raw.timingPhrase, in: source)
             )
         }
 
@@ -69,16 +75,34 @@ enum ThoughtClassificationService {
         }
 
         let acknowledged = decoded.acknowledged.flatMap { $0.isEmpty ? nil : $0 }
-        return ClassificationResult(
+        var result = ClassificationResult(
             tasks: tasks,
             journalEntries: thoughts,
             acknowledged: acknowledged,
             deferredCount: decoded.deferred?.count ?? 0
         )
+        result.work = (decoded.tasks ?? []).map { raw in
+            // Be conservative even if the model forgot to identify a spoken duration.
+            let hasDuration = (raw.source ?? source ?? "").lowercased().firstMatch(
+                of: #/\b(minutes?|mins?|hours?|hrs?)\b/#) != nil
+            return TaskWork(after: raw.after, waitingFor: raw.waitingFor,
+                            modelEstimate: raw.effortPhrase == nil && !hasDuration)
+        }
+        result.needsReview = decoded.needsReview == true
+        result.candidates = ConversationMemory.decode(cleaned)
+        result.deferred = decoded.deferred ?? []
+        return result
+    }
+
+    private static func validatedTiming(_ phrase: String?, in source: String?) -> String? {
+        guard let source, let phrase = phrase?.trimmingCharacters(in: .whitespacesAndNewlines),
+              (2...96).contains(phrase.count),
+              let match = source.range(of: phrase, options: .caseInsensitive) else { return nil }
+        return String(source[match])
     }
 
     /// Removes ```json ... ``` fences and any prose outside the outermost braces.
-    private static func stripCodeFences(_ data: Data) -> Data {
+    static func stripCodeFences(_ data: Data) -> Data {
         guard var text = String(data: data, encoding: .utf8) else { return data }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.hasPrefix("```") {
@@ -102,9 +126,32 @@ enum ThoughtClassificationService {
         struct RawTask: Decodable {
             let title: String
             let estimatedMinutes: Int?
+            let source: String?
+            let effortPhrase: String?
+            let after: [String]?
+            let waitingFor: String?
+
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                title = try c.decode(String.self, forKey: .title)
+                estimatedMinutes = try? c.decode(Int.self, forKey: .estimatedMinutes)
+                source = try? c.decode(String.self, forKey: .source)
+                effortPhrase = try? c.decode(String.self, forKey: .effortPhrase)
+                after = try? c.decode([String].self, forKey: .after)
+                waitingFor = try? c.decode(String.self, forKey: .waitingFor)
+                category = try? c.decode(String.self, forKey: .category)
+                rationale = try? c.decode(String.self, forKey: .rationale)
+                isMultiStep = try? c.decode(Bool.self, forKey: .isMultiStep)
+                timingPhrase = try? c.decode(String.self, forKey: .timingPhrase)
+            }
+
+            enum CodingKeys: String, CodingKey {
+                case title, estimatedMinutes, source, effortPhrase, after, waitingFor, category, rationale, isMultiStep, timingPhrase
+            }
             let category: String?
             let rationale: String?
             let isMultiStep: Bool?
+            let timingPhrase: String?
         }
         struct RawThought: Decodable {
             let text: String
@@ -131,6 +178,7 @@ enum ThoughtClassificationService {
         let thoughts: [RawThought]?
         let journal: [RawThought]?
         let deferred: [String]?
+        let needsReview: Bool?
         let acknowledged: String?
     }
 }

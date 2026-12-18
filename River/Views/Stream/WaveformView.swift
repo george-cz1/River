@@ -8,126 +8,115 @@ struct WaveformView: View {
     let state: WaveformState
     var audioLevel: CGFloat = 0
 
-    @State private var currentAmplitude: CGFloat = 12
-    @State private var currentSpeed: CGFloat = 0.4
-    @State private var currentSpread: CGFloat = 3.5
-    @State private var currentLineWidth: CGFloat = 1.0
-    @State private var currentOpacity: CGFloat = 0.40
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @GestureState private var contact: CGPoint?
+    @State private var origin = Date()
 
-    private static let strandCount = 7
-    private static let seeds: [(freq1: CGFloat, freq2: CGFloat, freq3: CGFloat, phase: CGFloat)] = [
-        (2.2, 1.1, 3.5, 0.0),
-        (2.0, 1.3, 3.1, 0.9),
-        (2.4, 0.9, 3.8, 1.7),
-        (1.8, 1.5, 2.9, 2.6),
-        (2.6, 1.0, 3.3, 3.4),
-        (2.1, 1.4, 3.6, 4.3),
-        (2.3, 1.2, 3.0, 5.1),
-    ]
+    private var listening: Bool { state == .listening && !reduceMotion }
+    private var active: Bool { state != .idle && scenePhase == .active }
+    private var status: String {
+        switch state {
+        case .idle: ""
+        case .listening: "Listening"
+        case .processing: "Working on your thought"
+        }
+    }
+
+    private var energy: CGFloat {
+        guard state == .listening else { return 0 }
+        return reduceMotion ? 0.45 : 0.08 + 0.92 * min(1, max(0, audioLevel))
+    }
 
     var body: some View {
-        TimelineView(.animation) { timeline in
-            Canvas { context, size in
-                let time = CGFloat(timeline.date.timeIntervalSinceReferenceDate)
-                let midY = size.height / 2
-                let w = size.width
-                let speed = currentSpeed
-                let amp = currentAmplitude
-                let spread = currentSpread
-                let steps = 120
-
-                for i in 0..<Self.strandCount {
-                    let fi = CGFloat(i)
-                    let seed = Self.seeds[i]
-                    let strandNorm = (fi / CGFloat(Self.strandCount - 1)) * 2 - 1
-
-                    var path = Path()
-
-                    for step in 0...steps {
-                        let t = CGFloat(step) / CGFloat(steps)
-                        let x = t * w
-
-                        let wave1 = sin(t * .pi * seed.freq1 + time * speed + seed.phase) * amp
-                        let wave2 = sin(t * .pi * seed.freq2 + time * speed * 0.7 - seed.phase * 0.5) * amp * 0.4
-                        let wave3 = sin(t * .pi * seed.freq3 + time * speed * 1.3 + seed.phase * 1.2) * amp * 0.15
-
-                        let warp = plasmaRandom(t * 5.0 + time * speed * 0.08 + fi * 2.0) * amp * 0.2
-
-                        let waveY = wave1 + wave2 + wave3 + warp
-
-                        let ribbonOffset = strandNorm * spread
-
-                        let y = midY + waveY + ribbonOffset
-
-                        if step == 0 {
-                            path.move(to: CGPoint(x: x, y: y))
-                        } else {
-                            path.addLine(to: CGPoint(x: x, y: y))
-                        }
-                    }
-
-                    let strandOpacity = currentOpacity + 0.08 * sin(time * (0.5 + fi * 0.15))
-                    let strandWidth = currentLineWidth * (0.9 + 0.2 * sin(time * (0.4 + fi * 0.1)))
-
-                    let colorT = fi / CGFloat(Self.strandCount - 1)
-                    let r = 0.22 + colorT * 0.20
-                    let g = 0.50 - colorT * 0.10
-                    let b = 0.88 - colorT * 0.06
-
-                    let color = Color(red: r, green: g, blue: b).opacity(strandOpacity)
-                    context.stroke(path, with: .color(color), lineWidth: strandWidth)
-                }
+        GeometryReader { geometry in
+            let width = max(1, geometry.size.width)
+            let touch = listening ? contact : nil
+            let position = min(1, max(0, (touch?.x ?? width / 2) / width))
+            let lift = touch.map { min(26, max(-26, ($0.y - 60) * 0.55 - 12)) } ?? 0
+            TimelineView(.animation(minimumInterval: listening ? 1 / 60.0 : 1 / 30.0,
+                                    paused: reduceMotion || scenePhase != .active)) { timeline in
+                let time = reduceMotion ? 0 : timeline.date.timeIntervalSince(origin)
+                RiverRibbon(time: time, energy: energy, position: position, lift: lift,
+                            activity: active ? 1 : 0)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: energy)
+                    .animation(reduceMotion ? nil : .spring(duration: 0.36, bounce: 0.14), value: lift)
+                    .animation(reduceMotion ? nil : .timingCurve(0.23, 1, 0.32, 1, duration: 0.2), value: active)
             }
+            .contentShape(Rectangle())
+            .simultaneousGesture(DragGesture(minimumDistance: 0).updating($contact) { value, point, _ in
+                if listening { point = value.location }
+            })
         }
         .frame(height: 120)
-        .onChange(of: state) {
-            updateTargets()
+        .allowsHitTesting(listening)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(status)
+        .accessibilityHidden(!active)
+    }
+}
+
+private struct RiverRibbon: View, Animatable {
+    let time: Double
+    var energy: CGFloat
+    var position: CGFloat
+    var lift: CGFloat
+    var activity: CGFloat
+
+    nonisolated var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, AnimatablePair<CGFloat, CGFloat>> {
+        get { .init(.init(activity, energy), .init(position, lift)) }
+        set {
+            activity = newValue.first.first
+            energy = newValue.first.second
+            position = newValue.second.first
+            lift = newValue.second.second
         }
-        .onChange(of: audioLevel) {
-            if state == .listening {
-                let boost = audioLevel * 20
-                withAnimation(.linear(duration: 0.05)) {
-                    currentAmplitude = 30 + boost
+    }
+
+    private static let spectrum = Gradient(colors: [
+        .clear, Color(red: 0.13, green: 0.78, blue: 0.79),
+        Color(red: 0.14, green: 0.56, blue: 1),
+        Color(red: 0.35, green: 0.34, blue: 0.98),
+        Color(red: 0.64, green: 0.40, blue: 0.95),
+        Color(red: 0.97, green: 0.55, blue: 0.72), .clear
+    ])
+
+    var body: some View {
+        Canvas { context, size in
+            let ink = GraphicsContext.Shading.linearGradient(Self.spectrum, startPoint: .zero,
+                                                            endPoint: CGPoint(x: size.width, y: 0))
+            let phase = CGFloat(time) * 0.72
+            // At rest the ribbon expands in place. Only the active wave travels.
+            let breath = (1 - cos(phase * 1.35)) / 2
+            let restingHeight = 3 + 6 * breath
+            let restingSpread = 1.6 + 3 * breath
+            let amplitude = 18 + 29 * energy + 2 * sin(phase * 0.83)
+            for index in 0...24 {
+                let strand = CGFloat(index - 12) / 12
+                var path = Path()
+                for step in 0...128 {
+                    let progress = CGFloat(step) / 128
+                    let angle = progress * .pi * 2
+                    let envelope = sin(progress * .pi)
+                    let resting = restingHeight * sin(angle * 1.35) + strand * restingSpread * sin(angle)
+                    var offset = resting
+                    if activity > 0 {
+                        let distance = (progress - position) * 6
+                        let bend = lift * exp(-distance * distance)
+                        let crest = sin(angle * 1.35 - phase + strand * 0.98)
+                        let fold = sin(angle * 2.15 + phase * 0.69 - strand * 0.72)
+                        let ripple = sin(angle * 3.4 - phase * 2 + strand)
+                        let wave = 0.69 * crest + 0.31 * fold + 0.16 * energy * ripple
+                        let moving = amplitude * wave + bend * (1 + strand * 0.24)
+                        offset += activity * (moving - resting)
+                    }
+                    let point = CGPoint(x: progress * size.width, y: size.height / 2 + envelope * offset)
+                    if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
                 }
+                var layer = context
+                layer.opacity = Double(0.19 + 0.16 * abs(strand) + 0.1 * energy)
+                layer.stroke(path, with: ink, lineWidth: 0.72)
             }
-        }
-        .onAppear {
-            applyTargetsImmediately()
-        }
-    }
-
-    private func plasmaRandom(_ t: CGFloat) -> CGFloat {
-        (cos(t) + cos(t * 1.3 + 1.3) + cos(t * 1.4 + 1.4)) / 3.0
-    }
-
-    private func updateTargets() {
-        let (amp, speed, spread, lw, op) = targets(for: state)
-        withAnimation(.easeInOut(duration: 0.6)) {
-            currentAmplitude = amp
-            currentSpeed = speed
-            currentSpread = spread
-            currentLineWidth = lw
-            currentOpacity = op
-        }
-    }
-
-    private func applyTargetsImmediately() {
-        let (amp, speed, spread, lw, op) = targets(for: state)
-        currentAmplitude = amp
-        currentSpeed = speed
-        currentSpread = spread
-        currentLineWidth = lw
-        currentOpacity = op
-    }
-
-    private func targets(for state: WaveformState) -> (CGFloat, CGFloat, CGFloat, CGFloat, CGFloat) {
-        switch state {
-        case .idle:
-            return (12, 0.4, 3.5, 1.0, 0.40)
-        case .listening:
-            return (35, 1.0, 8.0, 1.6, 0.55)
-        case .processing:
-            return (20, 0.6, 5.0, 1.2, 0.45)
         }
     }
 }

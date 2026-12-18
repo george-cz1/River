@@ -4,18 +4,12 @@ import Foundation
 
 struct PlanningContext {
     let existingTaskCount: Int
-    let timeOfDay: String   // "morning" | "afternoon" | "evening"
+    let clock: RiverTime
+    var timeOfDay: String { clock.period.rawValue }
+    var greeting: String { clock.period == .night ? "Hello" : "Good " + timeOfDay }
 
-    /// Builds a context for the current time of day.
     static func current(openTaskCount: Int, date: Date = Date()) -> PlanningContext {
-        let hour = Calendar.current.component(.hour, from: date)
-        let timeOfDay: String
-        switch hour {
-        case 5..<12: timeOfDay = "morning"
-        case 12..<17: timeOfDay = "afternoon"
-        default: timeOfDay = "evening"
-        }
-        return PlanningContext(existingTaskCount: openTaskCount, timeOfDay: timeOfDay)
+        PlanningContext(existingTaskCount: openTaskCount, clock: RiverTime(date))
     }
 }
 
@@ -42,6 +36,7 @@ final class AIPlanningService {
     enum PlanningError: LocalizedError {
         case networkError(Error)
         case invalidResponse
+        case tooLarge
         case rateLimited
         case notAuthorized
 
@@ -49,8 +44,9 @@ final class AIPlanningService {
             switch self {
             case .networkError: return "Check your connection and try again."
             case .invalidResponse: return "Something went wrong on our end. Try again."
-            case .rateLimited: return "You've planned a lot today — try again tomorrow."
-            case .notAuthorized: return "AI planning is a Pro feature."
+            case .tooLarge: return "This is too long. Try a shorter thought."
+            case .rateLimited: return "AI limit reached. Try again later."
+            case .notAuthorized: return "Check your AI access code in Settings."
             }
         }
     }
@@ -59,11 +55,31 @@ final class AIPlanningService {
     private(set) var isPlanning = false
     private(set) var lastError: PlanningError?
 
-    // Proxy base URL — set to deployed worker URL before release.
-    // DEBUG builds use mock data so the UI is testable without a running proxy.
     private let proxyBaseURL = "https://river-proxy.river-proxy.workers.dev"
 
-    private init() {}
+    private let session: URLSession
+
+    private init() {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.urlCache = nil
+        configuration.timeoutIntervalForResource = 120
+        session = URLSession(configuration: configuration)
+    }
+
+    private func authorize(_ request: inout URLRequest) throws {
+        guard let code = RiverAccess.read() else { throw PlanningError.notAuthorized }
+        request.setValue("Bearer " + code, forHTTPHeaderField: "Authorization")
+    }
+
+    func verifyAccess(_ code: String) async throws {
+        guard let url = URL(string: proxyBaseURL + "/access") else { throw PlanningError.invalidResponse }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("Bearer " + code, forHTTPHeaderField: "Authorization")
+        let (_, response) = try await session.data(for: request)
+        try validateHTTPResponse(response)
+        guard (response as? HTTPURLResponse)?.statusCode == 204 else { throw PlanningError.invalidResponse }
+    }
 
     // MARK: - Public API
 
@@ -82,13 +98,14 @@ final class AIPlanningService {
         return PlanResult(tasks: result.tasks, deferredCount: result.deferredCount, acknowledged: result.acknowledged)
     }
 
-    func classifyDump(brainDump: String, context: PlanningContext) async throws -> ClassificationResult {
+    func classifyDump(brainDump: String, context: PlanningContext, learning: Bool = false) async throws -> ClassificationResult {
         isPlanning = true
         defer { isPlanning = false }
 
-        let data = try await callClaude(brainDump: brainDump, context: context)
+        let prompt = learning ? PlanningPromptBuilder.systemPrompt(context: context) + ConversationMemory.capturePrompt : nil
+        let data = try await callClaude(brainDump: brainDump, context: context, systemPrompt: prompt)
         do {
-            return try ThoughtClassificationService.parse(data: data)
+            return try ThoughtClassificationService.parse(data: data, source: brainDump)
         } catch {
             throw PlanningError.invalidResponse
         }
@@ -133,36 +150,75 @@ final class AIPlanningService {
 
     // MARK: - Network (Release)
 
+    // Read and assemble longer recordings off the main actor so the wave and
+    // composer stay responsive while the upload is prepared.
+    private nonisolated static func audioBody(_ audioFileURL: URL, boundary: String) async throws -> Data {
+        var body = Data()
+        body.append("--\(boundary)\r\n".data(using: .utf8)!)
+        body.append("Content-Disposition: form-data; name=\"file\"; filename=\"audio.m4a\"\r\n".data(using: .utf8)!)
+        body.append("Content-Type: audio/m4a\r\n\r\n".data(using: .utf8)!)
+        body.append(try Data(contentsOf: audioFileURL, options: .mappedIfSafe))
+        body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
+        return body
+    }
+
     private func performTranscription(audioFileURL: URL) async throws -> String {
         guard let url = URL(string: "\(proxyBaseURL)/transcribe") else {
             throw PlanningError.invalidResponse
         }
 
         var request = URLRequest(url: url)
+        try authorize(&request)
         request.httpMethod = "POST"
 
         let boundary = UUID().uuidString
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
-        var body = Data()
-        body.append("--\(boundary)\r\n".data(using: .utf8)!)
-        body.append("Content-Disposition: form-data; name=\"file\"; filename=\"audio.m4a\"\r\n".data(using: .utf8)!)
-        body.append("Content-Type: audio/m4a\r\n\r\n".data(using: .utf8)!)
-        body.append(try Data(contentsOf: audioFileURL))
-        body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
-        request.httpBody = body
+        request.httpBody = try await Self.audioBody(audioFileURL, boundary: boundary)
 
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            #if DEBUG && os(iOS)
+            let timing = ConversationHistory.current.map { VoiceTransferTiming(trace: $0) }
+            let (data, response) = try await session.data(for: request, delegate: timing)
+            #else
+            let (data, response) = try await session.data(for: request)
+            #endif
             try validateHTTPResponse(response)
-            let decoded = try JSONDecoder().decode(TranscriptResponse.self, from: data)
-            return decoded.text
+            guard let decoded = try? JSONDecoder().decode(TranscriptResponse.self, from: data),
+                  let transcript = [decoded.transcript, decoded.text]
+                    .compactMap({ $0?.trimmingCharacters(in: .whitespacesAndNewlines) })
+                    .first(where: { !$0.isEmpty }) else {
+                throw PlanningError.invalidResponse
+            }
+            #if DEBUG && os(iOS)
+            ConversationHistory.shared.update(ConversationHistory.current) {
+                $0.transcriptionModel = decoded.model
+                $0.estimatedAudioMicros = decoded.estimatedAudioMicros
+                $0.providerAudioSeconds = decoded.audioSeconds
+            }
+            #endif
+            return transcript
         } catch let error as PlanningError {
             throw error
         } catch {
             throw PlanningError.networkError(error)
         }
     }
+
+    #if os(iOS)
+    // Keep the shortlist out of conversation traces and bound the optional extra round trip.
+    func requestContextJSON(prompt: String, input: String, timeout: TimeInterval = 7) async throws -> Data {
+        guard let url = URL(string: "\(proxyBaseURL)/plan") else { throw PlanningError.invalidResponse }
+        var request = URLRequest(url: url, timeoutInterval: timeout)
+        try authorize(&request)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(["systemPrompt": prompt, "brainDump": input])
+        let (data, response) = try await session.data(for: request)
+        try validateHTTPResponse(response)
+        return data
+    }
+    #endif
 
     /// Sends the brain dump plus the classification system prompt to the proxy and returns the raw response body.
     func callClaudeRaw(brainDump: String, context: PlanningContext, systemPrompt: String) async throws -> Data {
@@ -183,12 +239,30 @@ final class AIPlanningService {
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        try authorize(&request)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(requestBody)
 
+        #if DEBUG && os(iOS)
+        let trace = ConversationHistory.current
+        ConversationHistory.shared.update(trace) {
+            // Only the model messages. Never log URLRequest, headers or credentials.
+            $0.request = "System\n" + requestBody.systemPrompt + "\n\nUser\n" + requestBody.brainDump
+        }
+        let began = Date()
+        defer {
+            ConversationHistory.shared.update(trace) { $0.requestSeconds = Date().timeIntervalSince(began) }
+        }
+        #endif
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await session.data(for: request)
+            #if DEBUG && os(iOS)
+            ConversationHistory.shared.update(trace) { $0.httpStatus = (response as? HTTPURLResponse)?.statusCode }
+            #endif
             try validateHTTPResponse(response)
+            #if DEBUG && os(iOS)
+            ConversationHistory.shared.update(trace) { $0.response = String(decoding: data, as: UTF8.self) }
+            #endif
             return data
         } catch let error as PlanningError {
             throw error
@@ -202,71 +276,24 @@ final class AIPlanningService {
         switch http.statusCode {
         case 200...299: break
         case 401, 403: throw PlanningError.notAuthorized
+        case 413: throw PlanningError.tooLarge
         case 429: throw PlanningError.rateLimited
         default: throw PlanningError.invalidResponse
         }
     }
 
-    // MARK: - Debug Mock
-
-    private func mockClassificationResult() -> ClassificationResult {
-        let plan = mockPlanResult()
-        return ClassificationResult(
-            tasks: plan.tasks,
-            journalEntries: [
-                ClassifiedThought(id: UUID(), text: "I'm worried I won't be ready for Tuesday's meeting", type: .worry, metadata: nil),
-                ClassifiedThought(id: UUID(), text: "Maybe record a short walkthrough video for the team", type: .idea, metadata: nil)
-            ],
-            acknowledged: plan.acknowledged,
-            deferredCount: plan.deferredCount
-        )
-    }
-
-    private func mockBreakdown(for title: String) -> [ProposedTask] {
-        [
-            ProposedTask(id: UUID(), title: "Open a blank note and list everything \"\(title)\" involves", estimatedMinutes: 15, category: .warmup, rationale: "Getting it out of your head makes the whole thing smaller."),
-            ProposedTask(id: UUID(), title: "Circle the three items that matter most and put them in order", estimatedMinutes: 15, category: .admin, rationale: "A short ranked list removes the decision of where to start."),
-            ProposedTask(id: UUID(), title: "Draft the first deliverable for item one, rough is fine", estimatedMinutes: 25, category: .deepWork, rationale: "Momentum from the first two steps carries you into the real work."),
-            ProposedTask(id: UUID(), title: "Share the draft with one person for feedback", estimatedMinutes: 10, category: .admin, rationale: "A small external check keeps you moving."),
-            ProposedTask(id: UUID(), title: "Revise the draft using their feedback", estimatedMinutes: 25, category: .creative, rationale: "Refining comes easier once something exists.")
-        ]
-    }
-
-    private func mockPlanResult() -> PlanResult {
-        PlanResult(
-            tasks: [
-                ProposedTask(
-                    id: UUID(),
-                    title: "Pay the electric bill online (5 min)",
-                    estimatedMinutes: 10,
-                    category: .warmup,
-                    rationale: "A quick, concrete win to warm up your focus engine before tackling harder tasks."
-                ),
-                ProposedTask(
-                    id: UUID(),
-                    title: "Reply to Sarah's email: confirm you've received the contract and will review by Thursday",
-                    estimatedMinutes: 20,
-                    category: .admin,
-                    rationale: "Clearing communication tasks early prevents them from nagging your working memory all day."
-                ),
-                ProposedTask(
-                    id: UUID(),
-                    title: "Open the deck and write the agenda slide and three key points for the Tuesday meeting",
-                    estimatedMinutes: 50,
-                    category: .deepWork,
-                    rationale: "This is your most cognitively demanding task — scheduling it mid-morning hits your peak focus window."
-                )
-            ],
-            deferredCount: 1,
-            acknowledged: "Q3 numbers review is deferred — that can happen right before the call when the data is freshest."
-        )
-    }
 }
 
 // MARK: - Decodable helpers (private)
 
 private struct TranscriptResponse: Decodable {
-    let text: String
+    #if DEBUG && os(iOS)
+    let model: String?
+    let estimatedAudioMicros: Int?
+    let audioSeconds: Double?
+    #endif
+    let transcript: String?
+    let text: String?
 }
 
 private struct UnblockResponse: Decodable {

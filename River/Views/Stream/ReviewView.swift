@@ -6,8 +6,8 @@ import SwiftData
 struct ReviewView: View {
     let result: ClassificationResult
     let transcript: String
-    /// Called after saving with (tasks added, thoughts captured).
-    let onSaved: (Int, Int) -> Void
+    @State private var saveFailed = false
+    let onSaved: (StreamCaptures.Receipt) -> Void
     let onDiscard: () -> Void
 
     @Environment(\.modelContext) private var modelContext
@@ -18,12 +18,15 @@ struct ReviewView: View {
     @State private var expandedGroups: Set<ThoughtType> = []
     @State private var showTranscript = false
 
-    init(result: ClassificationResult, transcript: String, onSaved: @escaping (Int, Int) -> Void, onDiscard: @escaping () -> Void) {
+    init(result: ClassificationResult, transcript: String, onSaved: @escaping (StreamCaptures.Receipt) -> Void, onDiscard: @escaping () -> Void) {
         self.result = result
         self.transcript = transcript
         self.onSaved = onSaved
         self.onDiscard = onDiscard
-        _tasks = State(initialValue: result.tasks)
+        let later = result.deferred.map {
+            ProposedTask(id: UUID(), title: $0, estimatedMinutes: 0, category: .admin, rationale: "")
+        }
+        _tasks = State(initialValue: result.tasks + later)
     }
 
     private var approvedCount: Int { tasks.filter { !excluded.contains($0.id) }.count }
@@ -57,6 +60,7 @@ struct ReviewView: View {
                 footer
             }
         }
+        .alert("Couldn’t save. Please try again.", isPresented: $saveFailed) {}
     }
 
     // MARK: - Sections
@@ -111,17 +115,13 @@ struct ReviewView: View {
                     onToggle: { toggle(task.id) }
                 )
             }
-            if result.deferredCount > 0 {
-                Text("\(result.deferredCount) more saved for later")
-                    .font(AppFonts.caption)
-                    .foregroundStyle(AppColors.textSecondary)
-            }
+
         }
     }
 
     private var journalSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Captured in your journal")
+            Text("Thoughts")
                 .font(AppFonts.headline)
                 .foregroundStyle(AppColors.textSecondary)
             ForEach(groupedThoughts, id: \.type) { group in
@@ -136,7 +136,6 @@ struct ReviewView: View {
                         }
                     } label: {
                         HStack(spacing: 10) {
-                            Circle().fill(group.type.color).frame(width: 10, height: 10)
                             Text(groupLabel(group.type, count: group.items.count))
                                 .font(AppFonts.body)
                                 .foregroundStyle(AppColors.textPrimary)
@@ -171,7 +170,7 @@ struct ReviewView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
                     .background(AppColors.accent)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .clipShape(Capsule())
             }
             .buttonStyle(.plain)
 
@@ -188,8 +187,8 @@ struct ReviewView: View {
     private var primaryTitle: String {
         if tasks.isEmpty { return "Done" }
         if approvedCount == 0 { return "Save thoughts" }
-        if approvedCount == tasks.count { return "Add all to Today" }
-        return "Add \(approvedCount) to Today"
+        if approvedCount == tasks.count { return "Add all to Flow" }
+        return "Add \(approvedCount) to Flow"
     }
 
     private func groupLabel(_ type: ThoughtType, count: Int) -> String {
@@ -209,14 +208,23 @@ struct ReviewView: View {
         let approved = tasks.filter {
             !excluded.contains($0.id) && !$0.title.trimmingCharacters(in: .whitespaces).isEmpty
         }
-        for (index, proposed) in approved.enumerated() {
-            modelContext.insert(FocusTask(from: proposed, sortOrder: base + index))
+        let inserted = approved.enumerated().map { FocusTask(from: $0.element, sortOrder: base + $0.offset) }
+        let notes = result.journalEntries.map { thought in
+            let note = JournalEntry(text: thought.text, type: thought.type)
+            note.metadata = thought.metadata
+            return note
         }
-        for thought in result.journalEntries {
-            modelContext.insert(JournalEntry(text: thought.text, type: thought.type))
+        if inserted.isEmpty && notes.isEmpty { onDiscard(); return }
+        for task in inserted { modelContext.insert(task) }
+        for note in notes { modelContext.insert(note) }
+        do {
+            try modelContext.save()
+            onSaved(.init(tasks: inserted.map(\.id), notes: notes.map(\.id)))
+        } catch {
+            for task in inserted { modelContext.delete(task) }
+            for note in notes { modelContext.delete(note) }
+            saveFailed = true
         }
-        try? modelContext.save()
-        onSaved(approved.count, result.journalEntries.count)
     }
 }
 
@@ -243,15 +251,12 @@ private struct ReviewTaskRow: View {
                 .strikethrough(!isIncluded)
                 .disabled(!isIncluded)
 
-            Text("\(task.estimatedMinutes)m")
-                .font(AppFonts.caption)
-                .foregroundStyle(AppColors.textSecondary)
-                .monospacedDigit()
+            if task.estimatedMinutes > 0 {
+                Text("\(task.estimatedMinutes) min").font(.footnote).monospacedDigit().foregroundStyle(.secondary)
+            }
         }
         .padding(16)
         .background(AppColors.background)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppColors.divider, lineWidth: 1))
         .opacity(isIncluded ? 1 : 0.5)
     }
 }

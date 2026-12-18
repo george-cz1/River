@@ -62,7 +62,12 @@ final class AudioRecordingService {
 
         let newRecorder = try AVAudioRecorder(url: url, settings: settings)
         newRecorder.isMeteringEnabled = true
-        newRecorder.record(forDuration: maxDuration)
+        guard newRecorder.record(forDuration: maxDuration) else {
+            #if os(iOS)
+            try? AVAudioSession.sharedInstance().setActive(false)
+            #endif
+            throw CocoaError(.fileWriteUnknown)
+        }
 
         recorder = newRecorder
         elapsedSeconds = 0
@@ -75,7 +80,7 @@ final class AudioRecordingService {
     }
 
     func stopRecording() {
-        guard let recorder, recorder.isRecording else { return }
+        guard let recorder, case .recording = state else { return }
         let url = recorder.url
         recorder.stop()
         finalizeRecording(at: url)
@@ -85,6 +90,9 @@ final class AudioRecordingService {
         recorder?.stop()
         recorder?.deleteRecording()
         cleanUp()
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setActive(false)
+        #endif
         state = .idle
     }
 
@@ -98,7 +106,7 @@ final class AudioRecordingService {
         let level = recorder?.averagePower(forChannel: 0) ?? -60
         levels = Array(levels.dropFirst()) + [level]
 
-        if elapsedSeconds >= maxDuration {
+        if elapsedSeconds >= maxDuration || recorder?.isRecording == false {
             stopRecording()
         }
     }

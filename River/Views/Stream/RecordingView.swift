@@ -16,7 +16,7 @@ struct RecordingView: View {
                 Spacer()
 
                 Text("I'm listening")
-                    .font(AppFonts.display(size: 28))
+                    .font(AppFonts.prompt)
                     .foregroundStyle(AppColors.textPrimary)
 
                 Text("say whatever comes to mind")
@@ -34,7 +34,7 @@ struct RecordingView: View {
                         .frame(width: 56, height: 56)
                         .overlay {
                             RoundedRectangle(cornerRadius: 4)
-                                .fill(.white)
+                                .fill(AppColors.accentForeground)
                                 .frame(width: 18, height: 18)
                         }
                 }

@@ -4,7 +4,7 @@ import SwiftData
 /// Unblock Mode: the AI asks one short question at a time; each answer is classified into the stream.
 struct UnblockView: View {
     let onClose: () -> Void
-    let onFinished: (_ tasks: Int, _ thoughts: Int) -> Void
+    let onFinished: (StreamCaptures.Receipt) -> Void
 
     @Environment(\.modelContext) private var modelContext
     @Query(filter: #Predicate<FocusTask> { !$0.isCompleted }) private var openTasks: [FocusTask]
@@ -13,8 +13,8 @@ struct UnblockView: View {
     @State private var currentQuestion: String?
     @State private var answer = ""
     @State private var isWorking = false
-    @State private var taskCount = 0
-    @State private var thoughtCount = 0
+    @State private var saved = StreamCaptures.Receipt()
+    @State private var saveFailed = false
     @State private var errorMessage: String?
     @State private var fetchFailed = false
     @State private var finishRequested = false
@@ -39,13 +39,14 @@ struct UnblockView: View {
             .padding(.bottom, 16)
         }
         .task { await fetchFirstQuestion() }
+        .alert("Couldn’t save that answer. Please send it again.", isPresented: $saveFailed) {}
     }
 
     // MARK: - Subviews
 
     private var topBar: some View {
         HStack {
-            Button { onClose() } label: {
+            Button { finish() } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 18, weight: .light))
                     .foregroundStyle(AppColors.textSecondary)
@@ -91,11 +92,11 @@ struct UnblockView: View {
 
             if fetchFailed, !isWorking {
                 VStack(spacing: 12) {
-                    Text(errorMessage ?? "Something went wrong. Please try again.")
+                    Text(errorMessage ?? "I couldn’t get the next question. Try again.")
                         .font(AppFonts.caption)
                         .foregroundStyle(AppColors.textSecondary)
                         .multilineTextAlignment(.center)
-                    Button("Retry") { retry() }
+                    Button("Try again") { retry() }
                         .font(AppFonts.body)
                         .foregroundStyle(AppColors.accent)
                 }
@@ -169,7 +170,7 @@ struct UnblockView: View {
             }
             return true
         case .failed:
-            if errorMessage == nil { errorMessage = "Something went wrong. Please try again." }
+            if errorMessage == nil { errorMessage = "I couldn’t get the next question. Try again." }
             fetchFailed = true
             return false
         }
@@ -208,9 +209,17 @@ struct UnblockView: View {
 
         Task {
             // Classify the answer into the stream while the next question is fetched.
-            async let classification: Void = classifyAndSave(text)
+            async let classification = classifyAndSave(text)
             let step = await fetchNext()
-            await classification
+            guard await classification else {
+                isWorking = false
+                finishRequested = false
+                thread.removeLast(2)
+                currentQuestion = question
+                answer = text
+                saveFailed = true
+                return
+            }
             isWorking = false
             if apply(step) || finishRequested { performFinish() }
         }
@@ -218,24 +227,39 @@ struct UnblockView: View {
 
     /// Classifies one answer and inserts the resulting tasks and journal entries. On failure the
     /// answer is saved as a reflection so nothing the user said is lost.
-    private func classifyAndSave(_ text: String) async {
-        do {
-            let result = try await AIPlanningService.shared.classifyDump(brainDump: text, context: context())
-            var nextOrder = (openTasks.map(\.sortOrder).max() ?? 0) + 1
-            for proposed in result.tasks where !proposed.title.trimmingCharacters(in: .whitespaces).isEmpty {
-                modelContext.insert(FocusTask(from: proposed, sortOrder: nextOrder))
-                nextOrder += 1
-                taskCount += 1
+    private func classifyAndSave(_ text: String) async -> Bool {
+        let result = try? await AIPlanningService.shared.classifyDump(brainDump: text, context: context())
+        var tasks: [FocusTask] = []
+        var notes: [JournalEntry] = []
+        let base = (openTasks.map(\.sortOrder).max() ?? 0) + 1
+        if let result {
+            for proposed in result.tasks where !proposed.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                tasks.append(FocusTask(from: proposed, sortOrder: base + tasks.count))
+            }
+            for title in result.deferred where !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                tasks.append(FocusTask(title: title, sortOrder: base + tasks.count))
             }
             for entry in result.journalEntries {
-                modelContext.insert(JournalEntry(text: entry.text, type: entry.type))
-                thoughtCount += 1
+                let note = JournalEntry(text: entry.text, type: entry.type)
+                note.metadata = entry.metadata
+                notes.append(note)
             }
-        } catch {
-            modelContext.insert(JournalEntry(text: text, type: .reflection))
-            thoughtCount += 1
         }
-        try? modelContext.save()
+        if tasks.isEmpty && notes.isEmpty {
+            notes.append(JournalEntry(text: text, type: .reflection))
+        }
+        for task in tasks { modelContext.insert(task) }
+        for note in notes { modelContext.insert(note) }
+        do {
+            try modelContext.save()
+            saved.tasks.append(contentsOf: tasks.map(\.id))
+            saved.notes.append(contentsOf: notes.map(\.id))
+            return true
+        } catch {
+            for task in tasks { modelContext.delete(task) }
+            for note in notes { modelContext.delete(note) }
+            return false
+        }
     }
 
     /// Done tapped: finish now, or as soon as in-flight work completes.
@@ -249,14 +273,14 @@ struct UnblockView: View {
 
     private func performFinish() {
         finishRequested = false
-        if taskCount + thoughtCount == 0 {
+        if saved.isEmpty {
             onClose()
         } else {
-            onFinished(taskCount, thoughtCount)
+            onFinished(saved)
         }
     }
 
     private func message(for error: Error) -> String {
-        (error as? AIPlanningService.PlanningError)?.errorDescription ?? "Something went wrong. Please try again."
+        (error as? AIPlanningService.PlanningError)?.errorDescription ?? "I couldn’t get the next question. Try again."
     }
 }
