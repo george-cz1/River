@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>River · First visit</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1c1c1e;background:#f7f7f8;--muted:#66666c;--line:#ebebed;--mist:#f5f5f6}
+body,h1,h2,p{margin:0}
+body{min-height:100dvh;display:grid;place-items:center}
+main{width:min(100%,906px);display:grid;grid-template-columns:1fr minmax(368px,414px);align-items:center;padding:22px 34px;gap:clamp(38px,8vw,112px)}
+button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;min-width:0}
+button,select,summary{cursor:pointer}
+button{min-height:44px;padding:9px 14px;border-radius:24px;font-size:15px;line-height:1.3;-webkit-tap-highlight-color:transparent}
+button:hover{background:var(--mist)}
+button:active{transform:scale(.98)}
+:focus-visible{outline:2px solid #555;outline-offset:2px}
+p,small{color:var(--muted);text-wrap:pretty}
+small{display:block;font-size:13px}
+aside{max-width:306px}
+.brand{display:flex;align-items:center;gap:9px;font-size:22px;letter-spacing:-.9px;font-weight:600;margin-bottom:clamp(20px,6vh,62px)}
+h1{font-size:40px;font-weight:480;letter-spacing:-1.8px;line-height:1.1;margin-bottom:14px}
+aside p{font-size:15px;line-height:1.55}
+nav{display:grid;margin:25px 0;gap:2px}
+nav button{text-align:left;border-radius:13px;display:flex;gap:16px;align-items:center;color:var(--muted)}
+nav button[aria-current=step],nav button:hover{background:white;color:#111}
+nav span{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.reset{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+article{height:clamp(635px,calc(100dvh - 44px),852px);background:white;box-shadow:0 14px 50px #1919260b,0 0 0 1px #00000009;border-radius:44px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:15px 14px 0;font-size:14px;color:var(--muted)}
+header button{justify-self:start;color:#222;display:grid;place-items:center}
+header button:last-child{justify-self:end;font-size:14px}
+#view{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+section{padding:24px 30px;margin:auto 0;text-align:center;overflow-wrap:anywhere}
+h2{font-size:29px;font-weight:460;letter-spacing:-1.1px;line-height:1.16;text-wrap:balance;outline:none;margin:0 auto 15px}
+h2:focus{outline:none}
+.welcome h2{font-size:36px;letter-spacing:-1.6px}
+section p{max-width:32ch;margin:10px auto}
+canvas{display:block;width:calc(100% + 60px);margin:0 -30px;height:clamp(66px,12vh,116px);touch-action:none;cursor:grab}
+.welcome canvas{margin-top:26px;height:clamp(108px,20vh,178px)}
+footer{padding:6px 29px max(24px,env(safe-area-inset-bottom));text-align:center;display:grid;gap:5px}
+.primary{background:#1c1c1e;color:white;font-size:16px;font-weight:500;min-height:52px;border-radius:28px;width:100%}
+.primary:hover{background:#333}
+.list{text-align:left;margin:24px 0 0}
+.item{display:flex;width:100%;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:16px;text-align:left}
+input,textarea,select{background:var(--mist);padding:14px;border-radius:16px;width:100%;margin:12px 0}
+input[type=text]{text-align:center;font-size:21px}
+textarea{resize:vertical;min-height:102px;display:block}
+.item{align-items:flex-start}
+.item svg{margin-top:3px;flex:none}
+.item small{margin:0 0 4px}
+strong{font-weight:550}
+.quote{font-size:23px;letter-spacing:-.55px;line-height:1.36;text-align:left;margin:18px 0}
+h2+small{margin:12px 0}
+.list+h2,.item+h2{font-size:22px;margin-top:26px}
+details{text-align:left;font-size:14px;padding:13px 0;color:var(--muted)}
+summary{text-align:center}
+.footnote{font-size:14px;margin-top:20px}
+.menu{position:relative;justify-self:end;padding:0}
+.menu summary{list-style:none;min-width:44px;line-height:44px}
+.menu summary::-webkit-details-marker{display:none}
+.menu button{position:absolute;right:0;top:44px;background:white;box-shadow:0 5px 24px #0002;width:175px;z-index:2}
+section>small:first-child{margin-bottom:18px}
+.thread{margin:0 0 0 11px;padding:4px 0 3px 22px;border-left:1px solid #ccc;text-align:left;font-size:15px}
+.thread small{margin-bottom:4px}
+.journal .item:last-of-type,.journal .item:nth-child(2){border:none}
+.suggest{background:var(--mist);border-radius:20px;margin-top:24px;padding:16px;text-align:left}
+.suggest p{font-size:15px;margin:5px 0 0;max-width:none}
+.notice{background:var(--mist);border-radius:20px;padding:5px 14px;margin:28px 0}
+.notice .item{border:0}
+.return h2:last-of-type{font-size:23px;margin:6px 0}
+.sample .quote{font-size:clamp(21px,3vh,25px)}
+.sort h2{text-align:left}
+.sort .item{padding:10px 2px}
+@media(max-height:755px){.sort{padding-block:10px}.sort .item{padding:7px 0}.sort .suggest{margin-top:14px;padding:12px}.sort .item small{margin:0}.sort h2{font-size:24px;margin-bottom:8px}}
+@media(max-width:750px){
+body{display:block;background:white}
+main{display:block;padding:0}
+aside{display:none}
+article{height:100dvh;border-radius:0;box-shadow:none;max-width:480px;margin:auto}
+header{padding-top:max(5px,env(safe-area-inset-top))}
+}
+@media(max-height:700px){section{padding-block:12px}footer{padding-bottom:12px}.item{padding-block:11px}.list{margin-top:12px}nav{margin:10px 0}}
+</style>
+<main>
+<aside>
+<div class="brand"><svg width="29" height="28" viewBox="0 0 30 28" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"><path d="M2 10Q8 4 15 10T28 10M2 15Q8 9 15 15T28 15M2 20Q8 14 15 20T28 20"/></svg>River</div>
+<h1>The first visit</h1>
+<p>Follow one thought from a busy Monday to a quieter Thursday morning.</p>
+<nav aria-label="Preview a step"></nav>
+<p>Local prototype. No real purchases, recordings or reminders. Restart to clear your answers.</p>
+<button class="reset" data-do="reset">↺ &nbsp; Start over</button>
+</aside>
+<article aria-label="River onboarding preview">
+<header></header>
+<div id="view"></div>
+</article>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const icon=(path,size=20)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+const logo=icon('M1 8Q6 4 12 8T23 8M1 12Q6 8 12 12T23 12M1 16Q6 12 12 16T23 16',27)
+const task=icon('M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9Z')
+const note=icon('M5 3h14v18H5zM8 3v18M11 8h5M11 12h4')
+const bell=icon('M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 2 4 0')
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(label,action,cls='',attrs='')=>'<button class="'+cls+'" data-do="'+action+'" '+attrs+'>'+label+'</button>'
+const primary=(l,a)=>btn(l,a,'primary')
+const item=(i,t,v)=>'<div class="item">'+i+'<div><small>'+t+'</small>'+v+'</div></div>'
+const stages=['A busy mind','One messy thought','How it fits together','A timely reminder','Planning with context','Trial','First conversation']
+const pages=['welcome','sample','sort','return','plan','trial','first','stream','saved','restore','restored']
+const wave='<canvas aria-hidden="true"></canvas>'
+const title=t=>'<h2 tabindex="-1">'+t+'</h2>'
+const p=t=>'<p>'+t+'</p>'
+const sample='“I owe Mira a proposal by Friday. Oh, and I need to pick up Dad’s glasses. Maybe I could interview founders for my podcast.”'
+const prompts=['Think of your last chat. Did you promise anyone something?', 'Is there an idea you keep coming back to?', 'What would you like to put down for tonight?']
+let page,stack,voice=false,draft='',name='',cue=0
+function reset(){
+ stack=[];page='welcome';draft='';name='';cue=0;render()
+}
+function go(to){
+ stack.push(page);page=to;render()
+}
+function render(){
+ const index=pages.indexOf(page)
+ const current=index>8?5:Math.min(index,6)
+ $('nav').innerHTML=stages.map((l,i)=>btn('<span>0'+(i+1)+'</span>'+l,'jump'+i,'',current===i?'aria-current="step"':'')).join('')
+ let body='',action='',tag=index===0?logo:index<5?'Example':index===5?'Trial preview':index<8?'Stream preview':'Restore preview'
+ voice=page==='sample'
+ switch(page){
+ case 'welcome':
+ body=title('Free your mind.')+p('Say it as it comes. River helps you sort out what to do and what to keep.')+wave
+ action=primary('Show me how','sample');break
+ case 'sample':
+ body='<small>Monday · On the way home</small><div class="quote">'+sample+'</div>'+wave+p('One thought can go in a few directions.')
+ action=primary('Sort this thought','sort');break
+ case 'sort':
+ body=title('Two things to do.<br>One idea to keep.')+item(task,'Flow · Due Friday','Send Mira the proposal')+item(task,'Flow','Pick up Dad’s glasses')+
+ '<div class="journal">'+item(note,'Journal · Idea','Interview founders for the podcast')+
+ '<div class="thread"><small>Related thought · Last week</small>“A podcast about mistakes we learned from.”</div></div>'+
+ '<div class="suggest"><strong>Send Mira the proposal</strong>'+p('It’s due Friday. Want a reminder the day before?')+'</div>'
+ action=primary('Try a Thursday 9 am reminder','return');break
+ case 'return':
+ body='<small>Thursday · 9 am</small>'+title('A day before it’s due.')+
+ '<div class="notice">'+item(bell,'River · now','You have a reminder.')+'</div>'+wave+
+ '<small>In Flow</small>'+title('Send Mira the proposal')+p('Due Friday')
+ action=primary('Plan my day','plan');break
+ case 'plan':
+ body='<small>Stream · Thursday morning</small>'+title('Mira’s proposal is due tomorrow. What’s one part you could start today?')+wave+p('When you ask for a plan, River uses your open tasks to help you get started.')
+ action=primary('See trial details','trial');break
+ case 'trial':{
+ const charge=new Date()
+ charge.setDate(charge.getDate()+3)
+ const date=charge.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})
+ body=title('Try River for 3 days.')+p('Try it with your own thoughts. Make a plan and choose when to get reminders.')+
+ listOffer(date)+p('Renews automatically each month unless cancelled in Apple subscriptions.')+
+ '<details><summary>How to cancel · Privacy · Terms</summary>On iPhone, open Settings, tap your name, then Subscriptions and River. After activation, River uses AI to sort what you send. This local prototype sends nothing, charges nothing and uses an illustrative price.</details>'+
+ '<small>Simulation only · No charge</small>'
+ action=primary('Start my 3-day free trial','activate')
+ break}
+ case 'first':
+ body=title('What should I call you?')+'<input type="text" maxlength="40" autocomplete="off" placeholder="First name or nickname" aria-label="Preferred name" value="'+esc(name)+'">'+p('You can leave this blank. Your name stays on this device.')+wave
+ action=primary('Open Stream','stream');break
+ case 'stream':
+ case 'saved':
+ tag='Stream preview'
+ if(page==='saved'){
+ body=title('Saved in this preview.')+p(esc(draft))+wave+p('The prototype keeps your text here until you restart. AI sorting is off.')
+ action=primary('Restart preview','reset')
+ }else{
+ body=(name.trim()?'<small>Hi, '+esc(name.trim())+'</small>':'')+title(prompts[cue])+wave+
+ '<textarea maxlength="600" placeholder="Type a thought…" aria-label="Type a thought">'+esc(draft)+'</textarea><small>Local preview · No recording or AI</small>'
+ action=primary(draft.trim()?'Save in preview':'Ask something else','respond')
+ }
+ break
+ case 'restore':
+ body=title('Already use River?')+p('Preview returning with an active subscription. No account will be checked.')+wave
+ action=primary('Simulate restoring access','restored');break
+ case 'restored':
+ body=title('Welcome back.')+p('Your subscription is active in this example. Your existing profile stays as it was.')+wave
+ action=primary('Restart preview','reset');break
+ }
+ const left=stack.length?btn(icon('M15 5l-7 7 7 7'),'back','','aria-label="Back"'):'<span></span>'
+ const right=page==='trial'?btn('Restore','restore'):page==='welcome'?'<details class="menu"><summary aria-label="More options">•••</summary>'+btn('Restore purchases','restore')+'</details>':'<span></span>'
+ $('header').innerHTML=left+'<span>'+tag+'</span>'+right
+ $('#view').innerHTML='<section class="'+page+'">'+body+'</section><footer>'+action+'</footer>'
+ $('#view').scrollTop=0
+ $('#view').querySelector('h2')?.focus({preventScroll:true})
+}
+function listOffer(date){
+ return '<div class="list">'+item(task,'Today · Free','Full access to River')+item(note,'First charge on '+date,'<strong>₹299 per month</strong>')+'</div>'
+}
+document.oninput=e=>{
+ if(e.target.type==='text')name=e.target.value
+ if(e.target.tagName==='TEXTAREA'){
+ draft=e.target.value
+ $('footer button').textContent=draft.trim()?'Save in preview':'Ask something else'
+ }
+}
+document.onkeydown=e=>{if(e.key==='Enter'&&e.target.type==='text'&&!e.isComposing)go('stream')}
+document.onclick=e=>{
+ const a=e.target.closest('button')?.dataset.do
+ if(!a)return
+ if(a==='reset')return reset()
+ if(a==='back'){page=stack.pop()||'welcome';return render()}
+ if(a.startsWith('jump')){stack=pages.slice(0,+a.slice(-1));page=pages[stack.length];return render()}
+ if(a==='activate'||a==='restored'){stack=[];page=a==='activate'?'first':'restored';return render()}
+ if(a==='respond'){
+ if(draft.trim())return go('saved')
+ cue=(cue+1)%prompts.length;return render()
+ }
+ go(a)
+}
+reset()
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');let canvas,ctx;
+let touch=.5,lift=0,target=0,last=-100,energy=0,paintKey='';
+function point(e){const r=canvas.getBoundingClientRect();touch=(e.clientX-r.left)/r.width;target=Math.max(-26,Math.min(26,(e.clientY-r.top-r.height/2)*.55-12))}
+function draw(now){
+ requestAnimationFrame(draw);
+ if(now-last<32||document.hidden)return;
+ last=now;
+ if(canvas!==$('canvas')){
+ canvas=$('canvas');paintKey='';target=lift=0;
+ if(canvas){ctx=canvas.getContext('2d');
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);point(e)};
+canvas.onpointermove=e=>{if(e.buttons)point(e)};
+canvas.onlostpointercapture=()=>target=0;
+}
+ }
+ if(!canvas)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,3);
+ if(!w||!h)return;
+ const frame=[w,h,voice,target,touch].join();
+ if(reduced.matches&&frame===paintKey)return;
+ paintKey=frame;
+ if(reduced.matches){lift=target;energy=voice?.6:0}
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ let p=reduced.matches?0:now*.00072;
+ energy+=((voice?.69+.28*Math.sin(p*11):0)-energy)*.16;
+ lift+=(target-lift)*.2;
+ const gradient=ctx.createLinearGradient(0,0,w,0);
+ ['#21c7ca00','#21c7ca','#248fff','#5957fa','#a366f2','#f78cb8','#f78cb800'].forEach((c,i)=>gradient.addColorStop(i/6,c));
+ ctx.strokeStyle=gradient;ctx.lineWidth=.75;
+ for(let j=-12;j<=12;j++){
+ const k=j/12;
+ ctx.globalAlpha=.19+.16*Math.abs(k)+.1*energy;ctx.beginPath();
+ for(let i=0;i<=128;i++){
+ const t=i/128,a=t*Math.PI*2;
+ const wave=.69*Math.sin(a*1.35-p+k*.98)+.31*Math.sin(a*2.15+p*.69-k*.72)+.16*energy*Math.sin(a*3.4-p*2+k);
+ const offset=(18+29*energy+2*Math.sin(p*.83))*wave+lift*Math.exp(-Math.pow((t-touch)*6,2))*(1+k*.24);
+ ctx.lineTo(w*t,h/2+Math.sin(t*Math.PI)*offset*Math.min(1,h/100))
+ }
+ ctx.stroke()
+ }
+}
+requestAnimationFrame(draw);
+</script>
+</html>

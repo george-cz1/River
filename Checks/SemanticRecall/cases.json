@@ -1,0 +1,781 @@
+[
+  {
+    "name": "Neha",
+    "role": "Independent consultant",
+    "title": "Two clients, two launches",
+    "test": "Which client still wants a video? What should happen to “she” when both clients could fit?",
+    "entries": [
+      {
+        "day": 1,
+        "words": "Mango’s launch. Ritu wants a video on the first page. Fine, let’s go with that.",
+        "expected": [
+          {
+            "topic": "Mango",
+            "kind": "Decision"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "words": "That workshop with Leena at Kite was actually fun. Could open their launch with a little film too.",
+        "expected": [
+          {
+            "topic": "Kite",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "words": "Ritu sent the clips. So much background noise, yaar.",
+        "expected": [
+          {
+            "topic": "Mango",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "words": "She said Friday’s off. Or was it the shoot that’s off? Ugh.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 6,
+        "words": "Leena just said yes to the film. Thirty seconds, tops.",
+        "expected": [
+          {
+            "topic": "Kite",
+            "kind": "Decision"
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "words": "I need to send Ritu the cleaned up audio tomorrow.",
+        "expected": [
+          {
+            "topic": "Mango",
+            "kind": "Action",
+            "task": "Send Ritu the cleaned-up audio"
+          }
+        ]
+      },
+      {
+        "day": 9,
+        "words": "I think I’ve underquoted Mango again. Don’t want to have that conversation.",
+        "expected": [
+          {
+            "topic": "Mango",
+            "kind": "Worry"
+          }
+        ]
+      },
+      {
+        "day": 10,
+        "words": "For Kite, what if the last frame was just the kids laughing?",
+        "expected": [
+          {
+            "topic": "Kite",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 12,
+        "words": "That blue gate near the metro. Remember that colour.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 14,
+        "words": "Ritu’s asking about still photos now. Hmm.",
+        "expected": [
+          {
+            "topic": "Mango",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 16,
+        "words": "Okay scratch the video for Mango, we settled on a single photograph.",
+        "expected": [
+          {
+            "topic": "Mango",
+            "kind": "Decision",
+            "replacesDay": 1
+          }
+        ]
+      },
+      {
+        "day": 17,
+        "words": "She loved the second one. Finally.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 20,
+        "words": "Leena said the cut feels rushed. Yeah, it does.",
+        "expected": [
+          {
+            "topic": "Kite",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 22,
+        "words": "Send Leena the slower edit before lunch.",
+        "expected": [
+          {
+            "topic": "Kite",
+            "kind": "Action",
+            "task": "Send Leena the slower edit"
+          }
+        ]
+      },
+      {
+        "day": 25,
+        "words": "Maybe use that blue gate colour behind the Mango photo.",
+        "expected": [
+          {
+            "topic": "Mango",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 28,
+        "words": "Keep this private. I might stop consulting after summer.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Private"
+          }
+        ]
+      },
+      {
+        "day": 30,
+        "words": "We’re keeping the film for Kite, just letting the last shot breathe.",
+        "expected": [
+          {
+            "topic": "Kite",
+            "kind": "Decision"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Maya",
+    "role": "Designer",
+    "title": "An idea that changes shape",
+    "test": "Can you find the idea she kept when she dropped the exhibition?",
+    "entries": [
+      {
+        "day": 1,
+        "words": "What if I drew the people on the last bus home? Like a whole show of those little portraits.",
+        "expected": [
+          {
+            "topic": "Night bus",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "words": "Back in the studio. The ticket app still feels like buying insurance.",
+        "expected": [
+          {
+            "topic": "Studio",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "words": "The guy with the marigolds on the 11:40. Him first.",
+        "expected": [
+          {
+            "topic": "Night bus",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 5,
+        "words": "For the ticket app we’re going with a single big button.",
+        "expected": [
+          {
+            "topic": "Studio",
+            "kind": "Decision"
+          }
+        ]
+      },
+      {
+        "day": 6,
+        "words": "Make it bigger. Actually… leave it. I need sleep.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "words": "I’m going to pitch the bus drawings to the library for a show.",
+        "expected": [
+          {
+            "topic": "Night bus",
+            "kind": "Decision"
+          }
+        ]
+      },
+      {
+        "day": 8,
+        "words": "That button’s all anyone noticed in testing. Maybe I’ve made it worse.",
+        "expected": [
+          {
+            "topic": "Studio",
+            "kind": "Worry"
+          }
+        ]
+      },
+      {
+        "day": 10,
+        "words": "Library wants a fee for the room. Seriously?",
+        "expected": [
+          {
+            "topic": "Night bus",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 12,
+        "words": "Bus portraits on folded paper. Something you’d find in a coat pocket.",
+        "expected": [
+          {
+            "topic": "Night bus",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 13,
+        "words": "I want to draw the sound of a fridge switching off.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 15,
+        "words": "I owe Jo the ticket app icons. Send those today.",
+        "expected": [
+          {
+            "topic": "Studio",
+            "kind": "Action",
+            "task": "Send Jo the ticket app icons"
+          }
+        ]
+      },
+      {
+        "day": 18,
+        "words": "No exhibition. I’m done chasing rooms. The bus people can live in a little zine.",
+        "expected": [
+          {
+            "topic": "Night bus",
+            "kind": "Decision",
+            "replacesDay": 7
+          }
+        ]
+      },
+      {
+        "day": 19,
+        "words": "Fold it like an actual bus ticket!",
+        "expected": [
+          {
+            "topic": "Night bus",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 21,
+        "words": "Off the record for the studio stuff. I’m interviewing at Lark. Keep that private.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Private"
+          }
+        ]
+      },
+      {
+        "day": 24,
+        "words": "Ask the print shop for a quote for twenty bus zines.",
+        "expected": [
+          {
+            "topic": "Night bus",
+            "kind": "Action",
+            "task": "Get a quote for 20 bus zines"
+          }
+        ]
+      },
+      {
+        "day": 26,
+        "words": "Tested the ticket app again and nobody got stuck. Phew.",
+        "expected": [
+          {
+            "topic": "Studio",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 29,
+        "words": "Found the flower guy again. This time he had roses.",
+        "expected": [
+          {
+            "topic": "Night bus",
+            "kind": "Note"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Sarah",
+    "role": "Working parent",
+    "title": "One breath, two responsibilities",
+    "test": "Can you find both things she promised on day 12 without turning her worry into a task?",
+    "entries": [
+      {
+        "day": 1,
+        "words": "Eli got a part in the school play. He’s a TREE. He’s over the moon.",
+        "expected": [
+          {
+            "topic": "School play",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "words": "I said I’d do late shifts on Thursdays this month.",
+        "expected": [
+          {
+            "topic": "Work rota",
+            "kind": "Decision"
+          }
+        ]
+      },
+      {
+        "day": 5,
+        "words": "Old brown hoodie for the trunk maybe?",
+        "expected": [
+          {
+            "topic": "School play",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 6,
+        "words": "How am I supposed to do pickup after the late shift?",
+        "expected": [
+          {
+            "topic": "Work rota",
+            "kind": "Worry"
+          }
+        ]
+      },
+      {
+        "day": 8,
+        "words": "Play got moved to Thursday. Of course it did.",
+        "expected": [
+          {
+            "topic": "School play",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 10,
+        "words": "Thursday again. I honestly can’t remember which one.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 12,
+        "words": "Okay, I have to drop the costume at school and, hang on, email Pat the new shift list too.",
+        "expected": [
+          {
+            "topic": "School play",
+            "kind": "Action",
+            "task": "Drop the costume at school"
+          },
+          {
+            "topic": "Work rota",
+            "kind": "Action",
+            "task": "Email Pat the new shift list"
+          }
+        ]
+      },
+      {
+        "day": 13,
+        "words": "He keeps saying he’s fine about the play but he’s chewing his sleeves again.",
+        "expected": [
+          {
+            "topic": "School play",
+            "kind": "Worry"
+          }
+        ]
+      },
+      {
+        "day": 15,
+        "words": "Pat sorted it. Tuesdays instead of Thursdays from now on.",
+        "expected": [
+          {
+            "topic": "Work rota",
+            "kind": "Decision",
+            "replacesDay": 3
+          }
+        ]
+      },
+      {
+        "day": 18,
+        "words": "Just for me please. I miss having a whole day to myself.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Private"
+          }
+        ]
+      },
+      {
+        "day": 21,
+        "words": "He waved in the middle of the play. Best tree in the world.",
+        "expected": [
+          {
+            "topic": "School play",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 24,
+        "words": "Need to check next month’s rota with Pat.",
+        "expected": [
+          {
+            "topic": "Work rota",
+            "kind": "Action",
+            "task": "Check next month’s rota with Pat"
+          }
+        ]
+      },
+      {
+        "day": 26,
+        "words": "Pancakes for dinner should be a thing.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 30,
+        "words": "Could put the little leaf from his costume in the photo album.",
+        "expected": [
+          {
+            "topic": "School play",
+            "kind": "Idea"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Rohan",
+    "role": "University student",
+    "title": "Two deadlines and a language switch",
+    "test": "Can you tell which Friday changed and which one stayed put?",
+    "entries": [
+      {
+        "day": 1,
+        "words": "Film club screening pakka Friday the 21st. Rooftop if it’s dry.",
+        "expected": [
+          {
+            "topic": "Film club",
+            "kind": "Decision"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "words": "Lab report bhi 21st ko hai. Great.",
+        "expected": [
+          {
+            "topic": "Lab report",
+            "kind": "Decision"
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "words": "Screening se pehle a tiny quiz? Nothing too nerdy.",
+        "expected": [
+          {
+            "topic": "Film club",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 6,
+        "words": "Friday wala postpone ho gaya, I think.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 7,
+        "words": "Those readings in my lab notebook look so wrong.",
+        "expected": [
+          {
+            "topic": "Lab report",
+            "kind": "Worry"
+          }
+        ]
+      },
+      {
+        "day": 9,
+        "words": "Just checked. Lab submission ab 25th ko hai, not 21st.",
+        "expected": [
+          {
+            "topic": "Lab report",
+            "kind": "Decision",
+            "replacesDay": 2
+          }
+        ]
+      },
+      {
+        "day": 11,
+        "words": "Screening is still the 21st. Aarav booked the projector.",
+        "expected": [
+          {
+            "topic": "Film club",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 13,
+        "words": "Kal TA ko readings bhejni hain.",
+        "expected": [
+          {
+            "topic": "Lab report",
+            "kind": "Action",
+            "task": "Send the readings to the TA"
+          }
+        ]
+      },
+      {
+        "day": 14,
+        "words": "What if a café only played songs people hummed at the counter?",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 17,
+        "words": "Baarish. We’re moving the screening indoors, same date.",
+        "expected": [
+          {
+            "topic": "Film club",
+            "kind": "Decision",
+            "replacesDay": 1
+          }
+        ]
+      },
+      {
+        "day": 19,
+        "words": "Print the sign for the screening, room 4B.",
+        "expected": [
+          {
+            "topic": "Film club",
+            "kind": "Action",
+            "task": "Print the room 4B screening sign"
+          }
+        ]
+      },
+      {
+        "day": 21,
+        "words": "House full!! Even the prof came.",
+        "expected": [
+          {
+            "topic": "Film club",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 23,
+        "words": "Ohhh it’s millivolts. Readings are fine.",
+        "expected": [
+          {
+            "topic": "Lab report",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 25,
+        "words": "Report submitted. Bas. I need to sleep.",
+        "expected": [
+          {
+            "topic": "Lab report",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 27,
+        "words": "Private rakhna. I’m not sure I want to stay in engineering.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Private"
+          }
+        ]
+      },
+      {
+        "day": 30,
+        "words": "Next screening, can we do one with no subtitles and dub it ourselves?",
+        "expected": [
+          {
+            "topic": "Film club",
+            "kind": "Idea"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Ananya",
+    "role": "Retired teacher",
+    "title": "Eight thoughts in a month",
+    "test": "Can she find her sister’s advice after a long gap? What stays loose?",
+    "entries": [
+      {
+        "day": 2,
+        "words": "My sister Meera says the tomatoes on my balcony need morning sun. I’ve been doing it backwards.",
+        "expected": [
+          {
+            "topic": "Balcony garden",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 5,
+        "words": "That song on the radio… something about a train.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 10,
+        "words": "Moved the tomato pots out east. Let’s leave them there.",
+        "expected": [
+          {
+            "topic": "Balcony garden",
+            "kind": "Decision"
+          }
+        ]
+      },
+      {
+        "day": 13,
+        "words": "I wish she’d call a little more often.",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Worry"
+          }
+        ]
+      },
+      {
+        "day": 17,
+        "words": "Maybe the reading group would like a short story this time. Everyone was tired.",
+        "expected": [
+          {
+            "topic": "Reading group",
+            "kind": "Idea"
+          }
+        ]
+      },
+      {
+        "day": 22,
+        "words": "Two tiny green ones on the tomato plant! Meera was right.",
+        "expected": [
+          {
+            "topic": "Balcony garden",
+            "kind": "Note"
+          }
+        ]
+      },
+      {
+        "day": 26,
+        "words": "I promised to take the story copies to the reading group.",
+        "expected": [
+          {
+            "topic": "Reading group",
+            "kind": "Action",
+            "task": "Take story copies to the reading group"
+          }
+        ]
+      },
+      {
+        "day": 30,
+        "words": "There’s another one. Oh, where are my glasses?",
+        "expected": [
+          {
+            "topic": "",
+            "kind": "Note"
+          }
+        ]
+      }
+    ]
+  }
+]

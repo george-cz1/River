@@ -1,0 +1,31 @@
+Implicit, ambiguous, conflicting, multi-subject and ungrounded reference checks passed.
+Permission, privacy, expiry, edit, deletion and opt-out checks passed.
+Recall review consent, redaction, dates, stale responses, abstention and schema checks passed.
+single candidates [1, 2] expected use 1
+Observed use 1
+shared note candidates [2, 1] expected skip
+Observed skip
+shared request candidates [2, 1] expected ask
+Question Which project should I move the waveform fix into?
+Observed ask
+named candidates [2, 1] expected use 2
+Observed use 2
+unrelated candidates [1, 2] expected skip
+Observed skip
+unclear candidates [1, 2] expected skip
+Observed skip
+clarify candidates [2, 1] expected ask
+Question Which client do you mean?
+Observed ask
+revision candidates [2] expected use 2
+Observed use 2
+paraphrase candidates [1, 2] expected use 1
+Observed use 1
+mixed candidates [2] expected use 2
+Observed use 2
+two candidates [2, 1] expected use 1,2
+Observed use 1,2
+untrusted candidates [2, 1] expected use 2
+Observed use 2
+Matched 12 of 12
+Offline older targets 34 current 28 shortlist 33 selectable 31 unrelated nonempty 9 of 9 maximum size 5

@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>River · One conversation</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1c1c1e;background:#f7f7f7;--quiet:#69696f;--fog:#f5f5f6;--hair:#ececee}
+body,h1,h2,p,ol,ul{margin:0}
+body{min-height:100dvh;display:grid;place-items:center}
+button,input,select{font:inherit;color:inherit;border:0;background:none;min-width:0}
+button,select,summary{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{min-height:44px;border-radius:22px;padding:8px 13px;font-size:14px;transition:background .16s,transform .16s}
+button:active{transform:scale(.97)}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #555;outline-offset:2px}
+button:hover{background:var(--fog)}
+svg{display:block;flex:none}
+main{width:min(100%,908px);padding:22px 34px;display:grid;grid-template-columns:minmax(230px,1fr) minmax(365px,424px);gap:clamp(28px,8vw,110px);align-items:center}
+aside{max-width:305px}
+.brand{display:flex;align-items:center;gap:9px;font-size:22px;letter-spacing:-.9px;font-weight:600;margin-bottom:clamp(24px,6vh,68px)}
+h1{font-size:clamp(32px,3.6vw,43px);letter-spacing:-.05em;font-weight:450;line-height:1.1;margin-bottom:16px}
+aside p{font-size:15px;color:var(--quiet);line-height:1.55}
+#scenes{margin:26px 0;display:grid;gap:3px}
+#scenes button{text-align:left;display:flex;align-items:center;gap:14px;padding:11px 15px;border-radius:14px;font-size:15px;line-height:1.3;color:var(--quiet)}
+#scenes button[aria-pressed=true],#scenes button:hover{background:white;color:#111}
+#scenes button[aria-pressed=true]{box-shadow:0 2px 7px #00000006}
+#scenes b{font-weight:500;font-size:12px;font-variant-numeric:tabular-nums;color:var(--quiet)}
+#scenes small{display:block;font-size:12px;margin-top:3px;color:var(--quiet)}
+#scenes svg{margin-left:auto}
+.fine{font-size:12.5px}
+#app{height:min(860px,calc(100dvh - 44px));min-height:560px;background:white;display:flex;flex-direction:column;border-radius:42px;overflow:hidden;box-shadow:0 15px 58px #2021240d,0 1px 4px #20212408;isolation:isolate}
+header,footer,.bar{display:flex;justify-content:space-between;align-items:center}
+header{padding:14px 14px 1px;gap:4px;flex:none}
+header button{display:flex;gap:6px;align-items:center;justify-content:center;min-width:44px;padding:9px}
+header #identity{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--quiet)}
+#mobile{display:none}
+#scroll{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ddd transparent}
+#stage{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 26px 8px;overflow-wrap:anywhere}
+#stage.long{text-align:left;align-items:stretch;justify-content:flex-start;padding-top:15px}
+h2{font-size:clamp(24px,3.25vh,29px);line-height:1.23;letter-spacing:-.036em;font-weight:400;text-wrap:balance;outline:none}
+.long h2{font-size:25px}
+#stage p{font-size:15px;line-height:1.5;color:var(--quiet);margin-top:12px;text-wrap:pretty}
+#stage .eyebrow{font-size:14px;margin:0 0 14px;color:var(--quiet)}
+#stage .receipt{font-size:14px;padding:10px 14px;background:var(--fog);border-radius:15px;margin:0 0 18px;color:#38383e;text-align:left}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:21px;width:100%}
+.long .actions{justify-content:flex-start}
+.actions button{background:var(--fog);font-weight:450;line-height:1.3;padding:11px 16px}
+.actions button:first-child,.primary,#mic{background:#1c1c1e;color:white}
+.actions button:hover,.primary:hover,#mic:hover{opacity:.83}
+.minor{color:var(--quiet);font-size:13px;margin-top:5px;text-decoration:underline;text-decoration-color:#ccc;text-underline-offset:4px}
+#stage .stack{width:100%;margin-top:16px;text-align:left}
+.row{font-size:15px;padding:11px 0;border-bottom:1px solid var(--hair);display:flex;gap:13px;align-items:baseline}
+.row small{font-size:13px;font-variant-numeric:tabular-nums;color:var(--quiet);flex:0 0 94px}
+.row strong{font-weight:500}
+.row button{margin-left:auto;padding:4px 9px;background:var(--fog)}
+details{width:100%;text-align:left;margin-top:8px;font-size:14px}
+summary{padding:12px 0;color:#48484d}
+ol{padding-left:23px}
+li{padding:4px 0}
+#stage .turn{font-size:15px;padding:11px 0;border-bottom:1px solid var(--hair);color:inherit}
+.turn span{display:block;font-size:12px;color:var(--quiet);margin-bottom:4px}
+#more{position:absolute;right:18px;bottom:var(--edge);font-size:12px;background:white;box-shadow:0 2px 14px #0002;border:1px solid #eee;min-height:34px;padding:6px 12px;z-index:2}
+#app{position:relative}
+#app:has(.long) canvas{height:60px}
+.long .row{padding:7px 0}
+.long .actions{margin-top:12px}
+.long .actions button{padding-inline:13px}
+.long details{margin-top:3px}
+@media(max-width:365px){.long .actions button{padding-inline:10px;font-size:13px}}
+#dock{display:flex;flex-direction:column;align-items:center;flex:none}
+canvas{width:100%;height:clamp(68px,13vh,120px);touch-action:none;cursor:grab;display:block}
+#mic{width:55px;height:55px;border-radius:100%;display:grid;place-items:center;padding:0}
+form{margin:12px 24px 8px;width:calc(100% - 48px);display:flex;align-items:center;gap:6px}
+input{flex:1;width:100%;border-radius:28px;background:var(--fog);min-height:46px;padding:11px 17px;font-size:16px}
+input::placeholder{color:#77777c}
+form button{width:44px;display:grid;place-items:center;padding:0}
+[hidden]{display:none!important}
+footer{padding:0 18px 13px;flex:none}
+footer button{display:grid;justify-items:center;gap:4px;font-size:11px;color:var(--quiet);min-width:76px}
+footer button[aria-current=page]{color:#121214;font-weight:600}
+#app[data-tab=other] #dock{display:none}
+#app[data-tab=other] #stage{padding-bottom:20px}
+#app[data-tab=other] footer{border-top:1px solid var(--hair)}
+@media(max-height:710px){header{padding-top:3px}canvas{height:56px}#mic{width:45px;height:45px}footer{padding-bottom:3px}#stage{padding-top:10px}.actions{margin-top:12px}form{margin:7px 24px}.brand{margin-bottom:18px}#scenes{margin:14px 0}}
+@media(max-width:735px){body,main{display:block;background:white}main{padding:0}aside,#identity{display:none}#mobile{display:block;max-width:50%;font-size:13px;min-height:44px;text-overflow:ellipsis}#app{height:100dvh;min-height:0;border-radius:0;box-shadow:none;max-width:510px;margin:auto;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
+@media(max-height:510px){#dock{display:grid;grid-template-columns:50px 1fr;padding:0 12px}canvas{display:none}form{width:auto;margin:4px}footer button{display:block;min-height:36px}footer svg{display:none}#app{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<aside>
+<div class="brand"><svg width="29" height="28" viewBox="0 0 30 28" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"><path d="M2 10Q8 4 15 10T28 10M2 15Q8 9 15 15T28 15M2 20Q8 14 15 20T28 20"/></svg>River</div>
+<h1>One conversation.</h1>
+<p>Choose a moment. Tap a reply, try the mic for a sample thought, or type an interruption.</p>
+<nav id="scenes" aria-label="Choose a journey"></nav>
+<p class="fine">Interactive prototype · Fictional data<br>No recording, AI calls or real alerts. Progress stays in this tab.</p>
+</aside>
+<section id="app" aria-label="River prototype">
+<header><button id="past" aria-label="Conversation history" title="Conversation history"></button><span id="identity"></span><select aria-label="Choose a prototype journey" id="mobile"></select><button id="pause">Pause</button><button id="reset" title="Restart this journey" aria-label="Restart this journey"></button></header>
+<div id="scroll"><div id="stage" aria-live="polite"></div></div>
+<button id="more" hidden>More below ↓</button>
+<div id="dock">
+<canvas aria-hidden="true"></canvas>
+<button id="mic" aria-label="Simulate a voice reply. No recording." title="Try a sample voice reply"></button>
+<form><input aria-label="Type a thought" maxlength="350" autocomplete="off" placeholder="Type a thought…" required><button class="primary" aria-label="Send thought" hidden></button></form>
+</div>
+<footer aria-label="River sections"></footer>
+</section>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const icons={
+ history:'M3 12a9 9 0 1 1 2.5 6.2 M3 5v7h6 M12 6v6l4 2',
+ reset:'M5 6a9 9 0 1 1-1.7 9 M5 1v6h6',
+ arrow:'M9 5l7 7-7 7',
+ mic:'M9 6a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4 M9 22h6',
+ send:'M12 19V5 M6 11l6-6 6 6',
+ Stream:'M3 10v4 M7 6v12 M12 2v20 M17 7v10 M21 10v4',
+ Journal:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+ Flow:'M3 5h1 M8 5h13 M3 12h1 M8 12h13 M3 19h1 M8 19h13'
+};
+const icon=(key,w=20)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[key]+'"/></svg>';
+$('#past').innerHTML=icon('history');$('#reset').innerHTML=icon('reset');$('#mic').innerHTML=icon('mic',25);$('form button').innerHTML=icon('send');
+const people=[
+ ['Arjun','Plan a whole day','Founder · Bengaluru','Monday, 9 am'],
+ ['Neha','Face a backlog','Consultant · Hyderabad','Wednesday, 9 am'],
+ ['Maya','Catch a passing idea','Designer · Mumbai','Friday, 1 pm'],
+ ['Sarah','Share an errand','Working parent · London','Tuesday, 6 pm'],
+ ['Daniel','Pick up after a pause','Product manager · New York','Monday, 8 am']
+];
+const backlog=[
+ ['Near deadlines',['Send invoice','Confirm workshop','Finish client brief']],
+ ['Client follow-ups',['Await headshots','Await legal approval','Await budget','Await launch date','Await comments','Call Asha','Write to Sam','Check in with Ro','Confirm workshop venue','Share revised scope','Send deck','Schedule kickoff']],
+ ['Admin',['File receipts','Update templates','Renew domain','Check insurance','Organise downloads','Reconcile payments','Update calendar','Back up files','Log hours']],
+ ['Research',['Find interviewees','Read survey','Compare pricing','Review transcripts','Find market reports','Test onboarding','Check competitors','Collect benchmarks','Read case study','Compare tools','Study churn','Review funnel','Check search trends','Read field notes','Summarise findings']],
+ ['Loose ends',['Post parcel','Print cards','Buy stamps','Wait for courier','Wait for printer','Choose a class','Explore newsletter','Review mentorship']]
+];
+const monday=['Onboarding designs','Mira’s proposal','Book flights','Call accountant','Approve payroll','Check invoice','Subscription pricing','Read article','Groceries','Call Mom'];
+
+const key='river.stream.demo.1';
+function initial(i){return {step:['home','rush','invoice','shirts','week'][i],history:[],notes:[],extra:[],openGroups:[],reviewed:0,alert:'',flash:'',paused:false}}
+let saved={};
+try{saved=JSON.parse(sessionStorage.getItem(key)||'{}')}catch{}
+let index=saved.index||0, runs=saved.runs||people.map((_,i)=>initial(i)), s=runs[index];
+let pane='Stream',overlay='',voice=false,actions=[],question='',sample='',notice='',pending='';
+function persist(){try{sessionStorage.setItem(key,JSON.stringify({index,runs}))}catch{}}
+function act(label,fn){actions.push(fn);return '<button data-act="'+(actions.length-1)+'">'+esc(label)+'</button>'}
+function buttons(list){return '<div class="actions">'+list.map(a=>act(...a)).join('')+'</div>'}
+function rows(list){return '<div class="stack">'+list.map(([a,b])=>'<div class="row"><small>'+esc(a)+'</small><span>'+esc(b)+'</span></div>').join('')+'</div>'}
+const fold=(name,items)=>'<details><summary>'+esc(name)+'</summary><ol>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>';
+function show(title,detail='',choices=[],tag='',body='',long=false){
+ question=title;sample=choices[0]?.[0]||'';
+ $('#stage').className=long?'long':'';
+ $('#stage').innerHTML=(notice?'<p class="receipt">'+esc(notice)+'</p>':'')+(tag?'<p class="eyebrow">'+esc(tag)+'</p>':'')+
+ '<h2 tabindex="-1">'+esc(title)+'</h2>'+(detail?'<p>'+esc(detail)+'</p>':'')+body+(choices.length?buttons(choices):'');
+}
+function go(step,flash=''){
+ if(index===3&&step==='shop')s.shopping=s.lunch?'Lunch':'After pickup';
+ if(index===3&&step==='quiet')s.previous=s.step;
+ s.step=step;s.flash=flash}
+function draft(){
+ const times=[];
+ if(s.first)times.push(['9 – 10.30',s.first==='design'?'Onboarding designs':'Mira’s proposal']);
+ if(s.flights)times.push(['10.30 – 10.45','Book flights']);
+ if(s.available)times.push(['11 – noon','Meeting'],['Noon – 1','Lunch']);
+ if(s.replanned)return times.concat(revision(),[['3 – 5','Calls']]);
+ else if(s.afternoon)times.push(['1 – 2',s.first==='design'?'Mira’s proposal':'Onboarding designs']);
+ if(s.payroll)times.push([s.full?'2 – 3':'2 – 2.30','Approve payroll']);
+ if(s.mom)times.push([s.replanned?'2.45 – 3':'2.30 – 2.45','Call Mom']);
+ if(s.available)times.push(['3 – 5','Calls']);
+ return times
+}
+function arjunRows(){
+ const later=s.later?'Later':'Open';
+ const after=s.replanned?(s.full?'Still open':'First step'):s.afternoon?'After lunch':'Open';
+ const creative=s.first==='design'?'Morning':after;
+ const proposal=s.first==='proposal'?'Morning':after;
+ return [creative,proposal,s.flights?'Before 11':later,s.done?'Done':later,s.payroll?'Afternoon':'Open',s.wait?'Waiting':later,...Array(3).fill(s.later?'Later':'Open'),s.mom?'Afternoon':s.later?'Later':'Open'].map((a,i)=>[a,monday[i]])
+}
+function arjun(){
+ switch(s.step){
+ case 'home':return show('Shall we make a little room for today?','Mira’s proposal is due tomorrow. You also wanted time for the onboarding designs.',[
+ ['Plan my day','hours'],['Just one thing','quick']], 'Good morning, Arjun');
+ case 'quick':return show('Start with Mira’s proposal.','Spend ten minutes outlining the three points you want her to remember. The rest can wait here.',[['Plan the rest','hours'],['That’s enough','quiet']]);
+ case 'hours':return show('What time do you have today?','Start with what’s already fixed.',[
+ ['9 to 5, with meetings and lunch',()=>{s.available=true;go('first')}],['I only have ten minutes','quick']], 'Monday · Bengaluru',
+ fold('See example availability',['Meeting from 11 to noon','Lunch from noon to 1','Calls from 3 to 5']));
+ case 'first':return show('What would you like to do before your meeting?','You have 9 to 11 and 1 to 3 free. Let’s protect 90 minutes this morning.',[
+ ['Onboarding designs',()=>{s.first='design';go('lunch')}],['Mira’s proposal',()=>{s.first='proposal';go('lunch')}]],'Four hours available');
+ case 'lunch':return show('Would an hour after lunch work for '+(s.first==='design'?'the proposal':'the designs')+'?','You can add another thought without losing your place.',[
+ ['Yes, after lunch',()=>{s.afternoon=true;go('flight')}],
+ ['Yes, and I had a podcast idea',()=>{s.afternoon=true;s.notes.push('A podcast about design');go('flight','Podcast idea saved in Journal.')}],
+ ['Switch the order',()=>{s.first=s.first==='design'?'proposal':'design';go('lunch','Morning priority changed.')}]],'1 – 2 pm');
+ case 'flight':if(s.done)return show('Book flights before eleven?','The accountant call is already done.',[['Use 15 minutes',()=>{s.flights=true;go('pay')}],['Leave flights for later','pay']]);return show('Flights or the accountant call before eleven?','There are 30 minutes before the meeting.',[
+ ['Flights. The call is done.',()=>{s.done=true;s.flights=true;go('pay','Accountant call marked done in Flow.')}],
+ ['Flights. Keep the call open.',()=>{s.flights=true;go('pay')}]],'10.30 am');
+ case 'pay':return show('Will half an hour be enough for payroll?','Approval is due today. The invoice is still open.',[
+ ['Yes. I’m waiting on Mira for the invoice.',()=>{s.payroll=true;s.wait=true;go('later')}],
+ ['I need an hour',()=>go('capacity')],...(s.done?[['Undo call completion',()=>{s.done=false;go('pay','Accountant call reopened.')}]]:[])],'2 pm');
+ case 'capacity':return show('Could you give payroll the full hour?','That would leave no room for another afternoon task. The 15 minutes before your meeting are still free.',[['Use the hour',()=>{s.full=true;s.payroll=true;go('later')}],['Go back','pay']]);
+ case 'later':return show('Can these wait until another day?',(s.full?'':'You still have time for a short call. ')+['Pricing','the article','groceries','calling Mom',...(!s.done?['the accountant call']:[]),...(!s.wait?['the invoice']:[])].join(' · '),[
+ ...(!s.full?[['Call Mom today',()=>{s.mom=true;s.later=true;go('review')}]]:[]),
+ ['Leave them for later',()=>{s.later=true;go('review')}]],'Still open');
+ case 'review':return show('Your Monday',s.full?'15 minutes left before the meeting.':s.mom?'Two 15-minute gaps remain.':'45 minutes remain across two gaps.',[
+ ['Use this plan',()=>{s.accepted=true;go('accepted')}],['Adjust','adjust'],['Discard','discard']], 'Draft · No alerts set',
+ rows(draft())+fold('See all 10 commitments',arjunRows().map(([a,b])=>b+' · '+a))+extras(),true);
+ case 'adjust':return show('What would you like to change?','Your fixed meetings and lunch will stay in place.',[
+ ['Swap morning and afternoon',()=>{s.first=s.first==='design'?'proposal':'design';go('review','Swapped the work blocks.')}],
+ ...(!s.full?[[s.mom?'Leave Mom’s call for later':'Add Mom’s call',()=>{s.mom=!s.mom;go('review')}]]:[]),['Back to draft','review']]);
+ case 'discard':return show('Discard this draft?','Your saved thoughts and completed actions will stay.',[['Keep planning','review'],['Discard',()=>{for(const k of ['first','available','afternoon','flights','payroll','wait','full','later','mom'])delete s[k];go('home','Draft discarded.')} ]]);
+ case 'accepted':return show('You’re all set for today.',s.replanned?'Your afternoon has changed. '+(s.first==='design'?'Mira’s proposal':'The designs')+' still needs a finish time.':'Start with '+(s.first==='design'?'the designs.':'the proposal.'),[
+ ['See my day',()=>pane='Flow'],...(!s.replanned?[['A 1 pm call just came up','conflict']]:[]),['That’s enough','quiet']],'Plan saved in Flow');
+ case 'conflict':return show('We’re '+(s.full?60:s.mom?45:30)+' minutes short.', 'An urgent call takes 1 to 2. '+(s.full?'Payroll needs the full hour.':"Keep payroll and use the remaining time for a first step?"),[
+ ['Review change','change'],['Keep original plan','accepted']],'Monday · 1 pm');
+ case 'change':return show('Revised afternoon','The unfinished work stays open. No deadline will move.',[['Use this change',()=>{s.replanned=true;go('accepted')}],['Keep original plan','accepted']],'Proposed change',rows(revision()),true)
+ }
+}
+
+function revision(){
+ const step=s.first==='design'?'Outline proposal':'Sketch designs';
+ return [['1 – 2','Urgent client call'],...(s.full?[['2 – 3','Approve payroll']]:[
+ [s.mom?'2 – 2.15':'2 – 2.30',step],[s.mom?'2.15 – 2.45':'2.30 – 3','Approve payroll'],...(s.mom?[['2.45 – 3','Call Mom']]:[])])]
+}
+const decisions=[
+ ['Completed','Planned','Planned'],
+ [...Array(5).fill('Waiting'),...Array(7).fill('Planned')],
+ Array(9).fill('Later'),Array(15).fill('Later'),
+ ['Completed','Completed','Completed','Waiting','Waiting','Undecided','Undecided','Undecided']
+];
+function reviewRows(){
+ return backlog.flatMap(([,tasks],i)=>tasks.map((t,j)=>[i<s.reviewed?(s.openGroups?.includes(i)?'Undecided':decisions[i][j]):'Unreviewed',t]))
+}
+function count(){return backlog.slice(0,s.reviewed).reduce((n,g)=>n+g[1].length,0)}
+function neha(){
+ if(s.step==='rush')return show('Where would you like to start?','You’ve been away for a little while. We can take this slowly.',[['I only have ten minutes','brief'],['Review everything','groups']],'Welcome back, Neha');
+ if(s.step==='brief')return show('List three questions the brief needs to answer.','It’s due today. Ten minutes is enough to get started.',[['That’s enough','quiet'],['Later, review everything','groups']],'One small step');
+ if(s.step==='groups'){
+ const i=s.reviewed;
+ const group=backlog[i];
+ const action=['Mark the invoice sent and plan the workshop and brief.','Leave the first five waiting and plan the remaining seven for this week.','Leave all nine open for later.','Keep all fifteen for next month’s review.','Mark the first three done, leave two waiting and three undecided.'][i];
+ return show(group[0],action,[['Agree with group',()=>{s.reviewed++;go(s.reviewed===5?'complete':'groups')}],['Leave group undecided',()=>{(s.openGroups??=[]).push(i);s.reviewed++;go(s.reviewed===5?'complete':'groups')}],['Another day',pause]],count()+' of 47 reviewed',fold('Check all '+group[1].length+' items',group[1].map((t,j)=>t+' · '+decisions[i][j]))+extras())
+ }
+ const totals=['Planned','Waiting','Later','Completed','Undecided'].map(state=>[reviewRows().filter(row=>row[0]===state).length,state]);
+ return show('All 47 reviewed.',totals[4][0]+' still need a decision. They’ll stay open in Flow.',[['See the review',()=>pane='Flow'],['Finish','quiet']],'Review complete',rows(totals)+extras(),true)
+}
+function maya(){
+ if(s.step==='invoice')return show('Send the invoice after delivery?','Your client delivery is at 3 pm.',[
+ ['I had an idea instead',()=>{s.notes.push('A poster series based on local signs');go('idea','Poster idea saved in Journal.')}],
+ ['Yes, remind me at four','offer']], 'Friday afternoon, Maya');
+ if(s.step==='idea')return show('We left the invoice open.','The poster idea can stay in Journal until you want it.',[['Yes, remind me at four','offer'],['Just save the idea','quiet']]);
+ if(s.step==='offer')return offer('Send invoice','Today','4 pm','5 pm','sent');
+ if(s.step==='sent')return show(s.alert?'Invoice reminder set.':'Invoice saved in Flow.',s.alert||'No alert is set.',[...(s.notes.length?[['What was my idea?','recall']]:[]),['Change reminder','offer'],['Finish','quiet']],'Friday · Simulation');
+ return show(s.notes.at(-1),'From your Journal. No task was added.',[['I just wanted to remember it','quiet'],['Back to the invoice','sent']],'Friday · Journal')
+}
+function offer(title,day,time,other,next){
+ const chosen=s.other?other:time;
+ return show(title,day+' at '+chosen+' · Simulated reminder',[
+ ['Set reminder',()=>{s.alert=day+' at '+chosen;go(next)}],
+ ['Try '+(s.other?time:other),()=>s.other=!s.other],
+ ['Alerts are off',()=>{s.alert='';go(next,'Notifications are off. Nothing was scheduled.')}],
+ ['No reminder',()=>{s.alert='';go(next)}]],'Saved in Flow')
+}
+function sarah(){
+ switch(s.step){
+ case 'shirts':return show('Check with your partner first?','You need white shirts for school on Thursday morning. Your partner may have bought them.',[
+ ['Yes, Wednesday at lunch','offer'],['My partner got them','resolved']],'Tuesday evening, Sarah');
+ case 'offer':return offer('Check about the shirts','Wednesday','12.30 pm','1 pm','check');
+ case 'check':return show('What happened with the shirts?',s.alert?'Check scheduled for '+s.alert+'.':'Your check is in Flow with no alert.',[
+ ['He got them',()=>{s.alert='';go('resolved')}],['I have 20 minutes after pickup',()=>{s.alert='';go('trip')}]],'Wednesday morning');
+ case 'trip':return show('Would 20 minutes be enough?','Your evening is still protected.',[['The trip takes 40 minutes','short'],['Yes, I’ll get them','shop']]);
+ case 'short':return show('Is there another window for the trip?','You’re 20 minutes short. Your evening is still yours.',[['I can go at lunch',()=>{s.lunch=true;go('shop')}],['Leave it open','open']]);
+ case 'open':return show('Shopping time is still open.','The shirts are needed Thursday morning. No alert is set.',[['Try another time','short'],['Stop here','quiet']]);
+ case 'shop':return show('One shopping trip in Flow.',s.lunch?'Wednesday at lunch.':'After pickup. No alert set.',[['Finish','quiet']]);
+ default:return show('The shirts are taken care of.','No pending reminder. Nothing was added to your shopping list.',[['Finish','quiet']])
+ }
+}
+function daniel(){
+ switch(s.step){
+ case 'week':return show('Keep two mornings for writing?','Tuesday and Thursday, 9 to 10 am. You said both windows were free.',[['Use both mornings','write'],['Only Thursday',()=>{s.onlyThu=true;go('done')}]],'This week, Daniel');
+ case 'write':return show('Where did you leave off?','Keep the cue general. No client details needed.',[['Resume at section three',()=>{s.notes.push('Resume at section three');go('resume');pause()}]],'Tuesday · 9.20 am');
+ case 'resume':return show('Do you have 40 minutes tomorrow to pick up the draft?','You stopped at section three. Thursday is still protected.',[
+ ['Launch review first. I have 20 minutes.','switch'],['Yes, 9 am works',()=>{s.finish=true;go('confirm')}]],'Tuesday · 6 pm');
+ case 'switch':return show('Use those 20 minutes to outline the review?','The draft can wait. Your section cue is safe.',[['Yes, keep Thursday','confirm'],['Leave tomorrow open','done']]);
+ case 'confirm':return show('Here’s what would change.',s.finish?'Finish the draft Wednesday, 9 to 9.40 am.':'Pause the draft and outline the launch review for 20 minutes tomorrow.',[['Accept change',()=>{s.changed=true;go('done')}],['Adjust',()=>{s.finish=false;go('resume')}]],'Thursday stays unchanged');
+ default:return show('Thursday is still yours.',s.changed?(s.finish?'The draft is planned for Wednesday.':'The launch outline comes first. Your draft is paused.'):'Writing time is protected from 9 to 10 am.',[['See Flow',()=>pane='Flow'],['Finish','quiet']])
+ }
+}
+const journeys=[arjun,neha,maya,sarah,daniel];
+function extras(){
+ return s.extra.length?fold('New tasks outside this review · '+s.extra.length,s.extra):''
+}
+function flow(){
+ let items=[],body='';
+ if(index===0){
+ if(s.accepted)body=rows(draft())+'<p>All commitments</p>';
+ items=s.accepted?arjunRows():monday.map(t=>[t==='Call accountant'&&s.done?'Done':'Open',t])
+ }else if(index===1)items=reviewRows();
+ else if(index===2)items=[[s.alert||'Open','Send invoice']];
+ else if(index===3){
+ if(s.step!=='shirts')items.push([s.alert||(['check','offer'].includes(s.step)?'Open':'Resolved'),'Check about shirts']);
+ if(['trip','short','shop','open'].includes(s.step==='quiet'?s.previous:s.step)||s.shopping)items.push([s.shopping||'Open','Buy white shirts'])
+ }else if(s.step!=='week'){
+ if(!s.onlyThu)items.push([s.changed?(s.finish?'Wed · 9 am':'Paused'):'Tuesday','Writing draft']);
+ items.push(['Thu · 9 am','Writing']);
+ if(s.changed&&!s.finish)items.push(['Wed · 20 min','Outline launch review'])
+ }
+ show('Flow',s.accepted?'Your accepted plan':index===1?count()+' of 47 reviewed':items.length+s.extra.length?'Your commitments':'Nothing waiting.',[['Return to Stream',home]],people[index][0],body+rows(items)+extras(),true)
+}
+function home(){pane='Stream';overlay=''}
+function pause(){s.snooze=false;s.paused=true;voice=false;home()}
+function summary(){
+ if(index===1&&s.step==='groups')return 'We reviewed '+count()+' of 47. '+(47-count())+' remain. Continue with '+backlog[s.reviewed][0].toLowerCase()+'?';
+ if(index===4&&s.step==='resume')return 'Your writing session was interrupted. The remaining 40 minutes are still open.';
+ if(index===0&&s.step==='review')return 'Your Monday draft is ready. Nothing has been scheduled yet.';
+ if(index===0&&s.first&&!s.accepted)return 'You chose '+(s.first==='design'?'the designs':'the proposal')+' for this morning.';
+ return s.history.length?'We saved your place. Your last choices are still here.':'You can always start with something else.'
+}
+function quiet(){
+ show('A little space.', 'You can put another thought here whenever you like.',[
+ ...(index===1&&s.reviewed<5?[['Review pending tasks','groups']]:[]),
+ ['Start another journey',()=>overlay='choose']],'Stream')
+}
+function scrollCue(){
+ const sc=$('#scroll'),more=$('#more');
+ more.hidden=sc.scrollHeight-sc.clientHeight-sc.scrollTop<18;
+ more.style.setProperty('--edge',($('#app').getBoundingClientRect().bottom-sc.getBoundingClientRect().bottom-12)+'px')
+}
+$('#more').onclick=()=>$('#scroll').scrollBy({top:$('#scroll').clientHeight*.73,behavior:reduced.matches?'instant':'smooth'});
+$('#scroll').onscroll=scrollCue;
+new ResizeObserver(scrollCue).observe($('#stage'));
+new ResizeObserver(scrollCue).observe($('#scroll'));
+function render(){
+ actions=[];question='';sample='';notice=s.flash||'';
+ const who=people[index];
+ $('#identity').textContent=who[0]+' · Demo';
+ $('#mobile').value=index;
+ $('#scenes').innerHTML=people.map(([n,t,r],i)=>'<button data-i="'+i+'" aria-pressed="'+(i===index)+'"><b>0'+(i+1)+'</b><span>'+t+'<small>'+n+' · '+r+'</small></span>'+(i===index?icon('arrow',15):'')+'</button>').join('');
+ $('footer').innerHTML=['Stream','Journal','Flow'].map(t=>'<button data-tab="'+t+'" '+(pane===t?'aria-current="page"':'')+'>'+icon(t,21)+t+'</button>').join('');
+ $('#app').dataset.tab=pane==='Stream'?'stream':'other';
+ $('#pause').textContent=overlay||voice||pane!=='Stream'?'Back':s.paused?'Resume':'Pause';
+ $('#pause').hidden=s.step==='quiet'&&!overlay&&pane==='Stream'&&!voice;
+ if(pane!=='Stream'||overlay||voice)notice='';
+ if(overlay==='history'){
+ show('Conversation',s.history.length?'Earlier turns in this journey.':'Your first reply will appear here.',[['Back to Stream',home]],who[0],s.history.map(([q,a])=>'<div class="turn"><span>River</span>'+esc(q)+'</div><div class="turn"><span>You</span>'+esc(a)+'</div>').join(''),true)
+ }else if(overlay==='reset'){
+ show('Restart '+who[0]+'’s journey?','This clears only this example, including typed thoughts.',[['Restart',()=>{runs[index]=initial(index);s=runs[index];home();clearInput()}],['Go back',home]])
+ }else if(overlay==='choose'){
+ show('Try another moment.','All five examples are fictional. No AI, real alerts or microphone access.',people.map(([n,t],i)=>[n+' · '+t,()=>choose(i)]))
+ }else if(pane==='Flow')flow();
+ else if(pane==='Journal')show('Journal',s.notes.length?'Saved in this example.':'Your saved thoughts will appear here.',[['Return to Stream',home]],who[0],rows(s.notes.map((n,i)=>['Note '+(i+1),n])),true);
+ else if(overlay==='typed'){
+ show('Where should this go?',pending,[['Journal',()=>capture('note')],['Flow',()=>capture('task')],['Cancel',home]],'Demo · Your current question will stay open')
+ }else if(overlay==='draft'){
+ show('Plan so far','Nothing here changes your schedule until you accept.',[['Continue planning',home]],'Monday · Draft',rows(draft())+fold('All 10 commitments',arjunRows().map(([a,b])=>b+' · '+a))+extras(),true)
+ }else if(s.paused){
+ show('Pick up where you left off?',summary(),[['Continue',()=>s.paused=false],['Later',()=>{s.snooze=true;s.paused=false}]],index===4?'Tuesday · 6 pm':'Progress saved')
+ }else if(s.snooze)show('Your place is saved.','There’s no rush.',[['Resume conversation',()=>s.snooze=false]]);
+ else if(s.step==='quiet')quiet();
+ else journeys[index]();
+ if(pane==='Stream'&&!overlay&&!s.paused&&!s.snooze&&index===0&&s.available&&!s.accepted&&!['review','adjust','discard'].includes(s.step)){
+ $('#stage').insertAdjacentHTML('beforeend','<div class="minor">'+act('See plan so far',()=>overlay='draft')+'</div>')
+ }
+ if(voice){
+ const reply=sample,send=actions[0],prior=question;
+ actions=[];notice='';
+ show('“'+reply+'”','This is a sample reply. Your microphone is off.',[['Send sample',()=>{voice=false;log(prior,reply);perform(send)}],['Cancel',()=>voice=false]],'Voice preview · Simulation')
+ }
+ $('#mic').disabled=voice||!!overlay;
+ $('#mic').style.opacity=$('#mic').disabled?'.4':'1';
+ $('#scroll').scrollTop=0;scrollCue();
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#stage').animate([{opacity:.15,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+ persist()
+}
+
+function log(q,a){s.history.push([q,a]);s.flash=''}
+function perform(f){if(typeof f==='function')f();else go(f)}
+function clearInput(){$('input').value='';$('form button').hidden=true}
+function choose(i){index=i;s=runs[i];home();voice=false;clearInput();render()}
+function capture(type){
+ if(type==='task')s.extra.push(pending);else s.notes.push(pending);
+ log('New thought',pending);pending='';
+ s.flash=type==='task'?'Saved in Flow. This new task is outside the current plan.':'Saved in Journal. Your place is unchanged.';
+ home()
+}
+function respond(i,label){
+ const fn=actions[i];if(!fn)return;
+ const original=s,oldStep=s.step;
+ const track=!voice&&!overlay&&pane==='Stream'&&!s.paused&&!s.snooze&&s.step!=='quiet'&&!['See plan so far','See my day','See Flow','See the review'].includes(label);
+ if(track)log(question,label);
+ perform(fn);
+ if(original===s&&oldStep!==s.step)clearInput();
+ render()
+}
+$('#stage').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){respond(+b.dataset.act,b.textContent);if(e.detail===0)$('#stage h2').focus({preventScroll:true})}});
+$('#scenes').onclick=e=>{const b=e.target.closest('[data-i]');if(b)choose(+b.dataset.i)};
+$('footer').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){voice=false;overlay='';pane=b.dataset.tab;render()}};
+$('#mobile').innerHTML=people.map(([n],i)=>'<option value="'+i+'">Demo · '+n+'</option>').join('');
+$('#mobile').onchange=e=>choose(+e.target.value);
+$('#reset').onclick=()=>{voice=false;overlay='reset';render()};
+$('#past').onclick=()=>{voice=false;pane='Stream';overlay=overlay==='history'?'':'history';render()};
+$('#pause').onclick=()=>{if(voice)voice=false;else if(overlay||pane!=='Stream')home();else if(s.paused)s.paused=false;else pause();render()};
+$('#mic').onclick=()=>{voice=true;render()};
+$('input').oninput=e=>$('form button').hidden=!e.target.value.trim();
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ const value=$('input').value.trim();
+ if(!value)return;
+ clearInput();$('input').blur();voice=false;home();render();
+ const text=value.toLowerCase().replace(/[.!?]+$/,'');
+ const options=[...document.querySelectorAll('#stage [data-act]')];
+ const exact=options.find(x=>x.textContent.toLowerCase().replace(/[.!?]+$/,'')===text);
+ if(exact){exact.click();return}
+ if(/^(pause|stop|later)$/.test(text))pause();
+ else if(/^(resume|continue)$/.test(text)){s.paused=false;s.snooze=false}
+ else if(index===0&&s.step==='home'&&/plan.*day/.test(text)){log(question,value);go('hours')}
+ else if(index===0&&s.step==='accepted'&&!s.replanned&&/urgent|1 pm|1pm/.test(text)){log(question,value);go('conflict')}
+ else if(index===0&&s.step==='lunch'&&/^yes\b/.test(text)&&text.includes('podcast')){
+ log(question,value);s.afternoon=true;s.notes.push(value);go('flight','Podcast thought saved in Journal.')
+ }else{
+ pending=value.replace(/^(note|task)\s*:\s*/i,'').trim()||value;
+ if(/^note\s*:/i.test(value))capture('note');
+ else if(/^task\s*:/i.test(value))capture('task');
+ else overlay='typed'
+ }
+ render()
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(voice||overlay||pane!=='Stream'))$('#pause').click()});
+window.addEventListener('pagehide',()=>{if(!['home','quiet','accepted','complete','done'].includes(s.step)&&!s.snooze){s.paused=true;persist()}});
+window.addEventListener('pageshow',e=>{if(e.persisted)render()});
+render();
+
+// Same 25 strands, frequency ratios and spectrum as RiverRibbon in WaveformView.swift.
+const canvas=$('canvas'),ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let touch=.5,lift=0,target=0,last=-100,energy=0,paintKey='';
+function point(e){const r=canvas.getBoundingClientRect();touch=(e.clientX-r.left)/r.width;target=Math.max(-26,Math.min(26,(e.clientY-r.top-r.height/2)*.55-12))}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);point(e)};
+canvas.onpointermove=e=>{if(e.buttons)point(e)};
+canvas.onlostpointercapture=()=>target=0;
+function draw(now){
+ requestAnimationFrame(draw);
+ if(now-last<32||document.hidden)return;
+ last=now;
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio||1,3);
+ if(!w||!h)return;
+ const frame=[w,h,voice,target,touch].join();
+ if(reduced.matches&&frame===paintKey)return;
+ paintKey=frame;
+ if(reduced.matches){lift=target;energy=voice?.6:0}
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ let p=reduced.matches?0:now*.00072;
+ energy+=((voice?.69+.28*Math.sin(p*11):0)-energy)*.16;
+ lift+=(target-lift)*.2;
+ const gradient=ctx.createLinearGradient(0,0,w,0);
+ ['#21c7ca00','#21c7ca','#248fff','#5957fa','#a366f2','#f78cb8','#f78cb800'].forEach((c,i)=>gradient.addColorStop(i/6,c));
+ ctx.strokeStyle=gradient;ctx.lineWidth=.75;
+ for(let j=-12;j<=12;j++){
+ const k=j/12;
+ ctx.globalAlpha=.19+.16*Math.abs(k)+.1*energy;ctx.beginPath();
+ for(let i=0;i<=128;i++){
+ const t=i/128,a=t*Math.PI*2;
+ const wave=.69*Math.sin(a*1.35-p+k*.98)+.31*Math.sin(a*2.15+p*.69-k*.72)+.16*energy*Math.sin(a*3.4-p*2+k);
+ const offset=(18+29*energy+2*Math.sin(p*.83))*wave+lift*Math.exp(-Math.pow((t-touch)*6,2))*(1+k*.24);
+ ctx.lineTo(w*t,h/2+Math.sin(t*Math.PI)*offset*Math.min(1,h/100))
+ }
+ ctx.stroke()
+ }
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
