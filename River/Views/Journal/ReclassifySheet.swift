@@ -1,78 +1,87 @@
 import SwiftUI
 import SwiftData
 
-/// Compact type picker for a journal entry. Tapping a chip reclassifies the entry and dismisses.
-struct ReclassifySheet: View {
+struct ThoughtEditor: View {
     let entry: JournalEntry
-
-    @Environment(\.modelContext) private var modelContext
+    let current: ThoughtIndex.Placement
+    let subjects: [String]
+    let changed: (ThoughtEdit) -> Void
+    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-
-    private let columns = [GridItem(.adaptive(minimum: 130), spacing: 10)]
+    @State private var selected = [String]()
+    @State private var kind = ThoughtCategory.reflection
+    @State private var fresh = ""
+    @State private var reset = false
+    @State private var failed = false
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(entry.text)
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textSecondary)
-                        .lineLimit(3)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                    LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
-                        ForEach(ThoughtType.allCases, id: \.self) { type in
-                            chip(for: type)
-                        }
+            List {
+                Text(verbatim: entry.text).lineLimit(4).foregroundStyle(.secondary)
+                Section {
+                    ForEach(available, id: \.self) { title in
+                        Button {
+                            reset = false
+                            if selected.contains(title) { selected.removeAll { $0 == title } }
+                            else { selected.append(title) }
+                        } label: { line(title, selected.contains(title) && !reset) }
                     }
+                    HStack {
+                        TextField("New subject", text: $fresh).onSubmit(add)
+                        Button("Add", action: add).disabled(clean.isEmpty)
+                    }
+                    Button { selected = []; reset = false } label: { line(ThoughtIndex.loose, selected.isEmpty && !reset) }
+                    Button { reset = true; fresh = "" } label: { line("Let River group it", reset) }
+                } header: { Text("Subjects") } footer: { Text("Saved subjects appear on linked tasks. Mention a subject in Stream to find that work when conversation memory is on.") }
+                Section("Type") {
+                    Picker("Type", selection: $kind) {
+                        ForEach(ThoughtCategory.allCases.filter { $0 != .task || current.kind == .task }) { type in
+                            Text(type.title).tag(type)
+                        }
+                    }.pickerStyle(.inline).labelsHidden()
                 }
-                .padding(20)
             }
-            .background(AppColors.background.ignoresSafeArea())
-            .navigationTitle("Reclassify")
+            .navigationTitle("Where does this belong?")
             .navigationBarTitleDisplayMode(.inline)
-        }
-        .presentationDetents([.medium])
-        .presentationDragIndicator(.visible)
-    }
-
-    private func chip(for type: ThoughtType) -> some View {
-        let isCurrent = entry.resolvedType == type
-        return Button {
-            select(type)
-        } label: {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(type.color)
-                    .frame(width: 8, height: 8)
-                Text(type.displayName)
-                    .font(AppFonts.headline)
-                    .foregroundStyle(AppColors.textPrimary)
-                Spacer(minLength: 0)
-                if isCurrent {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(type.color)
-                }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                Capsule().fill(isCurrent ? type.color.opacity(0.18) : AppColors.surface)
-            )
-            .overlay(
-                Capsule().stroke(isCurrent ? AppColors.accent : AppColors.divider, lineWidth: 1)
-            )
-            .contentShape(Capsule())
+            .onAppear { selected = current.subjects; kind = current.kind }
+            .alert("Couldn’t save the change.", isPresented: $failed) {}
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(type.displayName)
-        .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
-
-    private func select(_ type: ThoughtType) {
-        entry.reclassify(to: type, in: modelContext)
-        dismiss()
+    private var available: [String] {
+        Set(subjects + selected).subtracting([ThoughtIndex.loose]).sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+    private var clean: String { String(fresh.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60)) }
+    private func line(_ label: String, _ checked: Bool) -> some View {
+        HStack {
+            Text(verbatim: label)
+            Spacer()
+            if checked { Image(systemName: "checkmark") }
+        }.contentShape(Rectangle()).accessibilityAddTraits(checked ? .isSelected : [])
+    }
+    private func add() {
+        guard !clean.isEmpty else { return }
+        let name = available.first { ThoughtIndex.key($0) == ThoughtIndex.key(clean) } ?? clean
+        if name != ThoughtIndex.loose && !selected.contains(name) { selected.append(name) }
+        reset = false
+        fresh = ""
+    }
+    private func save() {
+        add()
+        let old = ThoughtEdit(entry)
+        var edit = old
+        if reset { edit.subjects = nil }
+        else if selected != current.subjects || (old.subjects == nil && kind == current.kind) {
+            edit.subjects = selected
+        }
+        if kind != current.kind {
+            edit.category = kind.rawValue
+            edit.type = (ThoughtType(rawValue: kind.rawValue) ?? .reflection).rawValue
+        }
+        if edit.apply(to: entry, in: context) { changed(old); dismiss() }
+        else { failed = true }
     }
 }
