@@ -33,3 +33,9 @@ One person handles Git at a time. Review the changed files, leave out local buil
 Show existing goals and all their linked steps together before changing storage. Scheduling a step changes when it appears in the week, while its project membership stays the same. Both views use the same task for completion and restoration. Keep the goal’s own status separate from its step count.
 
 Start with one goal per project. A project that spans multiple goals needs a separate design and an upgrade test with fictional records before any phone data changes. Keep the conversation rules independent of that work.
+
+## 19 December 2026 · Finding work
+
+Keep Schedule, Tasks and Projects visible together. An errand without a date or project must be easy to find. Planning belongs with the calendar. Keep the Projects label while the hierarchy evolves.
+
+A project can hold several goals. Add a new related commitment to the existing project. When the last goal finishes, ask whether to close the project. Leave it open until the person confirms. These are decisions for the storage and planning work.

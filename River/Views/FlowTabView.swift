@@ -14,18 +14,20 @@ struct FlowTabView: View {
     @State private var editingReminder: UUID?
     @State private var finishedID: UUID?
     @State private var sheet: Sheet?
-    @State private var showingProjects = false
+    private enum Page: String, CaseIterable { case schedule = "Schedule", tasks = "Tasks", projects = "Projects" }
+    private enum Filter: String, CaseIterable {
+        case all = "All tasks", unscheduled = "Unscheduled", waiting = "Waiting", completed = "Completed"
+    }
+    @State private var page = Page.schedule
+    @State private var filter = Filter.all
     @State private var projectID: UUID?
     @State private var newTitle = ""
-    @State private var laterExpanded = false
-    @State private var completedExpanded = false
     @State private var saveFailed = false
 
     private enum Sheet: Identifiable {
-        case queue, add, settings, upgrade, breakdown(FocusTask)
+        case add, settings, upgrade, breakdown(FocusTask)
         var id: String {
             switch self {
-            case .queue: "queue"
             case .add: "add"
             case .settings: "settings"
             case .upgrade: "upgrade"
@@ -37,7 +39,6 @@ struct FlowTabView: View {
     @State private var dayStore = DayPlanStore.shared
     @State private var today = Date()
     @State private var browsingDay: Date?
-    @State private var showUnscheduled = StreamCaptures.shared.guidedDump?.reviewing == true
     @AppStorage(FlowSchedule.key) private var savedSchedule = Data()
     @AppStorage(ScheduleWindow.key) private var hours = Data()
     private var schedule: FlowSchedule? {
@@ -81,18 +82,20 @@ struct FlowTabView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 if !timer.isFocusing {
-                    Picker("Flow view", selection: $showingProjects) {
-                        Text("Today & Week").tag(false)
-                        Text("Projects").tag(true)
+                    Picker("Flow view", selection: $page) {
+                        ForEach(Page.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 20).padding(.vertical, 8)
                 }
-                if showingProjects && !timer.isFocusing {
-                    projects
-                } else {
-                    dailyFlow
+                switch timer.isFocusing ? Page.schedule : page {
+                case .schedule: dailyFlow
+                case .tasks: taskList
+                case .projects: projects
                 }
+            }
+            .onChange(of: page) { _, next in
+                if next != .tasks { filter = .all }
             }
             .background(AppColors.background)
             .navigationDestination(item: $projectID) { id in
@@ -114,7 +117,6 @@ struct FlowTabView: View {
             switch item {
             case .settings: SettingsView()
             case .upgrade: ProUpgradeView()
-            case .queue: queue
             case .breakdown(let task):
                 TaskBreakdownSheet(task: task) { first in select(first) }
             case .add:
@@ -145,7 +147,7 @@ struct FlowTabView: View {
             dayStore.expire()
         }
         .onChange(of: selection) { _, _ in
-            showingProjects = false
+            page = .schedule
             projectID = nil
             editingReminder = nil
             finishedID = nil
@@ -172,10 +174,10 @@ struct FlowTabView: View {
                     suggestion(current)
                 } else if schedule != nil && !open.isEmpty {
                     heading("Nothing else is ready.")
-                    Text("Check Still open or review your plan.").foregroundStyle(.secondary)
+                    Text("Check Tasks or adjust your week.").foregroundStyle(.secondary)
                 } else if !open.isEmpty {
                     heading("Waiting on a few things.")
-                    Text("Open All tasks to see what’s holding them up.").foregroundStyle(.secondary)
+                    Text("Open Tasks to see what’s holding them up.").foregroundStyle(.secondary)
                 } else {
                     heading("Nothing waiting.")
                     primary("Add a task", action: add)
@@ -188,32 +190,28 @@ struct FlowTabView: View {
         }
         .defaultScrollAnchor(timer.isFocusing ? .center : .top)
         .scrollBounceBehavior(.basedOnSize)
+    }
 
-        HStack(spacing: 32) {
-            NavigationLink { PlanAheadView(selection: $selection) } label: {
-                Label("Plan ahead", systemImage: "calendar").frame(minHeight: 48)
-            }
-            Button { sheet = .queue } label: {
-                Label("All tasks", systemImage: "list.bullet").frame(minHeight: 48)
-            }
+    private var remainingPlan: WeekSchedule {
+        schedule?.remaining(tasks: open, now: today) ?? WeekSchedule()
+    }
+
+    private func unscheduled(in plan: WeekSchedule) -> [FocusTask] {
+        let scheduled = Set(plan.blocks.map(\.id))
+        let active = open
+        let parents = Set(active.filter(\.isProjectStep).compactMap(\.projectID))
+        return active.filter {
+            !scheduled.contains($0.id) && !parents.contains($0.id) && $0.excludedFromPlanning != true
         }
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-        .padding(.bottom, 12)
     }
 
     @ViewBuilder private var weekOverview: some View {
-        let plan = schedule?.remaining(tasks: open, now: today) ?? WeekSchedule()
+        let plan = remainingPlan
         let week = DraftWeek(plan, now: today, selection: browsingDay)
         let blocks = week.blocks(on: week.selected)
-        let scheduled = Set(plan.blocks.map(\.id))
-        let parents = Set(open.filter(\.isProjectStep).compactMap(\.projectID))
-        let unscheduled = open.filter {
-            !scheduled.contains($0.id) && !parents.contains($0.id) && $0.excludedFromPlanning != true
-        }
-        // A single unscheduled suggestion already shows its status with the focus action.
-        let showingOnlyItem = schedule == nil && finished == nil && unscheduled.count == 1
-            && unscheduled.first?.id == current?.id
+        let count = unscheduled(in: plan).count
+        let free = ScheduleWindow.read(hours).contains { !$0.busy }
+        let action = schedule != nil ? "Adjust week" : (free ? "Review plan" : "Plan my week")
         VStack(alignment: .leading, spacing: 12) {
             WeekStrip(week: week, selection: $browsingDay)
             if schedule != nil {
@@ -228,36 +226,35 @@ struct FlowTabView: View {
                     Text(date).font(.headline).accessibilityAddTraits(.isHeader)
                     agenda(blocks)
                 }
-            } else {
-                let free = ScheduleWindow.read(hours).contains { !$0.busy }
-                if week.selected != week.today {
-                    Text("Nothing scheduled for " + week.selected.formatted(.dateTime.weekday(.wide).month().day()) + ".")
-                        .foregroundStyle(.secondary)
-                }
-                NavigationLink {
-                    PlanAheadView(selection: $selection)
-                } label: {
-                    Label(free ? "Review my draft week" : "Add available hours", systemImage: "calendar.badge.plus")
-                        .frame(minHeight: 44)
-                }
+            } else if week.selected != week.today {
+                Text("Nothing scheduled for " + week.selected.formatted(.dateTime.weekday(.wide).month().day()) + ".")
+                    .foregroundStyle(.secondary)
             }
-            if !unscheduled.isEmpty && !showingOnlyItem {
-                DisclosureGroup("Still open (\(unscheduled.count))", isExpanded: $showUnscheduled) {
-                    ForEach(unscheduled) { task in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(task.title)
-                            if let timing = task.timingContext { Text(timing).foregroundStyle(.secondary) }
-                            Text(plan.gaps.first(where: { $0.id == task.id })?.reason
-                                 ?? task.waitingFor.map { "Waiting for " + $0 } ?? "Needs a time")
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 6)
-                    }
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack { weekActions(action, count: count) }
+                VStack(alignment: .leading) { weekActions(action, count: count) }
             }
         }
         .font(.subheadline)
         .multilineTextAlignment(.leading)
+    }
+
+    @ViewBuilder private func weekActions(_ title: String, count: Int) -> some View {
+        NavigationLink {
+            PlanAheadView(selection: $selection)
+        } label: {
+            Label(title, systemImage: "calendar").frame(minHeight: 44)
+        }
+        if count > 0 {
+            Spacer(minLength: 0)
+            Button {
+                filter = .unscheduled
+                page = .tasks
+            } label: {
+                Text("Still open (\(count))").frame(minHeight: 44)
+            }
+            .accessibilityHint("Show unscheduled tasks")
+        }
     }
 
     private func agenda(_ blocks: [WeekSchedule.Block]) -> some View {
@@ -393,71 +390,69 @@ struct FlowTabView: View {
         }.frame(minHeight: 44)
     }
 
-    private var queue: some View {
-        NavigationStack {
-            List {
-                let focus = current
-                if let focus {
-                    let upcoming = !timer.isFocusing && nextBlock.map { $0.id == focus.id && $0.start > today } == true
-                    Section(upcoming ? "Up next" : "Now") { row(focus) }
-                }
-                let others = open.filter { $0.id != focus?.id }
-                let planned = Set(plannedIDs)
-                let next = others.filter { planned.contains($0.id) }
-                let unscheduled = others.filter { !planned.contains($0.id) }
-                let roots = open.filter(\.isProjectGoal)
-                let groups = Dictionary(grouping: unscheduled, by: \.projectID)
-                let outstanding = Dictionary(grouping: open, by: \.projectID)
-                let projects = roots.filter { groups[$0.id] != nil }
-                let grouped = Set(projects.map(\.id))
-                let later = unscheduled.filter { item in
-                    guard let project = item.projectID else { return true }
-                    return !grouped.contains(project)
-                }
-                ForEach(projects) { goal in
-                    let members = groups[goal.id] ?? []
-                    Section {
-                        ForEach(members.filter(\.isProjectStep)) { row($0) }
-                        if members.contains(where: { $0.id == goal.id }) { row(goal) }
-                    } header: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(goal.projectSummary)
-                            if let effort = FocusTask.totalEffort(outstanding[goal.id] ?? []) {
-                                Text(effort).font(.footnote)
-                            }
-                        }.textCase(nil)
-                    }
-                }
-                if !next.isEmpty {
-                    Section("Today’s plan") { ForEach(next) { row($0) } }
-                }
-                if planned.isEmpty && !later.isEmpty {
-                    Section("Next") { ForEach(later.prefix(2)) { row($0) } }
-                }
-                let remaining = later.dropFirst(planned.isEmpty ? 2 : 0)
-                if !remaining.isEmpty {
-                    DisclosureGroup("Later", isExpanded: $laterExpanded) {
-                        ForEach(remaining) { row($0) }
-                    }
-                }
-                let completed = tasks.filter(\.isCompleted)
-                if !completed.isEmpty {
-                    DisclosureGroup("Completed", isExpanded: $completedExpanded) {
-                        ForEach(completed) { row($0) }
-                    }
-                }
-                if tasks.isEmpty { Text("Nothing waiting.").foregroundStyle(.secondary) }
-            }
-            .listStyle(.plain)
-            .navigationTitle("All tasks")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Close") { sheet = nil } }
-            }
-            .alert("Couldn’t save the change. Please try again.", isPresented: $saveFailed) {}
+    @ViewBuilder private var taskList: some View {
+        let plan = remainingPlan
+        let pending = open
+        let completed = tasks.filter(\.isCompleted)
+        let waiting = pending.filter { $0.blockedReason(in: tasks) != nil }
+        let untimed = unscheduled(in: plan)
+        let slots = Dictionary(grouping: plan.blocks, by: \.id)
+        let gaps = Dictionary(grouping: plan.gaps, by: \.id)
+        let goals = Dictionary(grouping: tasks.filter(\.isProjectGoal), by: \.id)
+        let visible = switch filter {
+        case .all: pending
+        case .waiting: waiting
+        case .unscheduled: untimed
+        case .completed: completed
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        HStack {
+            Menu {
+                Picker("Show tasks", selection: $filter) {
+                    ForEach(Filter.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+            } label: {
+                Label(filter.rawValue, systemImage: "line.3.horizontal.decrease.circle")
+                    .frame(minHeight: 44)
+            }
+            .accessibilityIdentifier("task-filter")
+            Spacer()
+            if filter != .all {
+                Button("Show all") { filter = .all }.frame(minHeight: 44)
+            }
+        }
+        .padding(.horizontal, 20)
+        List {
+            if !visible.isEmpty {
+                Section(filter == .all ? "Open" : filter.rawValue) {
+                    ForEach(visible) { task in
+                        VStack(alignment: .leading, spacing: 3) {
+                            row(task)
+                            if task.isProjectStep, let id = task.projectID, let goal = goals[id]?.first {
+                                Button { projectID = id } label: {
+                                    Label(goal.projectSummary, systemImage: "folder")
+                                }.buttonStyle(.borderless).font(.footnote)
+                            }
+                            if let slot = slots[task.id]?.first {
+                                Label(timeLabel(slot), systemImage: "calendar").font(.footnote)
+                            } else if filter == .unscheduled, let reason = gaps[task.id]?.first?.reason,
+                                      task.blockedReason(in: tasks) == nil {
+                                Text(reason).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+            if filter == .all && !completed.isEmpty {
+                Section("Completed") { ForEach(completed) { row($0) } }
+            }
+        }
+        .listStyle(.plain)
+        .overlay {
+            if visible.isEmpty && (filter != .all || completed.isEmpty) {
+                ContentUnavailableView(filter == .all ? "No tasks yet" : "No matching tasks",
+                                       systemImage: "checklist")
+            }
+        }
     }
 
     // A goal and its steps are the existing records. Scheduling never changes membership.
@@ -644,7 +639,7 @@ struct FlowTabView: View {
 
     private func select(_ task: FocusTask) {
         projectID = nil
-        showingProjects = false
+        page = .schedule
         selection = task.id.uuidString
         finishedID = nil
     }

@@ -2,9 +2,15 @@
 
 [Project brief](river-handoff.md) · [Decisions](decisions.md)
 
-**18 December 2026 · Projects in Flow**
+**19 December 2026 · Schedule, Tasks and Projects**
 
-Codex added **Today & Week** and **Projects** in [Flow](../../River/Views/FlowTabView.swift). Open Projects to find an existing goal, including its scheduled, unscheduled and completed steps. The folder under a suggested step opens the same project. This first version reads existing task links. It cannot yet combine multiple goals or collect related Thoughts into a single project.
+Codex updated [Flow](../../River/Views/FlowTabView.swift). Schedule puts one planning action below the calendar. It changes from **Plan my week** to **Review plan** when free hours exist and **Adjust week** when following an accepted schedule. **Still open** opens Tasks filtered to unscheduled work. Tasks also shows all work, waiting tasks or completed tasks. The timer keeps the focus screen clear.
+
+The isolated iPhone build passed. A temporary simulator walkthrough found an undated errand through Tasks and Still open. It verified all three planning button states, including a return to draft after adding hours. It also completed a scheduled project step and restored it in Tasks. These checks used fictional records and the prior storage model.
+
+## Projects in Flow
+
+Open Projects to find an existing goal, including its scheduled, unscheduled and completed steps. The folder under a suggested step opens the same project. This first version reads existing task links. It cannot yet combine multiple goals or collect related Thoughts into a single project.
 
 The River simulator build passed. A temporary iPhone simulator walkthrough checked the empty state, then a fictional project with three steps. Completing a scheduled step changed progress from one to two. Restoring it through All tasks returned progress to one. No phone data was changed.
 
