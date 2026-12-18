@@ -10,9 +10,8 @@ final class PlanningNotificationService {
 
     private let prompts = [
         "Ready to plan your day?",
-        "What's on your mind this morning?",
-        "Let's map out today.",
-        "Morning — time to set your course.",
+        "What would you like to start with?",
+        "Want to plan today together?",
         "What matters most today?",
     ]
 
@@ -25,8 +24,7 @@ final class PlanningNotificationService {
     }
 
     var scheduledHour: Int {
-        let stored = UserDefaults.standard.integer(forKey: UserDefaultsKeys.planningRitualHour)
-        return stored == 0 ? 8 : stored
+        UserDefaults.standard.object(forKey: UserDefaultsKeys.planningRitualHour) as? Int ?? 8
     }
 
     var scheduledMinute: Int {
