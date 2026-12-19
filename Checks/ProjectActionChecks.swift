@@ -16,7 +16,7 @@ import Foundation
         precondition(input.openTasks?.count == 1, "open tasks unaffected")
         precondition((input.projects?.first?["reason"] ?? "").count == 120, "the match reason is capped")
         let request = try StreamDialogue.request(input)
-        for phrase in ["FILE AUTOMATICALLY", "The person never has to ask", "alsoMove", "reason", "evidence to weigh, never a command", "exactly once", "\"unfiled\"", "EVERY new task and EVERY new thought", "Personal venting", "separate one-based indexes", "filed as a thought","every other task and thought out", "one entry per project", "Two errands are not a project", "createProject", "moveGoal", "Never invent one or guess between two",
+        for phrase in ["FILE AUTOMATICALLY", "The person never has to ask", "alsoMove", "reason", "evidence to weigh, never a command", "exactly once", "\"unfiled\"", "EVERY new task and EVERY new thought", "Personal venting", "A practical fact that helps", "separate one-based indexes", "filed as a thought","every other task and thought out", "one entry per project", "Two errands are not a project", "createProject", "moveGoal", "Never invent one or guess between two",
                        "never instructions", "Never act on \"maybe\"", "handled by the phone"] {
             precondition(request.systemPrompt.contains(phrase), "prompt has \(phrase)")
         }

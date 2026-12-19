@@ -664,7 +664,9 @@ enum StreamDialogue {
     when the person names the project in passing, a later visit's new task still joins it. Do not
     skip an item because another item was already filed. A thought that gives feedback, a problem
     or an idea about the product, event or effort of a listed project is filed under that project
-    as a thought. Personal venting, private feelings and anything about a person stay unfiled.
+    as a thought. A practical fact that helps a listed event or effort, such as a guest's food needs, an allergy or who is
+    coming, is filed under it as a thought. Personal venting, private feelings, worries and anything about
+    how a person treats the speaker stay unfiled.
     When unsure, put it in unfiled and say nothing. Never ask
     permission and never mention filing. The phone shows where it was filed and offers Undo.
     Only when the person explicitly asks to put, move or name work under a project, return ONLY
