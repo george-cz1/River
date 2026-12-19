@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-@main struct StreamFilingChecks {
+struct StreamFilingChecks {
     @MainActor static func main() throws {
         let schema = Schema([Project.self, FocusTask.self, JournalEntry.self])
         let config = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)

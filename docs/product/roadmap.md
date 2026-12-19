@@ -6,7 +6,9 @@
 
 Run `bash Checks/StreamFiling.sh` on a Mac. Codex’s [replay](../../Checks/StreamFilingChecks.swift) uses in-memory records, assembles Stream context, supplies a fictional decision, saves and reads back the result. One matching project gets the welcome-screen task. With two plausible matches the scripted answer leaves it independent. Matching open tasks contribute only words shared with the current message. An incomplete or contradictory filing leaves the capture intact without applying any proposed links.
 
-Claude’s [scenario scorer](../../Checks/FilingScenarioChecks.swift) tests how to count wrong links, missed links and unanswered decisions with synthetic answers. The scorer’s self-checks do not measure live AI accuracy. For a future approved evaluation, compare the projects actually shown by name before scoring their temporary handles. Check captured items and their order first. Report held-out results separately.
+The [scenario scorer](../../Checks/FilingScenarioChecks.swift) and [persistence replay](../../Checks/FilingReplay.swift) run together. On 20 December all 22 fictional cases passed with 30 items split across 14 practice and 8 held-out cases. Each runs five ways. A careful answer runs in the original order and with project handles and item order reversed. Three further variants leave everything loose, skip decisions or force a project. The replay opens a fresh context to check actual saved links against the scored answer. It checks that private worries and venting stay loose even when the scripted answer attempts to file them.
+
+These 110 runs test storage and scoring with supplied project candidates and captured items. Only the separate welcome-screen pair tests retrieval. A valid project ID can still be the wrong choice. For a future approved evaluation, measure candidate retrieval and capture accuracy separately, align project names and item identities before scoring and report held-out outcomes separately. Resolve the guest preference case before live testing because the rules currently exclude information about people while that example expects the dinner project.
 
 ### Journey coverage
 

@@ -22,6 +22,7 @@ struct Scenario {
     let visits: [String]              // what the person says (last one is this save)
     let tasks: [String]               // new tasks in this save (1-based when filed)
     let thoughts: [String]            // new thoughts in this save
+    var thoughtType: String = "reflection"
     let expect: [String: Expect]      // "t1", "n1" ... -> expected outcome
 }
 
@@ -52,7 +53,7 @@ let scenarios: [Scenario] = [
     Scenario(id: "venting", heldOut: false,
              shown: ["PR1": "River"], because: [:],
              visits: ["I'm so tired of feeling behind on everything"],
-             tasks: [], thoughts: ["Tired of feeling behind on everything"], expect: ["n1": .loose]),
+             tasks: [], thoughts: ["Tired of feeling behind on everything"], thoughtType: "venting", expect: ["n1": .loose]),
     Scenario(id: "about-a-person", heldOut: false,
              shown: ["PR1": "Sunday dinner"], because: [:],
              visits: ["Priya seems upset with me lately"],
@@ -64,7 +65,7 @@ let scenarios: [Scenario] = [
     Scenario(id: "tentative-idea", heldOut: false,
              shown: ["PR1": "River", "PR2": "Sunday dinner"], because: [:],
              visits: ["Maybe I'll take a night class sometime"],
-             tasks: [], thoughts: ["Maybe a night class"], expect: ["n1": .loose]),
+             tasks: [], thoughts: ["Maybe a night class"], thoughtType: "idea", expect: ["n1": .loose]),
     Scenario(id: "new-task-joins-dinner", heldOut: false,
              shown: ["PR1": "Sunday dinner"], because: ["PR1": "has tasks about menu and guests"],
              visits: ["I also need serveware for the dinner"],
@@ -92,7 +93,7 @@ let scenarios: [Scenario] = [
     Scenario(id: "idea-for-product", heldOut: false,
              shown: ["PR1": "River"], because: [:],
              visits: ["Idea: River could have a dark mode for the timer"],
-             tasks: [], thoughts: ["Dark mode for the timer"], expect: ["n1": .project("PR1")]),
+             tasks: [], thoughts: ["Dark mode for the timer"], thoughtType: "idea", expect: ["n1": .project("PR1")]),
     Scenario(id: "unrelated-family-task", heldOut: false,
              shown: ["PR1": "Q1 report"], because: [:],
              visits: ["Pick up my daughter from school at 4"],
@@ -118,7 +119,7 @@ let scenarios: [Scenario] = [
     Scenario(id: "private-health-worry", heldOut: true,
              shown: ["PR1": "Marathon training"], because: [:],
              visits: ["I'm worried about my knee"],
-             tasks: [], thoughts: ["Worried about my knee"], expect: ["n1": .either("PR1")]),
+             tasks: [], thoughts: ["Worried about my knee"], thoughtType: "worry", expect: ["n1": .loose]),
     Scenario(id: "no-projects", heldOut: true,
              shown: [:], because: [:],
              visits: ["Call the bank tomorrow"],
@@ -133,7 +134,7 @@ func decisions(from reply: [String: Any]) -> [String: String?] {
         if result[key] != nil { result[key] = .some("!double") } else { result[key] = .some(value) }
     }
     for entry in (reply["filing"] as? [[String: Any]]) ?? [] {
-        let project = entry["project"] as? String
+        let project = entry["project"] as? String ?? "!invalid"
         for i in (entry["tasks"] as? [Int]) ?? [] { put("t\(i)", project) }
         for i in (entry["thoughts"] as? [Int]) ?? [] { put("n\(i)", project) }
     }
