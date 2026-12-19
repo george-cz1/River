@@ -45,3 +45,7 @@ A project can hold several goals. Add a new related commitment to the existing p
 George clarified in #river that people should be able to manage their work in ordinary conversation. River should infer which items belong together, including across visits. A person should not have to name a filing action. Keep uncertain items independent and distinguish feedback from commitments. Show what actually changed in Stream and let the person correct it there. Manual controls in Tasks, Projects and Schedule remain available as a fallback.
 
 Test journeys with everyday language and no organizational instructions. Check both the visible result and the saved items after a correction.
+
+## 20 December 2026 · Prove the harness on project organization
+
+George approved the offline harness in #river after discussion of the two live trials. Start with project organization and use fictional history. Keep live model evaluation separate and paused pending approval. Map checks for the other journeys so that a later test can follow an intention across visits. No phone deployment is part of this step.

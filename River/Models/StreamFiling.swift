@@ -9,6 +9,7 @@ struct StreamFiling {
         let id: UUID
         let name: String
         let parent: UUID?
+        var reason: String?
     }
     var projects = [String: Ref]()
     var goals = [String: Ref]()
@@ -17,16 +18,45 @@ struct StreamFiling {
         name.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
     }
 
-    static func references(in db: ModelContext, safe: (String) -> Bool = { _ in true }, matching matches: (String) -> Bool) throws -> Self {
+    static func references(in db: ModelContext, message: String, previous: String = "") throws -> Self {
+        guard StreamMemory.permitsMemory(message), !GuidedDump.privateTurn(message) else { return Self() }
+        let terms = StreamMemory.terms(message)
+        let search = key(message + (StreamMemory.followsThread(message) ? " " + previous : ""))
+        return try references(in: db, safe: StreamMemory.permitsMemory, message: message) { title in
+            !title.isEmpty && (search.contains(key(title)) || !StreamMemory.terms(title).isDisjoint(with: terms))
+        }
+    }
+
+    static func references(in db: ModelContext, safe: (String) -> Bool = { _ in true },
+                           message: String = "", matching matches: (String) -> Bool) throws -> Self {
         var result = Self()
         let records = try db.fetch(FetchDescriptor<Project>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
         let tasks = try db.fetch(FetchDescriptor<FocusTask>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
-        let candidates = tasks.filter { $0.isProjectGoal && !$0.isCompleted && $0.excludedFromPlanning != true && matches($0.title) }
-        let parents = Set(tasks.filter {
-            $0.projectRecordID != nil && !$0.isCompleted && $0.excludedFromPlanning != true && matches($0.title)
-        }.compactMap(\.projectRecordID))
+        let active = tasks.filter {
+            !$0.isCompleted && $0.excludedFromPlanning != true && ($0.isProjectGoal || $0.projectRecordID != nil)
+                && safe($0.title) && !GuidedDump.privateTurn($0.title) && matches($0.title)
+        }
+        let candidates = active.filter(\.isProjectGoal)
+        let parents = Set(active.compactMap(\.projectRecordID))
+        // Only repeat words already in this turn. Never attach the historical title as evidence.
+        let words = message.lowercased().split { !$0.isLetter }.map(String.init)
+        var evidence = [UUID: [String]]()
+        for task in active {
+            guard let parent = task.projectRecordID else { continue }
+            let terms = StreamMemory.terms(task.title)
+            var shared = [String]()
+            for word in words where terms.contains(word) && !shared.contains(word) {
+                shared.append(word)
+                if shared.count == 5 { break }
+            }
+            let best = evidence[parent] ?? []
+            if shared.count > best.count || (shared.count == best.count && shared.lexicographicallyPrecedes(best)) {
+                evidence[parent] = shared
+            }
+        }
         for p in records where p.resolvedStatus != .done && safe(p.name) && (matches(p.name) || parents.contains(p.id)) {
-            result.projects["PR\(result.projects.count + 1)"] = Ref(id: p.id, name: p.name, parent: nil)
+            result.projects["PR\(result.projects.count + 1)"] = Ref(id: p.id, name: p.name, parent: nil,
+                reason: evidence[p.id].map { "Open task mentions " + String($0.joined(separator: " ").prefix(80)) })
             if result.projects.count == 8 { break }
         }
         for goal in candidates.prefix(8) {
@@ -38,7 +68,9 @@ struct StreamFiling {
     var hints: [[String: String]] {
         var records = [[String: String]]()
         for (handle, ref) in projects.sorted(by: { $0.key < $1.key }) {
-            records.append(["kind": "projectRef", "target": handle, "name": String(ref.name.prefix(120))])
+            var hint = ["kind": "projectRef", "target": handle, "name": String(ref.name.prefix(120))]
+            hint["reason"] = ref.reason
+            records.append(hint)
         }
         for k in goals.keys.sorted() {
             guard let goal = goals[k] else { continue }
@@ -68,6 +100,26 @@ struct StreamFiling {
         let mode: String
         let filing: [Entry]?
         let actions: [Action]?
+        struct Unfiled: Decodable {
+            let tasks: [Int]?
+            let thoughts: [Int]?
+        }
+        var unfiled: Unfiled?
+
+        enum Coverage { case complete, missing, invalid }
+
+        func coverage(tasks: Int, thoughts: Int) -> Coverage {
+            func check(_ assigned: [Int], _ loose: [Int]?, _ total: Int) -> Coverage {
+                let all = assigned + (loose ?? [])
+                guard all.allSatisfy({ $0 > 0 && $0 <= total }), Set(all).count == all.count else { return .invalid }
+                return all.count == total ? .complete : .missing
+            }
+            let groups = filing ?? []
+            let results = [check(groups.flatMap { $0.tasks ?? [] }, unfiled?.tasks, tasks),
+                           check(groups.flatMap { $0.thoughts ?? [] }, unfiled?.thoughts, thoughts)]
+            if results.contains(.invalid) { return .invalid }
+            return results.contains(.missing) ? .missing : .complete
+        }
     }
 
     struct Change {
@@ -89,7 +141,7 @@ struct StreamFiling {
     // Decode explicit project commands separately. A malformed action can never become a capture.
     func entries(_ envelope: Envelope, source: String) -> [Entry]? {
         if envelope.mode == "save", envelope.actions == nil { return envelope.filing }
-        guard envelope.mode == "project", envelope.filing == nil,
+        guard envelope.mode == "project", envelope.filing == nil, envelope.unfiled == nil,
               let actions = envelope.actions, (1...12).contains(actions.count),
               source.range(of: #"(?i)\b(create|make|put|move|file|add|group|organize|organise)\b"#, options: .regularExpression) != nil,
               source.range(of: #"(?i)\b(maybe|might|should|don.t|not|never)\b"#, options: .regularExpression) == nil else { return nil }
@@ -118,6 +170,7 @@ struct StreamFiling {
                in db: ModelContext) throws -> Result? {
         guard let entries = entries(envelope, source: source), (1...8).contains(entries.count) else { return nil }
         let automatic = envelope.mode == "save"
+        if automatic && envelope.coverage(tasks: tasks.count, thoughts: notes.count) != .complete { return nil }
         let saved = try db.fetch(FetchDescriptor<Project>())
         let all = try db.fetch(FetchDescriptor<FocusTask>())
         var result = Result()
@@ -161,7 +214,7 @@ struct StreamFiling {
             let newGoals = Set(group.filter(\.isProjectGoal).map(\.id))
             // A linked step and its goal cannot land in different projects.
             for task in tasks where task.isProjectStep && task.projectID.map(newGoals.contains) == true {
-                if !group.contains(where: { $0.id == task.id }) { group.append(task) }
+                guard group.contains(where: { $0.id == task.id }) else { return nil }
             }
             for index in entry.thoughts ?? [] {
                 guard index > 0, index <= notes.count else { return nil }

@@ -2,13 +2,30 @@
 
 [Project brief](river-handoff.md) · [Decisions](decisions.md)
 
+## 20 December 2026 · Offline journey checks
+
+Run `bash Checks/StreamFiling.sh` on a Mac. Codex’s [replay](../../Checks/StreamFilingChecks.swift) uses in-memory records, assembles Stream context, supplies a fictional decision, saves and reads back the result. One matching project gets the welcome-screen task. With two plausible matches the scripted answer leaves it independent. Matching open tasks contribute only words shared with the current message. An incomplete or contradictory filing leaves the capture intact without applying any proposed links.
+
+Claude’s [scenario scorer](../../Checks/FilingScenarioChecks.swift) tests how to count wrong links, missed links and unanswered decisions with synthetic answers. The scorer’s self-checks do not measure live AI accuracy. For a future approved evaluation, compare the projects actually shown by name before scoring their temporary handles. Check captured items and their order first. Report held-out results separately.
+
+### Journey coverage
+
+| Journey | Check | Status in this harness |
+| --- | --- | --- |
+| Organizing | Confirm relevant history, separate unrelated items, reject conflicting links and undo a correction | Offline replay and checks |
+| First visit | Contrast repeated empty replies with short replies that add commitments | Proposed next |
+| Planning | Contrast a single errand with a goal that needs a planning step | Planned |
+| Schedule | Fit work around commitments and move it when availability changes | Planned |
+| Reminders | Follow up on open work and cancel pending reminders when completed | Planned |
+| Across visits | Capture Sunday dinner, remember a dietary preference, adapt the menu, schedule shopping, then stop reminders after shopping | Planned |
+
 ## 20 December 2026 · Automatic filing in Stream
 
 Codex connected [Stream filing](../../River/Models/StreamFiling.swift) to ordinary personalized Stream captures. The app sends relevant project and goal references, validates each proposed group before changing links, and saves links with the capture. Stream shows the result with **Undo filing**. The Projects view also shows related standalone tasks and Thoughts. Guided first visits and captures without memory are outside this pass.
 
 Run `bash Checks/StreamFiling.sh` for fictional in-memory checks. The temporary iPhone simulator used scripted replies and the pending conversation rules. It separated two projects from an unrelated errand, saved feedback without a task, and checked button undo, a spoken-style correction and undo as text. This verifies the app response to supplied decisions. It does not measure AI judgment or speech recognition.
 
-The conversation rules remain a separate local draft until live testing. The app checkpoint alone does not prompt the model for filing decisions. Next, with approval for live costs, evaluate the same fictional cases over several visits without filing instructions. Confirm the model leaves uncertain items alone. The phone remains on 6a00900.
+Two fictional live rounds found missed links and feedback classified as venting. In the second round, the app identified a related project through an earlier task but supplied only its name. Both rounds predate the current evidence and coverage checks. Paid testing is paused.
 
 ## 19 December 2026 · Schedule, Tasks and Projects
 

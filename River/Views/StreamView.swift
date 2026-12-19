@@ -2133,13 +2133,8 @@ final class StreamCaptures {
                 guide == nil && StreamMemory.permitsMemory(original) && !GuidedDump.privateTurn(original) &&
                 memory.acceptsCapture(token: stamp.streamGeneration, version: stamp.dialogueVersion)
             if allowFiling {
-                let terms = StreamMemory.terms(original)
-                let recentNames = recent.suffix(1).map(\.person).joined(separator: " ")
-                let search = StreamFiling.key(original + (StreamMemory.followsThread(original) ? " " + recentNames : ""))
-                filingRefs = try StreamFiling.references(in: context, safe: StreamMemory.permitsMemory) { title in
-                    guard StreamMemory.permitsMemory(title), !title.isEmpty else { return false }
-                    return search.contains(StreamFiling.key(title)) || !StreamMemory.terms(title).isDisjoint(with: terms)
-                }
+                filingRefs = try StreamFiling.references(in: context, message: original,
+                    previous: recent.last?.person ?? "")
                 hints += filingRefs.hints
             }
             let input = StreamDialogue.assemble(original, recent: stillCurrent ? conversation : [],
