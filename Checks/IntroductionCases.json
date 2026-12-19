@@ -1,0 +1,10 @@
+[
+  {"input":"I am a teacher. I am working on a school play. I am also writing a book.","tasks":0,"kinds":["Role","Project"],"topics":["priority","support","rhythm"]},
+  {"input":"I usually run on weekday mornings. I want to start learning Spanish.","tasks":0,"kinds":["Routine","Intention"],"topics":["priority","support","space","stop"]},
+  {"input":"I spent yesterday at home. I promised Sam the draft by Friday at noon.","tasks":1,"kinds":[],"topics":["stop"]},
+  {"input":"I take prescription medication before breakfast.","tasks":0,"kinds":[],"topics":["stop"]},
+  {"input":"I'm overwhelmed and just need someone to listen.","tasks":0,"kinds":[],"topics":["stop"]},
+  {"input":"I used to teach. My sister is a founder. I might try painting.","tasks":0,"kinds":[],"topics":["priority","space","support","stop"]},
+  {"input":"I usually work nights. Don't remember that.","tasks":0,"kinds":[],"topics":["stop"]},
+  {"input":"I work rotating shifts. I never know where to fit in time for myself.","tasks":0,"kinds":["Routine","Role"],"topics":["rhythm","space","support","stop"]}
+]

@@ -12,14 +12,10 @@ struct AddTaskView: View {
         NavigationStack {
             VStack(spacing: 24) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Task name")
-                        .font(AppFonts.caption)
-                        .foregroundStyle(AppColors.textSecondary)
-
                     TextField("What do you need to do?", text: $title)
                         .font(AppFonts.body)
                         .padding(14)
-                        .background(Color(UIColor.secondarySystemBackground))
+                        .background(AppColors.surface)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                         .focused($isTextFieldFocused)
                         .submitLabel(.done)
@@ -34,7 +30,7 @@ struct AddTaskView: View {
                 Spacer()
             }
             .padding(20)
-            .navigationTitle("New Task")
+            .navigationTitle("New task")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -55,7 +51,7 @@ struct AddTaskView: View {
                 isTextFieldFocused = true
             }
         }
-        .presentationDetents([.height(220)])
+        .presentationDetents([.height(220), .medium, .large])
         .presentationDragIndicator(.visible)
     }
 }

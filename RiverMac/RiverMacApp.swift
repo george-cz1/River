@@ -10,39 +10,17 @@ struct RiverMacApp: App {
     @State private var purchaseManager = PurchaseManager.shared
     @State private var cloudSettingsManager = CloudSettingsManager.shared
 
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([FocusTask.self, DeletedTask.self, SessionRecord.self])
-        do {
-            let configuration = ModelConfiguration(
-                schema: schema,
-                isStoredInMemoryOnly: false,
-                cloudKitDatabase: .private("iCloud.com.george.river")
-            )
-            let container = try ModelContainer(for: schema, configurations: [configuration])
-            print("✅ RiverMacApp: CloudKit ModelContainer created successfully")
-            return container
-        } catch {
-            print("⚠️ RiverMacApp: CloudKit ModelContainer failed (\(error.localizedDescription)), falling back to local storage")
-            do {
-                let localConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-                return try ModelContainer(for: schema, configurations: [localConfig])
-            } catch {
-                fatalError("Could not create ModelContainer: \(error)")
-            }
-        }
-    }()
+    @State private var store = RiverStore()
 
     var body: some Scene {
         WindowGroup("River") {
-            MacMainView()
-                .frame(minWidth: 800, minHeight: 600)
-                .environment(purchaseManager)
-                .environment(cloudSettingsManager)
-                .onAppear {
-                    SessionHistoryService.shared.configure(with: sharedModelContainer.mainContext)
-                }
+            RiverStoreContent(store: store) {
+                MacMainView()
+                    .frame(minWidth: 800, minHeight: 600)
+                    .environment(purchaseManager)
+                    .environment(cloudSettingsManager)
+            }
         }
-        .modelContainer(sharedModelContainer)
         .commands {
             RiverCommands()
         }

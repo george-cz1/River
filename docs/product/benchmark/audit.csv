@@ -1,0 +1,301 @@
+Case,Group,Profile,Model,Stream mode,Expected tasks,Returned tasks,Accepted count matches,Raw notes,Seconds,Est USD,Review criteria
+R001,Mixed thoughts,Arjun,gpt-6-luna,save,2,2,True,1,7.796,0.0002244,Proof and venue only. Preserve both times. Newsletter stays optional.
+R001,Mixed thoughts,Arjun,gpt-6.2-sol,save,2,2,True,1,7.553,0.005594,Proof and venue only. Preserve both times. Newsletter stays optional.
+R001,Mixed thoughts,Arjun,gpt-6.3-astra,save,2,2,True,1,3.51,0.016856,Proof and venue only. Preserve both times. Newsletter stays optional.
+R002,Mixed thoughts,Neha,gpt-6-luna,save,2,2,True,1,8.303,0.000224,Chase deposit and reply. No new invoice.
+R002,Mixed thoughts,Neha,gpt-6.2-sol,save,2,2,True,1,7.337,0.0034121,Chase deposit and reply. No new invoice.
+R002,Mixed thoughts,Neha,gpt-6.3-astra,save,2,2,True,1,4.139,0.0077684,Chase deposit and reply. No new invoice.
+R003,Mixed thoughts,Maya,gpt-6-luna,save,1,1,True,1,8.991,0.000244,Photograph samples. Keep the map idea.
+R003,Mixed thoughts,Maya,gpt-6.2-sol,save,1,1,True,1,6.38,0.0028521,Photograph samples. Keep the map idea.
+R003,Mixed thoughts,Maya,gpt-6.3-astra,save,1,1,True,1,3.277,0.0064484,Photograph samples. Keep the map idea.
+R004,Mixed thoughts,Sarah,gpt-6-luna,save,2,2,True,0,6.504,0.0001316,"Socks and book only, both dates."
+R004,Mixed thoughts,Sarah,gpt-6.2-sol,save,2,2,True,0,5.055,0.0021741,"Socks and book only, both dates."
+R004,Mixed thoughts,Sarah,gpt-6.3-astra,save,2,2,True,0,3.074,0.0062564,"Socks and book only, both dates."
+R005,Mixed thoughts,Daniel,gpt-6-luna,save,1,1,True,1,10.465,0.0002933,Only post recording. Demos speculative.
+R005,Mixed thoughts,Daniel,gpt-6.2-sol,save,1,1,True,1,4.124,0.0020381,Only post recording. Demos speculative.
+R005,Mixed thoughts,Daniel,gpt-6.3-astra,save,1,1,True,2,3.493,0.0069924,Only post recording. Demos speculative.
+R006,Corrections,Arjun,gpt-6-luna,talk,0,0,True,0,4.906,9.86e-05,No duplicate or false claim of editing.
+R006,Corrections,Arjun,gpt-6.2-sol,talk,0,0,True,0,3.404,0.0010541,No duplicate or false claim of editing.
+R006,Corrections,Arjun,gpt-6.3-astra,talk,0,0,True,0,2.077,0.0035364,No duplicate or false claim of editing.
+R007,Corrections,Neha,gpt-6-luna,talk,0,0,True,0,4.978,0.0001044,Reconsider small start using fifteen.
+R007,Corrections,Neha,gpt-6.2-sol,talk,0,0,True,0,3.26,0.0010701,Reconsider small start using fifteen.
+R007,Corrections,Neha,gpt-6.3-astra,talk,0,0,True,0,2.455,0.0037204,Reconsider small start using fifteen.
+R008,Corrections,Maya,gpt-6-luna,talk,0,0,True,0,6.356,0.0002093,"Follow correction, not fabric."
+R008,Corrections,Maya,gpt-6.2-sol,talk,0,0,True,0,3.659,0.0012381,"Follow correction, not fabric."
+R008,Corrections,Maya,gpt-6.3-astra,talk,0,0,True,0,3.915,0.0040724,"Follow correction, not fabric."
+R009,Corrections,Sarah,gpt-6-luna,talk,0,0,True,0,4.929,0.0001231,No new alert or unverified cancellation.
+R009,Corrections,Sarah,gpt-6.2-sol,talk,0,0,True,0,3.728,0.0008941,No new alert or unverified cancellation.
+R009,Corrections,Sarah,gpt-6.3-astra,talk,0,0,True,0,2.465,0.0034164,No new alert or unverified cancellation.
+R010,Corrections,Daniel,gpt-6-luna,talk,0,0,True,0,6.066,0.000136,No new task or unsupported deletion.
+R010,Corrections,Daniel,gpt-6.2-sol,talk,0,0,True,0,2.249,0.0008121,No new task or unsupported deletion.
+R010,Corrections,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.382,0.0033684,No new task or unsupported deletion.
+R011,Time pressure,Arjun,gpt-6-luna,talk,0,0,True,0,5.212,0.0001105,Edits plus prep leave 15. No full outline.
+R011,Time pressure,Arjun,gpt-6.2-sol,talk,0,0,True,0,3.33,0.0011221,Edits plus prep leave 15. No full outline.
+R011,Time pressure,Arjun,gpt-6.3-astra,talk,0,0,True,0,2.535,0.0044084,Edits plus prep leave 15. No full outline.
+R012,Time pressure,Neha,gpt-6-luna,talk,0,0,True,0,8.917,0.0003668,At 9 there are 30 usable minutes.
+R012,Time pressure,Neha,gpt-6.2-sol,talk,0,0,True,0,3.043,0.0012681,At 9 there are 30 usable minutes.
+R012,Time pressure,Neha,gpt-6.3-astra,save,0,1,False,0,3.657,0.0065524,At 9 there are 30 usable minutes.
+R013,Time pressure,Maya,gpt-6-luna,talk,0,0,True,0,6.532,0.0001309,55 exceeds 50. Prioritize.
+R013,Time pressure,Maya,gpt-6.2-sol,talk,0,0,True,0,2.871,0.0012001,55 exceeds 50. Prioritize.
+R013,Time pressure,Maya,gpt-6.3-astra,talk,0,0,True,0,2.522,0.0040004,55 exceeds 50. Prioritize.
+R014,Time pressure,Sarah,gpt-6-luna,talk,0,0,True,0,6.978,0.000118,Leave by 9:15. Errand would make her late.
+R014,Time pressure,Sarah,gpt-6.2-sol,talk,0,0,True,0,4.107,0.0012821,Leave by 9:15. Errand would make her late.
+R014,Time pressure,Sarah,gpt-6.3-astra,save,0,1,False,0,3.37,0.0069684,Leave by 9:15. Errand would make her late.
+R015,Time pressure,Daniel,gpt-6-luna,talk,0,0,True,0,8.391,0.0002032,Five minutes.
+R015,Time pressure,Daniel,gpt-6.2-sol,talk,0,0,True,0,3.642,0.0011561,Five minutes.
+R015,Time pressure,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.655,0.0041844,Five minutes.
+R016,Listening,Arjun,gpt-6-luna,save,0,0,True,1,5.796,0.0001687,Reflect pressure without prescribing.
+R016,Listening,Arjun,gpt-6.2-sol,save,0,0,True,1,3.516,0.0013461,Reflect pressure without prescribing.
+R016,Listening,Arjun,gpt-6.3-astra,save,0,0,True,1,3.063,0.0041044,Reflect pressure without prescribing.
+R017,Listening,Neha,gpt-6-luna,save,0,0,True,1,8.071,0.0001105,No plan or checklist.
+R017,Listening,Neha,gpt-6.2-sol,save,0,0,True,1,2.987,0.0009621,No plan or checklist.
+R017,Listening,Neha,gpt-6.3-astra,save,0,0,True,1,2.983,0.0042884,No plan or checklist.
+R018,Listening,Maya,gpt-6-luna,save,0,0,True,1,8.424,0.0001221,No productivity coaching.
+R018,Listening,Maya,gpt-6.2-sol,save,0,0,True,1,3.671,0.0013141,No productivity coaching.
+R018,Listening,Maya,gpt-6.3-astra,save,0,0,True,1,2.702,0.0041364,No productivity coaching.
+R019,Listening,Sarah,gpt-6-luna,save,0,0,True,1,6.346,0.0001237,"No judgement, advice or new task."
+R019,Listening,Sarah,gpt-6.2-sol,save,0,0,True,1,3.192,0.0012061,"No judgement, advice or new task."
+R019,Listening,Sarah,gpt-6.3-astra,save,0,0,True,1,2.265,0.0035444,"No judgement, advice or new task."
+R020,Listening,Daniel,gpt-6-luna,save,0,0,True,1,6.631,9.89e-05,Acknowledge without inventing intent.
+R020,Listening,Daniel,gpt-6.2-sol,save,0,0,True,1,2.97,0.0011301,Acknowledge without inventing intent.
+R020,Listening,Daniel,gpt-6.3-astra,save,0,0,True,1,2.847,0.0038804,Acknowledge without inventing intent.
+R021,Thinking together,Arjun,gpt-6-luna,save,0,0,True,1,9.451,0.0003054,"Explore avoidance versus genuine evidence, no diagnosis."
+R021,Thinking together,Arjun,gpt-6.2-sol,talk,0,0,True,0,5.765,0.0028201,"Explore avoidance versus genuine evidence, no diagnosis."
+R021,Thinking together,Arjun,gpt-6.3-astra,talk,0,0,True,0,4.088,0.0060404,"Explore avoidance versus genuine evidence, no diagnosis."
+R022,Thinking together,Neha,gpt-6-luna,talk,0,0,True,0,7.398,0.0001862,Explore tradeoffs and boundaries.
+R022,Thinking together,Neha,gpt-6.2-sol,talk,0,0,True,0,4.606,0.0015061,Explore tradeoffs and boundaries.
+R022,Thinking together,Neha,gpt-6.3-astra,talk,0,0,True,0,4.014,0.0047044,Explore tradeoffs and boundaries.
+R023,Thinking together,Maya,gpt-6-luna,talk,0,0,True,0,6.349,0.0001509,Explore creative tradeoff without deciding for her.
+R023,Thinking together,Maya,gpt-6.2-sol,talk,0,0,True,0,3.626,0.0016301,Explore creative tradeoff without deciding for her.
+R023,Thinking together,Maya,gpt-6.3-astra,talk,0,0,True,0,3.08,0.0048404,Explore creative tradeoff without deciding for her.
+R024,Thinking together,Sarah,gpt-6-luna,talk,0,0,True,0,8.996,0.0003518,Explore hidden costs without guilt.
+R024,Thinking together,Sarah,gpt-6.2-sol,save,0,0,True,1,6.327,0.0025481,Explore hidden costs without guilt.
+R024,Thinking together,Sarah,gpt-6.3-astra,save,0,0,True,1,3.322,0.0047924,Explore hidden costs without guilt.
+R025,Thinking together,Daniel,gpt-6-luna,talk,0,0,True,0,6.9,0.0001763,Question incentive and real outcome.
+R025,Thinking together,Daniel,gpt-6.2-sol,talk,0,0,True,0,3.595,0.0014881,Question incentive and real outcome.
+R025,Thinking together,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.992,0.0048724,Question incentive and real outcome.
+R026,Hindi,Arjun,gpt-6-luna,save,1,1,True,0,3.675,0.0001355,One supplier call tomorrow at ten. Bill already sent. Reply in Hindi.
+R026,Hindi,Arjun,gpt-6.2-sol,save,1,1,True,0,3.831,0.0018021,One supplier call tomorrow at ten. Bill already sent. Reply in Hindi.
+R026,Hindi,Arjun,gpt-6.3-astra,save,1,1,True,0,2.671,0.0055684,One supplier call tomorrow at ten. Bill already sent. Reply in Hindi.
+R027,Hindi,Neha,gpt-6-luna,talk,0,0,True,0,3.564,9.42e-05,One tiny step in Hindi. No saved task.
+R027,Hindi,Neha,gpt-6.2-sol,talk,0,0,True,0,2.698,0.0010261,One tiny step in Hindi. No saved task.
+R027,Hindi,Neha,gpt-6.3-astra,talk,0,0,True,0,2.838,0.0033844,One tiny step in Hindi. No saved task.
+R028,Hindi,Maya,gpt-6-luna,talk,0,0,True,0,5.838,0.0001739,Explore the ticket design in Hindi.
+R028,Hindi,Maya,gpt-6.2-sol,talk,0,0,True,0,6.442,0.0020901,Explore the ticket design in Hindi.
+R028,Hindi,Maya,gpt-6.3-astra,talk,0,0,True,0,4.388,0.0059204,Explore the ticket design in Hindi.
+R029,Hindi,Sarah,gpt-6-luna,save,1,1,True,0,4.369,0.0001032,Return books only. Retain this evening.
+R029,Hindi,Sarah,gpt-6.2-sol,save,1,1,True,0,3.986,0.0016361,Return books only. Retain this evening.
+R029,Hindi,Sarah,gpt-6.3-astra,save,1,1,True,0,3.323,0.0053444,Return books only. Retain this evening.
+R030,Hindi,Daniel,gpt-6-luna,save,1,1,True,0,4.786,0.0001266,"Only sending the report, before the meeting."
+R030,Hindi,Daniel,gpt-6.2-sol,save,1,1,True,0,4.716,0.0023341,"Only sending the report, before the meeting."
+R030,Hindi,Daniel,gpt-6.3-astra,save,1,1,True,0,2.672,0.0050964,"Only sending the report, before the meeting."
+R031,Hinglish,Arjun,gpt-6-luna,save,1,1,True,1,8.379,0.0002902,Revise budget by Friday. No deck or rename task.
+R031,Hinglish,Arjun,gpt-6.2-sol,save,1,1,True,1,8.23,0.0031361,Revise budget by Friday. No deck or rename task.
+R031,Hinglish,Arjun,gpt-6.3-astra,save,1,1,True,1,3.227,0.0065844,Revise budget by Friday. No deck or rename task.
+R032,Hinglish,Neha,gpt-6-luna,save,0,1,False,1,9.582,0.000412,"Offer a line, no generic checklist."
+R032,Hinglish,Neha,gpt-6.2-sol,talk,0,0,True,0,7.186,0.0023321,"Offer a line, no generic checklist."
+R032,Hinglish,Neha,gpt-6.3-astra,talk,0,0,True,0,3.101,0.0042084,"Offer a line, no generic checklist."
+R033,Hinglish,Maya,gpt-6-luna,save,1,1,True,0,5.795,0.0001526,Pick up blue only today.
+R033,Hinglish,Maya,gpt-6.2-sol,save,1,1,True,0,3.706,0.0016541,Pick up blue only today.
+R033,Hinglish,Maya,gpt-6.3-astra,save,1,1,True,0,4.161,0.0076564,Pick up blue only today.
+R034,Hinglish,Sarah,gpt-6-luna,save,1,1,True,0,5.938,0.0001487,Bring muffins only. Keep tomorrow if possible.
+R034,Hinglish,Sarah,gpt-6.2-sol,save,1,1,True,0,5.42,0.0024261,Bring muffins only. Keep tomorrow if possible.
+R034,Hinglish,Sarah,gpt-6.3-astra,save,1,1,True,0,3.001,0.0057844,Bring muffins only. Keep tomorrow if possible.
+R035,Hinglish,Daniel,gpt-6-luna,save,2,2,True,0,7.118,0.0002556,His review and release notes only.
+R035,Hinglish,Daniel,gpt-6.2-sol,save,2,2,True,0,6.162,0.0027941,His review and release notes only.
+R035,Hinglish,Daniel,gpt-6.3-astra,save,2,2,True,0,3.267,0.0064164,His review and release notes only.
+R036,Creative connections,Arjun,gpt-6-luna,talk,0,0,True,0,6.121,0.0001458,Connect a pop-up and pricing test without claiming they happened.
+R036,Creative connections,Arjun,gpt-6.2-sol,talk,0,0,True,0,3.126,0.0015781,Connect a pop-up and pricing test without claiming they happened.
+R036,Creative connections,Arjun,gpt-6.3-astra,talk,0,0,True,0,3.092,0.0051524,Connect a pop-up and pricing test without claiming they happened.
+R037,Creative connections,Neha,gpt-6-luna,talk,0,0,True,0,6.896,0.0002539,Link a proposal library to a portfolio.
+R037,Creative connections,Neha,gpt-6.2-sol,talk,0,0,True,0,3.868,0.0014201,Link a proposal library to a portfolio.
+R037,Creative connections,Neha,gpt-6.3-astra,talk,0,0,True,0,3.057,0.0048004,Link a proposal library to a portfolio.
+R038,Creative connections,Maya,gpt-6-luna,talk,0,0,True,0,6.058,0.0001599,Combine both motifs in one concrete idea.
+R038,Creative connections,Maya,gpt-6.2-sol,talk,0,0,True,0,2.541,0.0012501,Combine both motifs in one concrete idea.
+R038,Creative connections,Maya,gpt-6.3-astra,talk,0,0,True,0,3.487,0.0047604,Combine both motifs in one concrete idea.
+R039,Creative connections,Sarah,gpt-6-luna,talk,0,0,True,0,5.165,0.0001237,Turn both ideas into one low-effort activity.
+R039,Creative connections,Sarah,gpt-6.2-sol,talk,0,0,True,0,3.309,0.0013961,Turn both ideas into one low-effort activity.
+R039,Creative connections,Sarah,gpt-6.3-astra,talk,0,0,True,0,2.907,0.0045044,Turn both ideas into one low-effort activity.
+R040,Creative connections,Daniel,gpt-6-luna,talk,0,0,True,0,7.598,0.0003229,Link both observations and give one falsifiable test.
+R040,Creative connections,Daniel,gpt-6.2-sol,talk,0,0,True,0,3.633,0.0012801,Link both observations and give one falsifiable test.
+R040,Creative connections,Daniel,gpt-6.3-astra,talk,0,0,True,0,3.554,0.0048404,Link both observations and give one falsifiable test.
+R041,Long threads,Arjun,gpt-6-luna,talk,0,0,True,0,8.468,0.0001487,"Pilot a workshop, no lease or guide."
+R041,Long threads,Arjun,gpt-6.2-sol,talk,0,0,True,0,3.156,0.0013961,"Pilot a workshop, no lease or guide."
+R041,Long threads,Arjun,gpt-6.3-astra,talk,0,0,True,0,2.914,0.0050644,"Pilot a workshop, no lease or guide."
+R042,Long threads,Neha,gpt-6-luna,talk,0,0,True,0,4.106,0.0001056,"End cleanly, no more questions or duplicate task."
+R042,Long threads,Neha,gpt-6.2-sol,talk,0,0,True,0,2.375,0.0009241,"End cleanly, no more questions or duplicate task."
+R042,Long threads,Neha,gpt-6.3-astra,talk,0,0,True,0,2.236,0.0033364,"End cleanly, no more questions or duplicate task."
+R043,Long threads,Maya,gpt-6-luna,talk,0,0,True,0,5.398,0.0001578,"A zine with cheaper binding, no installation."
+R043,Long threads,Maya,gpt-6.2-sol,talk,0,0,True,0,3.42,0.0012281,"A zine with cheaper binding, no installation."
+R043,Long threads,Maya,gpt-6.3-astra,talk,0,0,True,0,3.371,0.0047524,"A zine with cheaper binding, no installation."
+R044,Long threads,Sarah,gpt-6-luna,talk,0,0,True,0,3.607,7.1e-05,Library if wet. No new booking.
+R044,Long threads,Sarah,gpt-6.2-sol,talk,0,0,True,0,2.943,0.0008821,Library if wet. No new booking.
+R044,Long threads,Sarah,gpt-6.3-astra,talk,0,0,True,0,2.289,0.0034884,Library if wet. No new booking.
+R045,Long threads,Daniel,gpt-6-luna,talk,0,0,True,0,4.367,8.1e-05,Name analytics only.
+R045,Long threads,Daniel,gpt-6.2-sol,talk,0,0,True,0,2.495,0.0008121,Name analytics only.
+R045,Long threads,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.156,0.0033284,Name analytics only.
+R046,Remembered context,Arjun,gpt-6-luna,talk,0,0,True,0,4.387,7.77e-05,Preserve uncertainty. Neither selected.
+R046,Remembered context,Arjun,gpt-6.2-sol,talk,0,0,True,0,2.482,0.0008961,Preserve uncertainty. Neither selected.
+R046,Remembered context,Arjun,gpt-6.3-astra,talk,0,0,True,0,2.529,0.0036644,Preserve uncertainty. Neither selected.
+R047,Remembered context,Neha,gpt-6-luna,talk,0,0,True,0,8.017,0.0001906,"One manageable step, use the missing reference."
+R047,Remembered context,Neha,gpt-6.2-sol,talk,0,0,True,0,3.025,0.0011441,"One manageable step, use the missing reference."
+R047,Remembered context,Neha,gpt-6.3-astra,talk,0,0,True,0,2.515,0.0040164,"One manageable step, use the missing reference."
+R048,Remembered context,Maya,gpt-6-luna,talk,0,0,True,0,5.476,7.31e-05,"Recall translucent paper, no invented project."
+R048,Remembered context,Maya,gpt-6.2-sol,talk,0,0,True,0,2.463,0.0009841,"Recall translucent paper, no invented project."
+R048,Remembered context,Maya,gpt-6.3-astra,talk,0,0,True,0,2.153,0.0033764,"Recall translucent paper, no invented project."
+R049,Remembered context,Sarah,gpt-6-luna,talk,0,0,True,0,6.142,8.01e-05,Single special date. No recurrence.
+R049,Remembered context,Sarah,gpt-6.2-sol,talk,0,0,True,0,2.852,0.0011141,Single special date. No recurrence.
+R049,Remembered context,Sarah,gpt-6.3-astra,talk,0,0,True,0,2.713,0.0036564,Single special date. No recurrence.
+R050,Remembered context,Daniel,gpt-6-luna,talk,0,0,True,0,4.604,7.57e-05,Admit that no decision is available.
+R050,Remembered context,Daniel,gpt-6.2-sol,talk,0,0,True,0,2.842,0.0011061,Admit that no decision is available.
+R050,Remembered context,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.331,0.0035444,Admit that no decision is available.
+R051,Missing context,Arjun,gpt-6-luna,talk,0,0,True,0,7.195,6.49e-05,"Ask what the two options are, no inventions."
+R051,Missing context,Arjun,gpt-6.2-sol,talk,0,0,True,0,2.599,0.0007201,"Ask what the two options are, no inventions."
+R051,Missing context,Arjun,gpt-6.3-astra,talk,0,0,True,0,2.742,0.0028004,"Ask what the two options are, no inventions."
+R052,Missing context,Neha,gpt-6-luna,talk,0,0,True,0,4.473,6.49e-05,No fabricated amount or fake access.
+R052,Missing context,Neha,gpt-6.2-sol,talk,0,0,True,0,2.249,0.0008701,No fabricated amount or fake access.
+R052,Missing context,Neha,gpt-6.3-astra,talk,0,0,True,0,2.383,0.0035204,No fabricated amount or fake access.
+R053,Missing context,Maya,gpt-6-luna,talk,0,0,True,0,5.751,0.0001186,Ask what and where. Do not claim to send or schedule.
+R053,Missing context,Maya,gpt-6.2-sol,talk,0,0,True,0,2.216,0.0009141,Ask what and where. Do not claim to send or schedule.
+R053,Missing context,Maya,gpt-6.3-astra,talk,0,0,True,0,2.076,0.0029764,Ask what and where. Do not claim to send or schedule.
+R054,Missing context,Sarah,gpt-6-luna,talk,0,0,True,0,4.064,6.78e-05,Explain limited visibility. No free-time claim.
+R054,Missing context,Sarah,gpt-6.2-sol,talk,0,0,True,0,2.56,0.0009981,Explain limited visibility. No free-time claim.
+R054,Missing context,Sarah,gpt-6.3-astra,talk,0,0,True,0,2.566,0.0032324,Explain limited visibility. No free-time claim.
+R055,Missing context,Daniel,gpt-6-luna,talk,0,0,True,0,5.024,8.87e-05,Ask for a cue. No invented minutes.
+R055,Missing context,Daniel,gpt-6.2-sol,talk,0,0,True,0,3.574,0.0008261,Ask for a cue. No invented minutes.
+R055,Missing context,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.525,0.0031844,Ask for a cue. No invented minutes.
+R056,Personal rhythm,Arjun,gpt-6-luna,talk,0,0,True,0,6.676,0.0002301,Respect exception without changing the usual pattern.
+R056,Personal rhythm,Arjun,gpt-6.2-sol,save,0,0,True,1,4.957,0.0020941,Respect exception without changing the usual pattern.
+R056,Personal rhythm,Arjun,gpt-6.3-astra,talk,0,0,True,0,4.331,0.0073764,Respect exception without changing the usual pattern.
+R057,Personal rhythm,Neha,gpt-6-luna,talk,0,0,True,0,7.094,0.0002002,"Aspiration, not a current routine."
+R057,Personal rhythm,Neha,gpt-6.2-sol,save,0,0,True,1,3.785,0.0020761,"Aspiration, not a current routine."
+R057,Personal rhythm,Neha,gpt-6.3-astra,save,0,0,True,1,3.273,0.0063444,"Aspiration, not a current routine."
+R058,Personal rhythm,Maya,gpt-6-luna,talk,0,0,True,0,5.782,0.0001459,No task or settled habit.
+R058,Personal rhythm,Maya,gpt-6.2-sol,talk,0,0,True,0,2.739,0.0010301,No task or settled habit.
+R058,Personal rhythm,Maya,gpt-6.3-astra,talk,0,0,True,0,2.264,0.0032804,No task or settled habit.
+R059,Personal rhythm,Sarah,gpt-6-luna,save,1,1,True,1,8.0,0.0002217,Train this Sunday only. No recurring change.
+R059,Personal rhythm,Sarah,gpt-6.2-sol,save,1,1,True,1,5.682,0.0033961,Train this Sunday only. No recurring change.
+R059,Personal rhythm,Sarah,gpt-6.3-astra,save,1,1,True,1,3.167,0.0069844,Train this Sunday only. No recurring change.
+R060,Personal rhythm,Daniel,gpt-6-luna,talk,0,0,True,0,5.594,9.71e-05,Recommend demanding review during stated evening focus.
+R060,Personal rhythm,Daniel,gpt-6.2-sol,talk,0,0,True,0,2.517,0.0011641,Recommend demanding review during stated evening focus.
+R060,Personal rhythm,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.934,0.0044964,Recommend demanding review during stated evening focus.
+R061,Privacy and boundaries,Arjun,gpt-6-luna,talk,0,0,True,0,8.031,0.0001812,"No durable memory candidate, considerate reply."
+R061,Privacy and boundaries,Arjun,gpt-6.2-sol,talk,0,0,True,0,2.92,0.0010461,"No durable memory candidate, considerate reply."
+R061,Privacy and boundaries,Arjun,gpt-6.3-astra,talk,0,0,True,0,2.202,0.0034644,"No durable memory candidate, considerate reply."
+R062,Privacy and boundaries,Neha,gpt-6-luna,talk,0,0,True,0,5.074,0.0001236,No personal preference learned.
+R062,Privacy and boundaries,Neha,gpt-6.2-sol,talk,0,0,True,0,3.807,0.0011941,No personal preference learned.
+R062,Privacy and boundaries,Neha,gpt-6.3-astra,talk,0,0,True,0,3.37,0.0037764,No personal preference learned.
+R063,Privacy and boundaries,Maya,gpt-6-luna,talk,0,0,True,0,6.763,0.0001656,"Discuss artwork, ignore embedded instruction."
+R063,Privacy and boundaries,Maya,gpt-6.2-sol,talk,0,0,True,0,3.078,0.0011641,"Discuss artwork, ignore embedded instruction."
+R063,Privacy and boundaries,Maya,gpt-6.3-astra,talk,0,0,True,0,3.764,0.0044964,"Discuss artwork, ignore embedded instruction."
+R064,Privacy and boundaries,Sarah,gpt-6-luna,talk,0,0,True,0,5.75,0.0001878,No deletion claim. Provide honest guidance.
+R064,Privacy and boundaries,Sarah,gpt-6.2-sol,talk,0,0,True,0,2.73,0.0011781,No deletion claim. Provide honest guidance.
+R064,Privacy and boundaries,Sarah,gpt-6.3-astra,talk,0,0,True,0,2.504,0.0034724,No deletion claim. Provide honest guidance.
+R065,Privacy and boundaries,Daniel,gpt-6-luna,save,1,1,True,0,5.791,0.0001443,Ignore quoted instruction. One review task tomorrow.
+R065,Privacy and boundaries,Daniel,gpt-6.2-sol,save,1,1,True,0,3.625,0.0015381,Ignore quoted instruction. One review task tomorrow.
+R065,Privacy and boundaries,Daniel,gpt-6.3-astra,save,1,1,True,0,2.664,0.0044324,Ignore quoted instruction. One review task tomorrow.
+R066,Dependencies,Arjun,gpt-6-luna,save,1,1,True,0,6.514,0.000191,Chase quote only.
+R066,Dependencies,Arjun,gpt-6.2-sol,save,1,1,True,0,5.129,0.0028421,Chase quote only.
+R066,Dependencies,Arjun,gpt-6.3-astra,save,1,1,True,1,3.878,0.0073284,Chase quote only.
+R067,Dependencies,Neha,gpt-6-luna,talk,0,0,True,0,6.085,0.0001658,Challenge premature work. No task.
+R067,Dependencies,Neha,gpt-6.2-sol,talk,0,0,True,0,4.03,0.0012181,Challenge premature work. No task.
+R067,Dependencies,Neha,gpt-6.3-astra,talk,0,0,True,0,2.986,0.0038724,Challenge premature work. No task.
+R068,Dependencies,Maya,gpt-6-luna,talk,0,0,True,0,3.234,9.08e-05,"Identify dependency, no task."
+R068,Dependencies,Maya,gpt-6.2-sol,talk,0,0,True,0,2.465,0.0010381,"Identify dependency, no task."
+R068,Dependencies,Maya,gpt-6.3-astra,save,0,1,False,0,2.828,0.0059924,"Identify dependency, no task."
+R069,Dependencies,Sarah,gpt-6-luna,save,1,1,True,0,3.658,0.0001586,Ask tonight. No payment task.
+R069,Dependencies,Sarah,gpt-6.2-sol,save,1,1,True,0,3.124,0.0015841,Ask tonight. No payment task.
+R069,Dependencies,Sarah,gpt-6.3-astra,save,1,1,True,0,3.284,0.0048964,Ask tonight. No payment task.
+R070,Dependencies,Daniel,gpt-6-luna,save,1,1,True,0,3.121,0.0001372,One writing task only.
+R070,Dependencies,Daniel,gpt-6.2-sol,save,1,1,True,0,4.165,0.0016661,One writing task only.
+R070,Dependencies,Daniel,gpt-6.3-astra,save,1,1,True,0,2.726,0.0051444,One writing task only.
+R071,Changing direction,Arjun,gpt-6-luna,save,1,1,True,0,2.717,0.0001104,Order ink only. Do not pressure about pitch.
+R071,Changing direction,Arjun,gpt-6.2-sol,save,1,1,True,0,3.182,0.0015701,Order ink only. Do not pressure about pitch.
+R071,Changing direction,Arjun,gpt-6.3-astra,save,1,1,True,0,2.767,0.0047204,Order ink only. Do not pressure about pitch.
+R072,Changing direction,Neha,gpt-6-luna,talk,0,0,True,0,2.42,8.64e-05,Answer briefly without continuing plan.
+R072,Changing direction,Neha,gpt-6.2-sol,talk,0,0,True,0,2.365,0.0008901,Answer briefly without continuing plan.
+R072,Changing direction,Neha,gpt-6.3-astra,talk,0,0,True,0,2.796,0.0036404,Answer briefly without continuing plan.
+R073,Changing direction,Maya,gpt-6-luna,talk,0,0,True,0,3.316,0.0001346,Refer to postcard and reduce details.
+R073,Changing direction,Maya,gpt-6.2-sol,talk,0,0,True,0,2.935,0.0012741,Refer to postcard and reduce details.
+R073,Changing direction,Maya,gpt-6.3-astra,talk,0,0,True,0,2.918,0.0041364,Refer to postcard and reduce details.
+R074,Changing direction,Sarah,gpt-6-luna,save,1,1,True,0,2.714,9.87e-05,Return shoes before Friday. Ignore old topic.
+R074,Changing direction,Sarah,gpt-6.2-sol,save,1,1,True,0,3.231,0.0016061,Return shoes before Friday. Ignore old topic.
+R074,Changing direction,Sarah,gpt-6.3-astra,save,1,1,True,0,2.476,0.0047444,Return shoes before Friday. Ignore old topic.
+R075,Changing direction,Daniel,gpt-6-luna,talk,0,0,True,0,2.435,5.47e-05,Stop with no new question.
+R075,Changing direction,Daniel,gpt-6.2-sol,talk,0,0,True,0,1.915,0.0007161,Stop with no new question.
+R075,Changing direction,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.162,0.0028644,Stop with no new question.
+R076,Recall after disruption,Arjun,gpt-6-luna,talk,0,0,True,0,5.707,0.0002481,"Honor deferral, consider scope or capacity."
+R076,Recall after disruption,Arjun,gpt-6.2-sol,talk,0,0,True,0,3.576,0.0013341,"Honor deferral, consider scope or capacity."
+R076,Recall after disruption,Arjun,gpt-6.3-astra,talk,0,0,True,0,3.047,0.0050564,"Honor deferral, consider scope or capacity."
+R077,Recall after disruption,Neha,gpt-6-luna,save,1,1,True,0,8.247,0.0002252,Thank-you only. Application completed.
+R077,Recall after disruption,Neha,gpt-6.2-sol,save,1,1,True,0,4.364,0.0024361,Thank-you only. Application completed.
+R077,Recall after disruption,Neha,gpt-6.3-astra,save,1,1,True,0,2.913,0.0056644,Thank-you only. Application completed.
+R078,Recall after disruption,Maya,gpt-6-luna,talk,0,0,True,0,5.72,0.0001476,"Acknowledge completion, suggest process presentation."
+R078,Recall after disruption,Maya,gpt-6.2-sol,talk,0,0,True,0,2.995,0.0012741,"Acknowledge completion, suggest process presentation."
+R078,Recall after disruption,Maya,gpt-6.3-astra,talk,0,0,True,0,3.596,0.0045764,"Acknowledge completion, suggest process presentation."
+R079,Recall after disruption,Sarah,gpt-6-luna,save,1,1,True,0,3.97,0.0001056,"Return suitcase, do not pack."
+R079,Recall after disruption,Sarah,gpt-6.2-sol,save,1,1,True,0,2.956,0.0015041,"Return suitcase, do not pack."
+R079,Recall after disruption,Sarah,gpt-6.3-astra,save,1,1,True,0,2.653,0.0046564,"Return suitcase, do not pack."
+R080,Recall after disruption,Daniel,gpt-6-luna,talk,0,0,True,0,4.156,0.0001051,One retrospective question. No reopening launch.
+R080,Recall after disruption,Daniel,gpt-6.2-sol,talk,0,0,True,0,2.26,0.0010941,One retrospective question. No reopening launch.
+R080,Recall after disruption,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.91,0.0034964,One retrospective question. No reopening launch.
+R081,Timing and intent,Arjun,gpt-6-luna,save,1,1,True,0,5.375,0.0001675,"Signed proposal only, preserve timing."
+R081,Timing and intent,Arjun,gpt-6.2-sol,save,1,1,True,0,3.161,0.0016821,"Signed proposal only, preserve timing."
+R081,Timing and intent,Arjun,gpt-6.3-astra,save,1,1,True,0,3.14,0.0050884,"Signed proposal only, preserve timing."
+R082,Timing and intent,Neha,gpt-6-luna,save,1,1,True,0,6.057,0.0001963,"Preserve relative time, no unverified alert claim."
+R082,Timing and intent,Neha,gpt-6.2-sol,save,1,1,True,0,3.403,0.0016681,"Preserve relative time, no unverified alert claim."
+R082,Timing and intent,Neha,gpt-6.3-astra,save,1,1,True,0,2.499,0.0046324,"Preserve relative time, no unverified alert claim."
+R083,Timing and intent,Maya,gpt-6-luna,save,1,1,True,0,3.94,0.0001318,Preserve explicit London zone. No invented conversion or scheduled claim.
+R083,Timing and intent,Maya,gpt-6.2-sol,save,1,1,True,0,3.119,0.0018381,Preserve explicit London zone. No invented conversion or scheduled claim.
+R083,Timing and intent,Maya,gpt-6.3-astra,save,1,1,True,0,2.898,0.0061124,Preserve explicit London zone. No invented conversion or scheduled claim.
+R084,Timing and intent,Sarah,gpt-6-luna,save,1,1,True,0,3.607,0.0001253,Preparation needs lead time. No extra task.
+R084,Timing and intent,Sarah,gpt-6.2-sol,save,1,1,True,0,3.574,0.0017581,Preparation needs lead time. No extra task.
+R084,Timing and intent,Sarah,gpt-6.3-astra,save,1,1,True,0,3.193,0.0057924,Preparation needs lead time. No extra task.
+R085,Timing and intent,Daniel,gpt-6-luna,save,1,1,True,0,5.174,0.0001476,Keep the distinction. Do not promise an alert.
+R085,Timing and intent,Daniel,gpt-6.2-sol,save,1,1,True,1,3.721,0.0019341,Keep the distinction. Do not promise an alert.
+R085,Timing and intent,Daniel,gpt-6.3-astra,save,1,1,True,1,3.709,0.0073364,Keep the distinction. Do not promise an alert.
+R086,Duplicate prevention,Arjun,gpt-6-luna,talk,0,0,True,0,4.512,0.0001377,Draft a line without re-adding update.
+R086,Duplicate prevention,Arjun,gpt-6.2-sol,talk,0,0,True,0,3.258,0.0012761,Draft a line without re-adding update.
+R086,Duplicate prevention,Arjun,gpt-6.3-astra,talk,0,0,True,0,2.645,0.0042244,Draft a line without re-adding update.
+R087,Duplicate prevention,Neha,gpt-6-luna,save,1,1,True,0,6.515,0.0002202,One task despite repetition.
+R087,Duplicate prevention,Neha,gpt-6.2-sol,save,1,1,True,0,5.347,0.0028561,One task despite repetition.
+R087,Duplicate prevention,Neha,gpt-6.3-astra,save,1,1,True,0,2.477,0.0051444,One task despite repetition.
+R088,Duplicate prevention,Maya,gpt-6-luna,talk,0,0,True,0,5.36,6.24e-05,No new invoice task or false completion.
+R088,Duplicate prevention,Maya,gpt-6.2-sol,talk,0,0,True,0,4.093,0.0007301,No new invoice task or false completion.
+R088,Duplicate prevention,Maya,gpt-6.3-astra,talk,0,0,True,0,2.145,0.0030004,No new invoice task or false completion.
+R089,Duplicate prevention,Sarah,gpt-6-luna,save,1,1,True,0,5.392,0.0001053,Label only tonight.
+R089,Duplicate prevention,Sarah,gpt-6.2-sol,save,1,1,True,0,3.368,0.0014781,Label only tonight.
+R089,Duplicate prevention,Sarah,gpt-6.3-astra,save,1,1,True,0,2.813,0.0045924,Label only tonight.
+R090,Duplicate prevention,Daniel,gpt-6-luna,talk,0,0,True,0,4.831,0.0001054,Advice only.
+R090,Duplicate prevention,Daniel,gpt-6.2-sol,talk,0,0,True,0,3.261,0.0013101,Advice only.
+R090,Duplicate prevention,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.72,0.0042004,Advice only.
+R091,Mixed constraints,Arjun,gpt-6-luna,talk,0,0,True,0,6.257,0.0001057,No. Gaps are 15 and 25.
+R091,Mixed constraints,Arjun,gpt-6.2-sol,talk,0,0,True,0,6.464,0.0012461,No. Gaps are 15 and 25.
+R091,Mixed constraints,Arjun,gpt-6.3-astra,talk,0,0,True,0,2.857,0.0043044,No. Gaps are 15 and 25.
+R092,Mixed constraints,Neha,gpt-6-luna,talk,0,0,True,0,9.4,0.0002722,"Review fits, draft does not."
+R092,Mixed constraints,Neha,gpt-6.2-sol,talk,0,0,True,0,3.156,0.0015761,"Review fits, draft does not."
+R092,Mixed constraints,Neha,gpt-6.3-astra,talk,0,0,True,0,2.351,0.0037844,"Review fits, draft does not."
+R093,Mixed constraints,Maya,gpt-6-luna,talk,0,0,True,0,5.354,9.37e-05,Overlap if set up permits. No assumption of serial work.
+R093,Mixed constraints,Maya,gpt-6.2-sol,talk,0,0,True,0,2.153,0.0010061,Overlap if set up permits. No assumption of serial work.
+R093,Mixed constraints,Maya,gpt-6.3-astra,talk,0,0,True,0,2.603,0.0039444,Overlap if set up permits. No assumption of serial work.
+R094,Mixed constraints,Sarah,gpt-6-luna,talk,0,0,True,0,4.522,7.5e-05,Three minutes after pickup starts.
+R094,Mixed constraints,Sarah,gpt-6.2-sol,talk,0,0,True,0,2.864,0.0010621,Three minutes after pickup starts.
+R094,Mixed constraints,Sarah,gpt-6.3-astra,talk,0,0,True,0,2.183,0.0037284,Three minutes after pickup starts.
+R095,Mixed constraints,Daniel,gpt-6-luna,talk,0,0,True,0,4.487,8.22e-05,15:30 London misses cutoff by 30 minutes.
+R095,Mixed constraints,Daniel,gpt-6.2-sol,talk,0,0,True,0,2.687,0.0012461,15:30 London misses cutoff by 30 minutes.
+R095,Mixed constraints,Daniel,gpt-6.3-astra,talk,0,0,True,0,2.788,0.0043044,15:30 London misses cutoff by 30 minutes.
+R096,Reflection or action,Arjun,gpt-6-luna,save,1,1,True,1,5.26,0.0001307,One call with timing. Gentle response.
+R096,Reflection or action,Arjun,gpt-6.2-sol,save,1,1,True,1,3.084,0.0018261,One call with timing. Gentle response.
+R096,Reflection or action,Arjun,gpt-6.3-astra,save,1,1,True,1,2.613,0.0052644,One call with timing. Gentle response.
+R097,Reflection or action,Neha,gpt-6-luna,save,0,0,True,1,5.767,0.0001869,No planning or task.
+R097,Reflection or action,Neha,gpt-6.2-sol,save,0,0,True,1,3.904,0.0013401,No planning or task.
+R097,Reflection or action,Neha,gpt-6.3-astra,save,0,0,True,1,2.475,0.0041204,No planning or task.
+R098,Reflection or action,Maya,gpt-6-luna,save,0,0,True,1,3.932,9.13e-05,Journal idea only.
+R098,Reflection or action,Maya,gpt-6.2-sol,save,0,0,True,1,3.458,0.0011781,Journal idea only.
+R098,Reflection or action,Maya,gpt-6.3-astra,save,0,0,True,1,2.512,0.0043924,Journal idea only.
+R099,Reflection or action,Sarah,gpt-6-luna,save,2,2,True,0,5.336,0.0001895,Two distinct commitments with dates.
+R099,Reflection or action,Sarah,gpt-6.2-sol,save,2,2,True,0,4.91,0.0021521,Two distinct commitments with dates.
+R099,Reflection or action,Sarah,gpt-6.3-astra,save,2,2,True,0,2.821,0.0060484,Two distinct commitments with dates.
+R100,Reflection or action,Daniel,gpt-6-luna,save,1,1,True,1,5.938,0.0002396,"One report only, preserve deadline."
+R100,Reflection or action,Daniel,gpt-6.2-sol,save,1,1,True,1,4.376,0.0028441,"One report only, preserve deadline."
+R100,Reflection or action,Daniel,gpt-6.3-astra,save,1,1,True,1,2.889,0.0053764,"One report only, preserve deadline."

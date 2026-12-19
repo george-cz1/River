@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>River · Blind listening test</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#162028;background:white;margin:auto;width:min(1160px,93%);padding-bottom:60px}
+header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}header{padding:24px 0;border-bottom:1px solid #e3e8ed}
+.logo{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-.6px;font-weight:600}
+button,select,textarea{font:inherit;color:inherit;background:#fff;border:1px solid #ccd5dc;border-radius:12px;padding:10px 15px;cursor:pointer;min-height:44px}
+button:hover,summary:hover,select:hover{background:#f4f8fa}button:disabled{opacity:.4}
+button[aria-pressed=true],.solid{color:white;background:#192731;border-color:#192731}
+button:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #458cba;outline-offset:3px}
+small,summary,label,.muted{font-size:14px;color:#576572}summary{cursor:pointer;padding:8px 0}
+nav{margin:20px 0}progress{accent-color:#277b81;width:120px;height:6px}
+h1{font-size:clamp(24px,3vw,35px);line-height:1.3;font-weight:480;letter-spacing:-.025em;margin:16px 0 10px;max-width:980px}
+h2{font-size:20px;font-weight:550;letter-spacing:-.4px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:25px 0 16px}
+article{padding:20px 22px;border:1px solid #dce2e6;border-radius:18px;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+article.picked{background:#f3fbfa;border-color:#2e7f7b}
+article p{margin:0 0 20px;white-space:pre-line;font-size:17px}
+article .meta{margin-top:auto;padding-top:10px;border-top:1px solid #e5e9ec;font-size:14px;line-height:1.6}
+article button{margin-top:16px}b{font-weight:580}details p{margin:7px 0;font-size:15px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}fieldset label{display:flex;align-items:center;gap:5px;cursor:pointer}
+input{accent-color:#2e7f7b;width:17px;height:17px}
+textarea{width:100%;resize:vertical;cursor:text;margin-top:12px}
+footer{margin-top:18px;border-top:1px solid #e3e8ed;padding:18px 0}
+#extras{margin:22px 0 12px}#saved{font-size:13px}
+@media(max-width:770px){.grid{grid-template-columns:1fr}body{width:91%}article{padding:16px}.grid{gap:10px}nav{gap:8px}select,button{font-size:14px;padding:9px 12px}progress{width:90px}}
+</style></head>
+<body>
+<header><div class="logo"><svg width="52" height="25" viewBox="0 0 52 25" fill="none" aria-hidden="true"><defs><linearGradient id="a"><stop stop-color="#0dbdb5"/><stop offset=".6" stop-color="#6363ed"/><stop offset="1" stop-color="#ff90ad"/></linearGradient></defs><path d="M0 13 Q11 13 16 6 T28 13 T40 15 Q44 12 52 13 M0 13 Q10 12 19 18 T33 11 T52 13" stroke="url(#a)" stroke-width="1.6"/></svg>River <small>Blind review</small></div>
+<div class="row"><span id="saved" role="status"></span><button id="export">Export votes</button></div></header>
+<nav><select id="jump" aria-label="Jump to conversation"></select><div class="row"><small id="tally"></small><progress max="100" value="0"></progress></div></nav>
+<main id="main"></main>
+<div class="row"><div class="row" id="other"></div><small>Pick the response you would trust. Order changes every time you move to a new case.</small></div>
+<details id="extras"><summary>What influenced your choice? Optional</summary>
+<fieldset id="why"></fieldset><textarea id="note" rows="2" placeholder="What felt helpful or off?" aria-label="Your comments"></textarea></details>
+<footer class="row"><button id="prev">← Back</button><small id="status"></small><button id="next" class="solid">Next →</button></footer>
+<details><summary>How this works</summary><p>Each conversation uses the same fictional context for all three responses. The first 20 cover all five people and all 20 topics. Start with those, or skip ahead. Consider both the tone and what the app would do. Tasks, notes and memory proposals are model output before all device safeguards. No action is performed.</p><p>This file works offline. Votes stay in this browser if storage is available. Export them before moving the file or switching browsers. The answer key is separate so you can finish without seeing names.</p></details>
+<script>
+const data=/*SCENARIOS*/;
+const $=s=>document.querySelector(s),make=(tag,text,parent)=>{const x=document.createElement(tag);x.textContent=text;parent.append(x);return x};
+const key='river-review-v1';let votes={},i=0;
+try{const state=JSON.parse(localStorage.getItem(key)||'{}');votes=state.votes||{};i=Math.min(state.i||0,data.length-1)}catch{}
+const jump=$('#jump'),note=$('#note');
+data.forEach((c,j)=>jump.add(new Option((j+1)+' / 100 · '+c.person+' · '+c.group,j)));
+const reasons=['Accuracy','Thoughtfulness','Personal fit','Use of memory','Unwanted actions','Tone'];
+for(const s of reasons){const label=make('label',s,$('#why'));const box=document.createElement('input');box.type='checkbox';box.value=s;label.prepend(box);box.onchange=save}
+const boxes=[...document.querySelectorAll('input')];
+function save(){
+ const v=votes[data[i].id]??={};
+ v.note=note.value;v.reasons=boxes.filter(b=>b.checked).map(b=>b.value);
+ try{localStorage.setItem(key,JSON.stringify({votes,i}));$('#saved').textContent='Saved in this browser'}catch{$('#saved').textContent='Storage unavailable · export before closing'}
+ const n=Object.values(votes).filter(x=>x.pick).length;
+ $('progress').value=n;$('#tally').textContent=n+' of 100 reviewed';
+ $('#status').textContent=v.pick?'Your choice · '+v.pick:'You can skip this one';
+ $('#next').textContent=i===data.length-1?'Next unreviewed →':'Next →';
+ $('#prev').disabled=i===0;
+ document.querySelectorAll('[data-pick]').forEach(b=>{const yes=v.pick===b.dataset.pick;b.setAttribute('aria-pressed',yes);b.closest('article')?.classList.toggle('picked',yes)})
+}
+function pick(parent,name,label){
+ const b=make('button',label,parent);b.dataset.pick=name;b.onclick=()=>{const v=votes[data[i].id];v.pick=v.pick===name?null:name;save()}
+}
+function draw(){
+ const c=data[i],main=$('#main'),v=votes[c.id]||{};
+ main.replaceChildren();jump.value=i;
+ make('small',c.person+'  ·  '+c.zone+'  ·  Tue 15 Dec, 9 am',main);
+ make('h1','“'+c.message+'”',main);
+ const details=make('details','',main);
+ make('summary','What River knew before this message',details);make('p',c.profile,details);
+ for(const m of c.memories)make('p',m.kind+' · '+(m.person||m.title),details);
+ for(const t of c.recent){make('p',c.person+' · '+t.person,details);make('p','River · '+t.river,details)}
+ if(c.opening)make('p','River · '+c.opening,details);
+ details.open=Boolean(c.opening||c.recent.length||c.memories.length);
+ const grid=make('div','',main);grid.className='grid';
+ c.variants.forEach((a,j)=>{
+ const card=make('article','',grid),letter='ABC'[j];
+ make('h2','Reply '+letter,card);
+ make('p',a.reply||'No usable reply',card);
+ const meta=make('div','',card);meta.className='meta';
+ if(a.mode==='rejected')make('b','Decoder rejected this answer',meta);
+ if(a.mode==='plan')make('b','Opens planning',meta);
+ if(a.mode==='review')make('b','Asks for clarification',meta);
+ if(!a.proposed.length&&!a.notes.length)make('small','No tasks or notes proposed',meta);
+ for(const t of a.proposed)make('div','Flow · '+t.title+(t.timingPhrase?' · '+t.timingPhrase:''),meta);
+ for(const t of a.notes)make('div','Journal · '+t.text,meta);
+ if(a.thread||a.candidates.length){const mem=make('details','',meta);make('summary','Proposed memories',mem);
+ if(a.thread)make('p',a.thread.kind+' · '+a.thread.words,mem);
+ for(const t of a.candidates)make('p',t.kind+' · '+t.evidence,mem)}
+ pick(card,letter,'Choose '+letter)
+ });
+ const other=$('#other');other.replaceChildren();pick(other,'Tie','Tie');pick(other,'None','None feel right');
+ boxes.forEach(b=>b.checked=(v.reasons||[]).includes(b.value));note.value=v.note||'';save()
+}
+note.oninput=save;
+function move(j){if(j<0||j>=data.length)return;i=j;draw();window.scrollTo(0,0)}
+jump.onchange=()=>move(Number(jump.value));$('#prev').onclick=()=>move(i-1);
+$('#next').onclick=()=>{if(i===data.length-1){const j=data.findIndex(x=>!votes[x.id]?.pick);if(j<0)$('#export').click();else move(j)}else move(i+1)};
+$('#export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,votes},null,2)],{type:'application/json'}));a.download='river-votes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw();
+</script></body></html>

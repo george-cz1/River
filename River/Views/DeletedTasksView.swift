@@ -3,83 +3,54 @@ import SwiftData
 
 struct DeletedTasksView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
+    @State private var confirmingClear = false
 
     @Query(sort: [SortDescriptor(\DeletedTask.deletedAt, order: .reverse)])
     private var deletedTasks: [DeletedTask]
 
     var body: some View {
-        NavigationStack {
-            Group {
+        taskList
+            .overlay {
                 if deletedTasks.isEmpty {
-                    emptyState
-                } else {
-                    taskList
+                    Text("No deleted tasks.").foregroundStyle(.secondary)
                 }
             }
-            .navigationTitle("Deleted Tasks")
+            .navigationTitle("Deleted tasks")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
-                        .foregroundStyle(AppColors.focusBlue)
-                }
                 if !deletedTasks.isEmpty {
-                    ToolbarItem(placement: .destructiveAction) {
-                        Button("Clear All", role: .destructive) {
-                            clearAll()
-                        }
-                        .foregroundStyle(AppColors.destructive)
-                    }
+                    Button("Clear all") { confirmingClear = true }
                 }
             }
-        }
-    }
-
-    private var emptyState: some View {
-        EmptyStateView(
-            icon: "trash",
-            title: "No deleted tasks",
-            subtitle: "Tasks you delete will appear here",
-            iconSize: 56
-        )
-        .padding(32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(AppColors.background)
+            .confirmationDialog("Permanently remove all deleted tasks?", isPresented: $confirmingClear, titleVisibility: .visible) {
+                Button("Delete permanently", role: .destructive) { clearAll() }
+            }
     }
 
     private var taskList: some View {
         List {
             ForEach(deletedTasks) { deletedTask in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(deletedTask.title)
-                        .font(AppFonts.body)
-                        .foregroundStyle(AppColors.textPrimary)
-
-                    Text("Deleted \(deletedTask.deletedAt, style: .relative) ago")
-                        .font(AppFonts.caption)
-                        .foregroundStyle(AppColors.textSecondary)
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(deletedTask.title)
+                        Text(deletedTask.deletedAt, style: .date)
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Restore") { restoreTask(deletedTask) }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Restore \(deletedTask.title)")
                 }
-                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button(role: .destructive) {
                         modelContext.delete(deletedTask)
                     } label: {
                         Label("Remove", systemImage: "xmark")
                     }
                 }
-                .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                    Button {
-                        restoreTask(deletedTask)
-                    } label: {
-                        Label("Restore", systemImage: "arrow.uturn.backward")
-                    }
-                    .tint(AppColors.focusBlue)
-                }
             }
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .background(AppColors.background)
+        .riverSettingsList()
     }
 
     private func restoreTask(_ deletedTask: DeletedTask) {

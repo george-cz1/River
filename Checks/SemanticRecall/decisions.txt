@@ -1,0 +1,9 @@
+Implicit, ambiguous, conflicting, multi-subject and ungrounded reference checks passed.
+Permission, privacy, expiry, edit, deletion and opt-out checks passed.
+Digest history, ambiguity, parallel decisions, edits, expiry and removal checks passed.
+Revision Neha 16 expected 1 found 1
+Revision Maya 18 expected 7 found unresolved
+Revision Sarah 15 expected 3 found 3
+Revision Rohan 9 expected 2 found 2
+Revision Rohan 17 expected 1 found unresolved
+Digest correct 3 of 5 unexpected replacements 0

@@ -28,10 +28,19 @@ final class PurchaseManager {
     #endif
     private let syncProductID = "com.george.river.sync"
 
-    // DEBUG: Change to .none before App Store submission
-    private let debugTier: ProTier = .devicePro
+    private(set) var hasCheckedEntitlements = false
+    #if DEBUG
+    let debugTier: ProTier = .devicePro
+    #endif
 
     private init() {
+        #if DEBUG
+        if debugTier != .none {
+            tier = debugTier
+            hasCheckedEntitlements = true
+            return
+        }
+        #endif
         Task { await checkPurchaseStatus() }
         observeTransactionUpdates()
     }
@@ -39,10 +48,13 @@ final class PurchaseManager {
     // MARK: - Status Check
 
     func checkPurchaseStatus() async {
+        defer { hasCheckedEntitlements = true }
+        #if DEBUG
         if debugTier != .none {
-            await MainActor.run { tier = debugTier }
+            tier = debugTier
             return
         }
+        #endif
 
         var highest: ProTier = .none
         for await result in Transaction.currentEntitlements {
@@ -55,7 +67,7 @@ final class PurchaseManager {
                 }
             }
         }
-        await MainActor.run { tier = highest }
+        tier = highest
     }
 
     // MARK: - Purchase
@@ -69,11 +81,14 @@ final class PurchaseManager {
     }
 
     private func purchase(productID: String) async {
-        await MainActor.run { isLoading = true; error = nil }
+        guard !isLoading else { return }
+        isLoading = true
+        error = nil
+        defer { isLoading = false }
         do {
             let products = try await Product.products(for: [productID])
             guard let product = products.first else {
-                await MainActor.run { error = "Product not available."; isLoading = false }
+                error = "Product not available."
                 return
             }
             let result = try await product.purchase()
@@ -82,6 +97,8 @@ final class PurchaseManager {
                 if case .verified(let transaction) = verification {
                     await transaction.finish()
                     await checkPurchaseStatus()
+                } else {
+                    error = "Apple couldn’t verify this purchase. Try restoring purchases."
                 }
             case .userCancelled:
                 break
@@ -93,20 +110,21 @@ final class PurchaseManager {
         } catch {
             await MainActor.run { self.error = error.localizedDescription }
         }
-        await MainActor.run { isLoading = false }
     }
 
     // MARK: - Restore
 
     func restorePurchases() async {
-        await MainActor.run { isLoading = true; error = nil }
+        guard !isLoading else { return }
+        isLoading = true
+        error = nil
+        defer { isLoading = false }
         do {
             try await AppStore.sync()
             await checkPurchaseStatus()
         } catch {
             await MainActor.run { self.error = "Restore failed: \(error.localizedDescription)" }
         }
-        await MainActor.run { isLoading = false }
     }
 
     // MARK: - Transaction Updates

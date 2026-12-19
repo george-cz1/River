@@ -11,8 +11,8 @@ struct CircleButton: View {
     init(
         systemName: String,
         size: CGFloat = 48,
-        color: Color = .primary,
-        backgroundColor: Color = .secondary,
+        color: Color = AppColors.textSecondary,
+        backgroundColor: Color = AppColors.surface,
         action: @escaping () -> Void
     ) {
         self.systemName = systemName

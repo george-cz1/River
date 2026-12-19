@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>River · A promise to Mira</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d2023;background:white}
+main{max-width:1000px;margin:auto;padding:32px 5vw 50px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:1px solid #ececec;padding-bottom:12px}
+strong{font-size:21px;letter-spacing:-.8px}
+small,footer,p{color:#626669}
+small,footer{font-size:13px}
+h1{font-size:clamp(28px,4vw,40px);font-weight:500;line-height:1.21;letter-spacing:-.04em;margin:14px 0}
+blockquote{margin:42px auto 20px;max-width:670px;font:clamp(22px,3vw,30px)/1.4 Georgia,serif;letter-spacing:-.02em;text-align:center}
+svg{display:block;margin:0 auto 32px;width:200px}
+section{display:grid;grid-template-columns:1.3fr 1fr;gap:6%;align-items:start;margin-bottom:36px}
+article{padding:20px 0}
+aside{background:#f7f8f8;border-radius:20px;padding:25px}
+h2{font-size:15px;font-weight:600;margin:0 0 14px}
+dl{margin:0}
+dt{color:#64696b;font-size:13px;margin-top:12px}
+dd{margin:2px 0 0;padding-bottom:12px;border-bottom:1px solid #e6e7e7;font-size:15px}
+dd:last-child{border:0;padding-bottom:0}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+button{border:1px solid #d8dbdc;border-radius:24px;background:white;min-height:44px;padding:10px 16px;font:inherit;font-size:14px;color:inherit;cursor:pointer}
+nav button:first-child{background:#1d2023;color:white;border-color:#1d2023}
+button:hover{box-shadow:0 0 0 2px #c3c9ce}
+button:focus-visible{outline:3px solid #617cb1;outline-offset:3px}
+h1:focus{outline:none}
+footer{padding-top:16px;border-top:1px solid #ececec}
+@media(max-width:680px){main{padding:16px 6vw 32px}section{display:block}aside{margin-top:16px}blockquote{margin-top:26px}svg{margin-bottom:8px}footer{display:block}article{padding:12px 0}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>River</strong><small>Interactive example</small><button id="restart">Start over</button></header>
+<blockquote>“I promised Mira the proposal by Friday. A podcast could be fun. I’d like to run again.”</blockquote>
+<svg viewBox="0 0 220 50" aria-hidden="true">
+<defs><linearGradient id="tide"><stop stop-color="#469bae"/><stop offset=".5" stop-color="#626bd9"/><stop offset="1" stop-color="#d9869f"/></linearGradient></defs>
+<g stroke="url(#tide)" fill="none" stroke-width="1.6">
+<path d="M1 25 Q45 25 62 15 T109 24 T154 32 T219 25"/>
+<path d="M1 25 C75 25 73 67 111 24 S145 25 219 25"/>
+<path d="M1 25 C60 25 69 28 94 12 S134 45 161 31 S193 25 219 25"/>
+</g></svg>
+<section>
+<article><small id="time"></small><h1 id="title" tabindex="-1"></h1><p id="message"></p><nav id="choices" aria-label="Try a decision"></nav></article>
+<aside><h2>What River keeps</h2><dl>
+<dt>Flow</dt><dd id="task"></dd>
+<dt>Deadline</dt><dd id="due"></dd>
+<dt>iPhone reminder</dt><dd id="alert"></dd>
+<dt>Journal</dt><dd id="journal"></dd>
+<dt>Routine</dt><dd>Gym · Weekdays, 7–8 am</dd>
+</dl></aside>
+</section>
+<footer>Fictional data · Bengaluru time · December 2026<br>Runs locally. No AI calls or real notifications.</footer>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const monday = "Mon 14 Dec · 11 am";
+const states = {
+  saved: [monday, "Saved on this device.", "The thought is safe to come back to. River hasn’t sorted it yet.", "None",
+    [["Sort the example","ask"],["Try offline","offline"]]],
+  offline: [monday, "Sorting is paused.", "The original is saved. River can’t infer a deadline while offline. You can still set a time yourself.", "None",
+    [["Reconnect and sort","ask"],["Set Wed 9 am for this thought","manual"]]],
+  manual: [monday, "Reminder set for Wednesday at 9 am.", "This reminder opens the original thought. When sorting resumes, review which item it belongs to.", "Wed 16 Dec · 9 am · Original thought",
+    [["Reconnect and sort","link"]]],
+  link: [monday, "Use Wednesday for Mira’s proposal?", "The original thought has one alert. Choose whether to link it to the proposal.", "Wed 16 Dec · 9 am · Original thought",
+    [["Link to proposal","scheduled"],["Remove original alert","ask"]]],
+  ask: [monday, "When would you like to start Mira’s proposal?", "Friday is the deadline. Wednesday at 9 am leaves your usual gym hour free.", "No time chosen",
+    [["Wednesday at 9 am","scheduled"],["Just save it","quiet"],["Try notifications off","blocked"]]],
+  blocked: [monday, "No reminder set.", "The proposal is saved. The iPhone needs permission to send an alert. You can keep it in Flow without one.", "Notifications off",
+    [["Allow and set Wed 9 am","scheduled"],["Keep in Flow only","quiet"]]],
+  quiet: [monday, "Saved in Flow.", "The proposal will be there when you open Flow. River won’t interrupt you.", "None",
+    [["Choose a time","ask"],["Mark sent on Tuesday","complete"]]],
+  scheduled: [monday, "Reminder set for Wednesday at 9 am.", "The iPhone has confirmed one scheduled alert. Try finishing the task a day early.", "Wed 16 Dec · 9 am · Confirmed",
+    [["I sent it Tuesday","early"],["Jump to Wednesday","returned"],["Turn off reminder","quiet"]]],
+  early: ["Tue 15 Dec · 3 pm", "Done. Wednesday’s reminder is off.", "The iPhone confirmed removal. Your two Journal entries are still there.", "Removed · No pending alert",
+    [["Jump to Wednesday","silent"]]],
+  silent: ["Wed 16 Dec · 9 am", "A quiet morning.", "No alert arrived. You already sent the proposal. River hasn’t turned the podcast or running idea into work.", "None", [["Try another path","saved"]]],
+  returned: ["Wed 16 Dec · 9 am", "Send Mira the proposal", "You opened the reminder. You could start with a three-point outline. Opening it doesn’t complete the task.", "Opened · No pending alert",
+    [["Mark sent","complete"],["Later today at 2 pm","later"]]],
+  later: ["Wed 16 Dec · 9 am", "Moved to 2 pm.", "One new alert is scheduled. Friday is still the deadline.", "Wed 16 Dec · 2 pm · Confirmed",
+    [["Mark sent before 2 pm","complete"],["Turn off reminder","stopped"]]],
+  stopped: ["Wed 16 Dec · 9 am", "Reminder off.", "The proposal stays in Flow until you finish it.", "None", [["Mark sent","complete"]]],
+  complete: ["Before Friday", "Proposal sent.", "No reminders remain. The two ideas are still in Journal.", "None", [["Try another path","saved"]]]
+};
+function show(key,focus=true){
+  const [time,title,message,alert,choices] = states[key];
+  const pending = ["saved","offline","manual"].includes(key);
+  const done = ["early","silent","complete"].includes(key);
+  const values = {time,title,message,alert,
+    task: pending ? "Awaiting sorting" : (done?"Completed":"Open")+" · Send Mira the proposal",
+    due: pending ? "Undetermined" : "Fri 18 Dec · No hour specified",
+    journal: pending ? "Awaiting sorting" : "Podcast idea · Interest in running"};
+  for(const [name,value] of Object.entries(values)) get(name).textContent=value;
+  get("choices").replaceChildren(...choices.map(([label,next])=>{
+    const button=document.createElement("button");
+    button.textContent=label;
+    button.onclick=()=>show(next);
+    return button;
+  }));
+  if(focus) get("title").focus({preventScroll:true});
+}
+get("restart").onclick=()=>show("saved");
+show("saved",false);
+</script>
+</body>
+</html>

@@ -55,7 +55,7 @@ final class FocusTimerService {
 
     // MARK: - Focus Session Control
 
-    func startFocus(taskTitle: String) {
+    func startFocus(taskTitle: String, taskID: UUID? = nil) {
         endFocus()
 
         let workDuration = UserDefaults.standard.integer(forKey: UserDefaultsKeys.workDuration).nonZero(default: TimerDefaults.workDuration)
@@ -71,11 +71,21 @@ final class FocusTimerService {
             pomodorosBeforeLongBreak: pomodorosBeforeLongBreak
         )
 
+        state?.focusTaskID = taskID
+        #if os(iOS)
+        if taskID != nil, let token = ScheduleLearning.token {
+            state?.learningToken = token
+            state?.focusStartedAt = Date()
+        }
+        #endif
         persistState()
         updateLiveActivity()
     }
 
     func endFocus() {
+        #if os(iOS)
+        if let state { ScheduleLearning.finishSession(state) }
+        #endif
         stopCountdownTimer()
         cancelNotifications()
         state = nil
@@ -95,7 +105,17 @@ final class FocusTimerService {
         }
 
         startCountdownTimer()
+        #if os(iOS)
+        Task {
+            let center = UNUserNotificationCenter.current()
+            if await center.notificationSettings().authorizationStatus == .notDetermined {
+                _ = try? await center.requestAuthorization(options: [.alert, .sound])
+            }
+            schedulePhaseNotification()
+        }
+        #else
         schedulePhaseNotification()
+        #endif
         persistState()
         updateLiveActivity()
 

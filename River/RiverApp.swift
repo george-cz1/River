@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 #if DEBUG
 import DebugBridgeCore
 import DebugBridgeUI
@@ -10,50 +11,27 @@ struct RiverApp: App {
     @State private var purchaseManager = PurchaseManager.shared
     @State private var cloudSettingsManager = CloudSettingsManager.shared
 
-    var sharedModelContainer: ModelContainer = {
-        do {
-            let config = ModelConfiguration(cloudKitDatabase: .private("iCloud.com.george.river"))
-            let container = try ModelContainer(for: FocusTask.self, DeletedTask.self, SessionRecord.self, configurations: config)
-            print("✅ RiverApp: CloudKit ModelContainer created successfully")
-            return container
-        } catch {
-            print("⚠️ RiverApp: CloudKit failed (\(error)), trying local storage")
-            do {
-                return try ModelContainer(for: FocusTask.self, DeletedTask.self, SessionRecord.self)
-            } catch {
-                print("⚠️ RiverApp: Local storage failed (\(error)), using in-memory")
-                do {
-                    return try ModelContainer(for: FocusTask.self, DeletedTask.self, SessionRecord.self,
-                                              configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-                } catch {
-                    fatalError("In-memory ModelContainer failed: \(error)")
-                }
-            }
-        }
-    }()
+    @State private var store = RiverStore()
+
+    init() {
+        SmartReminderPolicy.initializeDefault()
+        UNUserNotificationCenter.current().delegate = RiverNotificationDelegate.shared
+    }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environment(purchaseManager)
-                .onAppear {
-                    let context = sharedModelContainer.mainContext
-                    SessionHistoryService.shared.configure(with: context)
-                    #if DEBUG
-                    DebugBridgeUIWiring.installAll()
-                    StateServer.shared.start()
-                    #endif
-                }
-                .task {
-                    await requestNotificationPermission()
-                }
+            RiverStoreContent(store: store) {
+                ContentView()
+                    .environment(purchaseManager)
+                    .onAppear {
+                        #if DEBUG
+                        if ProcessInfo.processInfo.arguments.contains("-EnableDebugBridge") {
+                            DebugBridgeUIWiring.installAll()
+                            StateServer.shared.start()
+                        }
+                        #endif
+                    }
+            }
         }
-        .modelContainer(sharedModelContainer)
-    }
-
-    private func requestNotificationPermission() async {
-        _ = try? await UNUserNotificationCenter.current().requestAuthorization(
-            options: [.alert, .sound, .badge]
-        )
     }
 }

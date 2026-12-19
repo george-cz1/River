@@ -10,7 +10,6 @@ struct MacSettingsView: View {
 
     @State private var showingUpgrade = false
     @State private var showingHistory = false
-    @State private var showingThemePicker = false
     @State private var showingDeletedTasks = false
 
     var body: some View {
@@ -21,6 +20,7 @@ struct MacSettingsView: View {
                 proFeaturesSection
                 dataSection
                 accountSection
+                RiverAccessSettings()
             }
             .padding(24)
         }
@@ -33,9 +33,6 @@ struct MacSettingsView: View {
         .sheet(isPresented: $showingHistory) {
             MacHistoryView()
         }
-        .sheet(isPresented: $showingThemePicker) {
-            MacThemePickerSheet()
-        }
         .sheet(isPresented: $showingDeletedTasks) {
             MacDeletedTasksView()
         }
@@ -46,9 +43,9 @@ struct MacSettingsView: View {
     private var timerSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Timer Durations")
-                .font(AppFonts.caption2)
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppColors.textSecondary)
-                .textCase(.uppercase)
+                .textCase(nil)
 
             if purchaseManager.isPro {
                 VStack(spacing: 8) {
@@ -67,7 +64,7 @@ struct MacSettingsView: View {
                     MacDurationRow(
                         label: "Short Break",
                         iconName: "cup.and.saucer",
-                        iconColor: AppColors.breakPhase,
+                        iconColor: AppColors.accent,
                         value: $shortBreakDuration,
                         range: 1...30,
                         unit: "min",
@@ -79,15 +76,14 @@ struct MacSettingsView: View {
                     MacDurationRow(
                         label: "Long Break",
                         iconName: "leaf",
-                        iconColor: AppColors.breakPhase,
+                        iconColor: AppColors.accent,
                         value: $longBreakDuration,
                         range: 5...60,
                         unit: "min",
                         presets: [15, 20, 30, 45]
                     )
                 }
-                .padding(16)
-                .cardStyle()
+                .padding(.vertical, 6)
             } else {
                 lockedSection(title: "Timer Durations", description: "Custom work and break lengths")
             }
@@ -99,9 +95,9 @@ struct MacSettingsView: View {
     private var cycleSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Cycle")
-                .font(AppFonts.caption2)
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppColors.textSecondary)
-                .textCase(.uppercase)
+                .textCase(nil)
 
             HStack {
                 Label {
@@ -134,8 +130,7 @@ struct MacSettingsView: View {
                     }
                 }
             }
-            .padding(16)
-            .cardStyle()
+            .padding(.vertical, 6)
         }
     }
 
@@ -143,10 +138,10 @@ struct MacSettingsView: View {
 
     private var proFeaturesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Pro Features")
-                .font(AppFonts.caption2)
+            Text("Activity")
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppColors.textSecondary)
-                .textCase(.uppercase)
+                .textCase(nil)
 
             VStack(spacing: 8) {
                 if purchaseManager.isPro {
@@ -155,22 +150,11 @@ struct MacSettingsView: View {
                         icon: "clock.arrow.circlepath",
                         action: { showingHistory = true }
                     )
-
-                    Divider().padding(.leading, 40)
-
-                    settingsRow(
-                        label: "Themes",
-                        icon: "paintbrush.fill",
-                        action: { showingThemePicker = true }
-                    )
                 } else {
                     lockedRow(label: "Session History", icon: "clock.arrow.circlepath")
-                    Divider().padding(.leading, 40)
-                    lockedRow(label: "Themes", icon: "paintbrush.fill")
                 }
             }
-            .padding(16)
-            .cardStyle()
+            .padding(.vertical, 6)
         }
     }
 
@@ -179,17 +163,16 @@ struct MacSettingsView: View {
     private var dataSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Data")
-                .font(AppFonts.caption2)
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppColors.textSecondary)
-                .textCase(.uppercase)
+                .textCase(nil)
 
             settingsRow(
                 label: "Deleted Tasks",
                 icon: "trash",
                 action: { showingDeletedTasks = true }
             )
-            .padding(16)
-            .cardStyle()
+            .padding(.vertical, 6)
         }
     }
 
@@ -198,20 +181,20 @@ struct MacSettingsView: View {
     private var accountSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Account")
-                .font(AppFonts.caption2)
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppColors.textSecondary)
-                .textCase(.uppercase)
+                .textCase(nil)
 
             VStack(spacing: 8) {
                 if purchaseManager.isPro {
                     HStack {
-                        Label("River Pro", systemImage: "star.fill")
+                        Text(purchaseManager.isSync ? "River Sync" : "River Pro")
                             .font(AppFonts.body)
                             .foregroundStyle(AppColors.textPrimary)
                         Spacer()
-                        Text("Unlocked")
+                        Text("Active")
                             .font(AppFonts.caption)
-                            .foregroundStyle(AppColors.breakPhase)
+                            .foregroundStyle(AppColors.accent)
                     }
 
                     if !purchaseManager.isSync {
@@ -260,8 +243,7 @@ struct MacSettingsView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(16)
-            .cardStyle()
+            .padding(.vertical, 6)
         }
     }
 
@@ -312,8 +294,7 @@ struct MacSettingsView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
         }
-        .padding(16)
-        .cardStyle()
+        .padding(.vertical, 6)
     }
 }
 

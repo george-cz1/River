@@ -13,6 +13,19 @@ import Foundation
 final class CloudSettingsManager {
     static let shared = CloudSettingsManager()
 
+    // Keep a fresh onboarding test isolated across normal relaunches.
+    static let localTest: Bool = {
+        #if DEBUG && os(iOS)
+        let key = "river.debug.localTest"
+        if ProcessInfo.processInfo.arguments.contains("-RiverLocalTest") {
+            UserDefaults.standard.set(true, forKey: key)
+        }
+        return UserDefaults.standard.bool(forKey: key)
+        #else
+        return false
+        #endif
+    }()
+
     private let cloudStore = NSUbiquitousKeyValueStore.default
     private let localStore = UserDefaults.standard
 
@@ -22,12 +35,12 @@ final class CloudSettingsManager {
         UserDefaultsKeys.shortBreakDuration,
         UserDefaultsKeys.longBreakDuration,
         UserDefaultsKeys.pomodorosBeforeLongBreak,
-        UserDefaultsKeys.selectedTheme,
         UserDefaultsKeys.transitionSound,
         UserDefaultsKeys.hapticsEnabled
     ]
 
     private init() {
+        guard !Self.localTest else { return }
         setupNotifications()
         syncFromCloud()
     }
@@ -83,6 +96,7 @@ final class CloudSettingsManager {
         // Set in local UserDefaults
         localStore.set(value, forKey: key)
 
+        guard !Self.localTest else { return }
         // Set in cloud store
         cloudStore.set(value, forKey: key)
         cloudStore.synchronize()
@@ -92,6 +106,7 @@ final class CloudSettingsManager {
 
     /// Sync all settings to the cloud from local UserDefaults
     func syncAllToCloud() {
+        guard !Self.localTest else { return }
         for key in syncedKeys {
             if let value = localStore.object(forKey: key) {
                 cloudStore.set(value, forKey: key)
@@ -103,6 +118,7 @@ final class CloudSettingsManager {
 
     /// Sync all settings from cloud to local UserDefaults
     func syncFromCloud() {
+        guard !Self.localTest else { return }
         for key in syncedKeys {
             // Only sync if value exists in cloud
             if let cloudValue = cloudStore.object(forKey: key) {
@@ -118,6 +134,7 @@ final class CloudSettingsManager {
 
     /// Force sync from cloud (overwrites local values)
     func forceSyncFromCloud() {
+        guard !Self.localTest else { return }
         for key in syncedKeys {
             if let cloudValue = cloudStore.object(forKey: key) {
                 localStore.set(cloudValue, forKey: key)
@@ -137,7 +154,7 @@ final class CloudSettingsManager {
     /// Get a setting value (checks cloud first, then local)
     func getSetting<T>(key: String, defaultValue: T) -> T {
         // Check cloud first
-        if let cloudValue = cloudStore.object(forKey: key) as? T {
+        if !Self.localTest, let cloudValue = cloudStore.object(forKey: key) as? T {
             return cloudValue
         }
 
@@ -151,7 +168,7 @@ final class CloudSettingsManager {
 
     /// Check if cloud sync is available
     var isCloudSyncAvailable: Bool {
-        FileManager.default.ubiquityIdentityToken != nil
+        !Self.localTest && FileManager.default.ubiquityIdentityToken != nil
     }
 }
 

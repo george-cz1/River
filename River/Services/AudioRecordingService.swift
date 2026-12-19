@@ -15,6 +15,11 @@ final class AudioRecordingService {
     private(set) var elapsedSeconds: TimeInterval = 0
     private(set) var levels: [Float] = Array(repeating: -60, count: 40)
 
+    var normalizedLevel: CGFloat {
+        let raw = CGFloat(levels.last ?? -60)
+        return CGFloat(max(0, min(1, (raw + 50) / 50)))
+    }
+
     private var recorder: AVAudioRecorder?
     private var levelTimer: Timer?
     private let maxDuration: TimeInterval = 120
@@ -57,7 +62,12 @@ final class AudioRecordingService {
 
         let newRecorder = try AVAudioRecorder(url: url, settings: settings)
         newRecorder.isMeteringEnabled = true
-        newRecorder.record(forDuration: maxDuration)
+        guard newRecorder.record(forDuration: maxDuration) else {
+            #if os(iOS)
+            try? AVAudioSession.sharedInstance().setActive(false)
+            #endif
+            throw CocoaError(.fileWriteUnknown)
+        }
 
         recorder = newRecorder
         elapsedSeconds = 0
@@ -70,7 +80,7 @@ final class AudioRecordingService {
     }
 
     func stopRecording() {
-        guard let recorder, recorder.isRecording else { return }
+        guard let recorder, case .recording = state else { return }
         let url = recorder.url
         recorder.stop()
         finalizeRecording(at: url)
@@ -80,6 +90,9 @@ final class AudioRecordingService {
         recorder?.stop()
         recorder?.deleteRecording()
         cleanUp()
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setActive(false)
+        #endif
         state = .idle
     }
 
@@ -93,7 +106,7 @@ final class AudioRecordingService {
         let level = recorder?.averagePower(forChannel: 0) ?? -60
         levels = Array(levels.dropFirst()) + [level]
 
-        if elapsedSeconds >= maxDuration {
+        if elapsedSeconds >= maxDuration || recorder?.isRecording == false {
             stopRecording()
         }
     }

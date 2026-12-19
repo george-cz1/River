@@ -5,5 +5,6 @@ import SwiftUI
 struct RiverWidgetBundle: WidgetBundle {
     var body: some Widget {
         FocusLiveActivity()
+        CaptureWidget()
     }
 }

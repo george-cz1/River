@@ -2,129 +2,58 @@ import SwiftUI
 
 struct DurationPickerSheet: View {
     let label: String
-    let iconName: String
-    let iconColor: Color
     @Binding var value: Int
     let range: ClosedRange<Int>
-    let unit: String
     let presets: [Int]
-
     @Environment(\.dismiss) private var dismiss
-    @State private var selectedMinutes: Int
+    @State private var minutes: Int
 
-    init(
-        label: String,
-        iconName: String,
-        iconColor: Color,
-        value: Binding<Int>,
-        range: ClosedRange<Int>,
-        unit: String,
-        presets: [Int]
-    ) {
+    init(label: String, value: Binding<Int>, range: ClosedRange<Int>, presets: [Int]) {
         self.label = label
-        self.iconName = iconName
-        self.iconColor = iconColor
         self._value = value
         self.range = range
-        self.unit = unit
         self.presets = presets
-        self._selectedMinutes = State(initialValue: value.wrappedValue / 60)
+        _minutes = State(initialValue: value.wrappedValue / 60)
     }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 24) {
-                // Header with icon and current value
-                VStack(spacing: 12) {
-                    Image(systemName: iconName)
-                        .font(.system(size: 48))
-                        .foregroundStyle(iconColor)
-
-                    Text("\(selectedMinutes) \(unit)")
-                        .font(AppFonts.title)
-                        .foregroundStyle(AppColors.textPrimary)
-                }
-                .padding(.top, 20)
-
-                // Preset buttons
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Quick Select")
-                        .font(AppFonts.caption)
-                        .foregroundStyle(AppColors.textSecondary)
-                        .padding(.horizontal, 4)
-
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
-                        ForEach(presets, id: \.self) { preset in
-                            Button {
-                                selectedMinutes = preset
-                                let generator = UIImpactFeedbackGenerator(style: .light)
-                                generator.impactOccurred()
-                            } label: {
-                                Text("\(preset)")
-                                    .font(AppFonts.body)
-                                    .foregroundStyle(selectedMinutes == preset ? AppColors.background : AppColors.textPrimary)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 8)
-                                            .fill(selectedMinutes == preset ? iconColor : AppColors.surface)
-                                    )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
-
-                // Wheel picker
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Or choose precisely")
-                        .font(AppFonts.caption)
-                        .foregroundStyle(AppColors.textSecondary)
-                        .padding(.horizontal, 4)
-
-                    Picker("Duration", selection: $selectedMinutes) {
-                        ForEach(Array(range), id: \.self) { minute in
-                            Text("\(minute) \(unit)")
-                                .font(AppFonts.body)
-                                .tag(minute)
+            ScrollView {
+                VStack(spacing: 24) {
+                    Picker(label, selection: $minutes) {
+                        ForEach(range, id: \.self) { minute in
+                            Text("\(minute) min").tag(minute)
                         }
                     }
                     .pickerStyle(.wheel)
-                    .frame(height: 150)
-                    .onChange(of: selectedMinutes) { oldValue, newValue in
-                        let generator = UISelectionFeedbackGenerator()
-                        generator.selectionChanged()
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 62))]) {
+                        ForEach(presets, id: \.self) { preset in
+                            Button {
+                                minutes = preset
+                            } label: {
+                                Text("\(preset)")
+                                    .frame(minWidth: 52, minHeight: 44)
+                                    .foregroundStyle(minutes == preset ? AppColors.accentForeground : AppColors.textPrimary)
+                                    .background(minutes == preset ? AppColors.accent : Color.clear, in: Capsule())
+                            }
+                            .accessibilityLabel("\(preset) minutes")
+                            .accessibilityAddTraits(minutes == preset ? .isSelected : [])
+                        }
                     }
                 }
-                .padding(.horizontal, 20)
-
-                Spacer()
+                .padding(24)
             }
             .background(AppColors.background)
             .navigationTitle(label)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        dismiss()
-                    }
-                    .font(AppFonts.body)
-                    .foregroundStyle(AppColors.textSecondary)
-                }
-
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        value = selectedMinutes * 60
-                        let generator = UIImpactFeedbackGenerator(style: .medium)
-                        generator.impactOccurred()
-                        dismiss()
-                    }
-                    .font(AppFonts.headline)
-                    .foregroundStyle(AppColors.sage)
+                    Button("Save") { value = minutes * 60; dismiss() }
                 }
             }
         }
-        .presentationDetents([.medium])
+        .tint(AppColors.accent)
+        .presentationDetents([.medium, .large])
     }
 }

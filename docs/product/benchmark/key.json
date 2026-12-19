@@ -1,0 +1,502 @@
+{
+ "R001": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R007": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R013": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R019": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R025": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R026": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R032": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R038": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R044": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R050": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R051": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R057": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R063": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R069": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R075": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R076": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R082": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R088": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R094": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R100": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R002": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R008": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R014": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R020": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R021": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R027": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R033": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R039": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R045": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R046": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R052": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R058": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R064": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R070": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R071": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R077": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R083": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R089": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R095": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R096": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R003": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R009": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R015": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R016": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R022": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R028": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R034": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R040": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R041": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R047": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R053": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R059": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R065": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R066": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R072": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R078": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R084": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R090": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R091": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R097": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R004": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R010": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R011": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R017": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R023": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R029": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R035": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R036": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R042": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R048": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R054": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R060": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R061": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R067": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R073": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R079": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R085": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R086": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R092": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R098": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R005": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R006": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R012": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R018": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R024": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R030": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R031": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R037": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R043": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R049": [
+  "Sol",
+  "Astra",
+  "Luna"
+ ],
+ "R055": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R056": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ],
+ "R062": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R068": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R074": [
+  "Astra",
+  "Sol",
+  "Luna"
+ ],
+ "R080": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R081": [
+  "Luna",
+  "Astra",
+  "Sol"
+ ],
+ "R087": [
+  "Luna",
+  "Sol",
+  "Astra"
+ ],
+ "R093": [
+  "Sol",
+  "Luna",
+  "Astra"
+ ],
+ "R099": [
+  "Astra",
+  "Luna",
+  "Sol"
+ ]
+}
