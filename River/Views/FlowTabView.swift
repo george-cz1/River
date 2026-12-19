@@ -10,6 +10,8 @@ struct FlowTabView: View {
     private var tasks: [FocusTask]
     @Query(sort: [SortDescriptor(\Project.name), SortDescriptor(\Project.createdAt)])
     private var savedProjects: [Project]
+    @Query(filter: #Predicate<JournalEntry> { $0.projectRecordID != nil }, sort: \JournalEntry.createdAt, order: .reverse)
+    private var projectThoughts: [JournalEntry]
     @State private var creatingProject = false
     @State private var projectName = ""
     @State private var lastMove: ProjectMove?
@@ -555,9 +557,9 @@ struct FlowTabView: View {
                     if let end = project.endDate {
                         Label(end.formatted(date: .long, time: .omitted), systemImage: "calendar")
                     }
-                    if members.isEmpty {
-                        Text("To add a goal, open it from Projects and choose Move into a project.")
-                            .foregroundStyle(.secondary)
+                    if members.isEmpty && !tasks.contains(where: { $0.projectRecordID == id }) &&
+                        !projectThoughts.contains(where: { $0.projectRecordID == id }) {
+                        Text("Related work from Stream will appear here.").foregroundStyle(.secondary)
                     }
                 }
             } else if members.isEmpty {
@@ -566,6 +568,22 @@ struct FlowTabView: View {
             ForEach([false, true], id: \.self) { done in
                 ForEach(members.filter { $0.isCompleted == done }) { goal in
                     goalSection(goal, steps: steps[goal.id] ?? [], times: times)
+                }
+            }
+            if project != nil {
+                let independent = tasks.filter { $0.projectRecordID == id && $0.projectID == nil }
+                let notes = projectThoughts.filter { $0.projectRecordID == id }
+                if !independent.isEmpty {
+                    Section("Tasks") { ForEach(independent) { row($0) } }
+                }
+                if !notes.isEmpty {
+                    Section("Thoughts") {
+                        ForEach(notes) { note in
+                            Button { openThought(note.id) } label: {
+                                Text(verbatim: note.text).lineLimit(3).multilineTextAlignment(.leading)
+                            }.buttonStyle(.plain)
+                        }
+                    }
                 }
             }
         }

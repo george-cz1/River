@@ -2,7 +2,15 @@
 
 [Project brief](river-handoff.md) · [Decisions](decisions.md)
 
-**19 December 2026 · Schedule, Tasks and Projects**
+## 20 December 2026 · Automatic filing in Stream
+
+Codex connected [Stream filing](../../River/Models/StreamFiling.swift) to ordinary personalized Stream captures. The app sends relevant project and goal references, validates each proposed group before changing links, and saves links with the capture. Stream shows the result with **Undo filing**. The Projects view also shows related standalone tasks and Thoughts. Guided first visits and captures without memory are outside this pass.
+
+Run `bash Checks/StreamFiling.sh` for fictional in-memory checks. The temporary iPhone simulator used scripted replies and the pending conversation rules. It separated two projects from an unrelated errand, saved feedback without a task, and checked button undo, a spoken-style correction and undo as text. This verifies the app response to supplied decisions. It does not measure AI judgment or speech recognition.
+
+The conversation rules remain a separate local draft until live testing. The app checkpoint alone does not prompt the model for filing decisions. Next, with approval for live costs, evaluate the same fictional cases over several visits without filing instructions. Confirm the model leaves uncertain items alone. The phone remains on 6a00900.
+
+## 19 December 2026 · Schedule, Tasks and Projects
 
 Codex updated [Flow](../../River/Views/FlowTabView.swift). Schedule puts one planning action below the calendar. It changes from **Plan my week** to **Review plan** when free hours exist and **Adjust week** when following an accepted schedule. **Still open** opens Tasks filtered to unscheduled work. Tasks also shows all work, waiting tasks or completed tasks. The timer keeps the focus screen clear.
 
@@ -12,7 +20,7 @@ The isolated iPhone build passed. A temporary simulator walkthrough found an und
 
 Codex saved the [project model and upgrade checks](projects-storage.md) in 3141a41. The Projects list now separates saved projects from goals without a project. Use + to create a destination. Open a goal and choose **Move into a project**. The destination shows its goals and their open, scheduled and completed steps. **Undo move** restores the previous links. A move does not reschedule tasks or run the bulk upgrade.
 
-The local upgrade and store checks passed, including a second upgrade after a goal moved. A signed iPhone build passed. In two fictional simulator runs, a goal moved into a project with an existing goal. One run started from an upgraded project and one from an unfiled goal. Both retained scheduled, unscheduled and completed steps and restored the original grouping on undo. The phone still has 6a00900. Automatic conversion stays off. Verify iCloud sync separately before rollout. Linking related Thoughts in the interface and resuming a planning conversation are still open.
+The local upgrade and store checks passed, including a second upgrade after a goal moved. A signed iPhone build passed. In two fictional simulator runs, a goal moved into a project with an existing goal. One run started from an upgraded project and one from an unfiled goal. Both retained scheduled, unscheduled and completed steps and restored the original grouping on undo. The phone still has 6a00900. Automatic conversion stays off. Verify iCloud sync separately before rollout. Resuming a planning conversation remains open.
 
 ## Current walkthrough
 

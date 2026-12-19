@@ -1072,6 +1072,9 @@ final class StreamCaptures {
         var sweepUpdate: GuidedDump.Update?
         var supersededReply = false
         var dialogueVersion: String?
+        var filing: StreamFiling.Result?
+        var filingNotice: String?
+        var clarifyFiling: UUID?
         var isEmpty: Bool { tasks.isEmpty && notes.isEmpty }
     }
 
@@ -1735,6 +1738,66 @@ final class StreamCaptures {
         return turns.reversed()
     }
 
+    func undoFiling(_ id: UUID, in container: ModelContainer) throws {
+        guard let change = receipts[id]?.filing else { throw StreamFiling.Invalid.changed }
+        let db = ModelContext(container)
+        db.autosaveEnabled = false
+        _ = try StreamFiling.revise(change, in: db)
+        try db.save()
+        receipts[id]?.filing = nil
+        receipts[id]?.filingNotice = "Project links undone."
+    }
+
+    // Resolve only the immediately preceding filing. Do not turn an ambiguous
+    // correction into a new task or guess among unrelated projects.
+    private func reviseFiling(_ original: String, stamp: Stamp, id: UUID, in db: ModelContext) throws -> Receipt? {
+        guard let previous = stamp.previous, let last = receipts[previous],
+              last.dialogueVersion == stamp.dialogueVersion else { return nil }
+        let origin = last.clarifyFiling ?? previous
+        guard let receipt = receipts[origin], let change = receipt.filing,
+              receipt.dialogueVersion == stamp.dialogueVersion,
+              (0..<900).contains(stamp.date.timeIntervalSince(receipt.savedAt)) else { return nil }
+        let words = StreamFiling.key(original).trimmingCharacters(in: .punctuationCharacters)
+        let undo = ["undo that", "undo filing", "undo that filing"].contains(words)
+        let prefix = ["actually, i meant ", "i meant ", "that belongs in "].first { words.hasPrefix($0) }
+        guard undo || prefix != nil || last.clarifyFiling != nil else { return nil }
+        var result = Receipt(id: id, original: original, savedAt: stamp.date, previous: previous)
+        var destination: Project?
+        if !undo {
+            let name = String(words.dropFirst(prefix?.count ?? 0))
+            let other = name == "the other one" || name == "the other project"
+            let projects = try db.fetch(FetchDescriptor<Project>()).filter { $0.resolvedStatus != .done }
+            let matches = projects.filter { project in
+                if other { return projects.count == 2 && change.names[project.id] == nil }
+                return StreamFiling.key(project.name) == name
+            }
+            // A correction like “I meant Saturday” belongs to the regular task editor.
+            if matches.isEmpty && !other && prefix != "that belongs in " { return nil }
+            if change.names.count != 1 {
+                result.reply = "That message included several projects. I’ve left those links unchanged."
+            } else if matches.count == 1 {
+                destination = matches[0]
+            } else {
+                result.reply = "Which project did you mean? I’ve left the links unchanged."
+                result.clarifyFiling = origin
+            }
+        }
+        var applied = false
+        if undo || destination != nil {
+            do {
+                result.filing = try StreamFiling.revise(change, to: destination, in: db)
+                applied = true
+                if undo { result.reply = "Project links undone." }
+            } catch StreamFiling.Invalid.changed {
+                result.reply = "Those items have changed. I left them as they are."
+            }
+        }
+        db.insert(CaptureImport(id: id))
+        try db.save()
+        if applied { receipts[origin]?.filing = nil }
+        return result
+    }
+
     private func sort(_ id: UUID, in context: ModelContext, stamp: Stamp?) async throws -> Receipt {
         // An abandoned interview must not feed a replacement profile or account.
         func obsoleteInterview() -> Bool {
@@ -1803,6 +1866,8 @@ final class StreamCaptures {
         let learning = generation != nil && generation == stamp?.learning
         let result: ClassificationResult
         var reply: String?
+        var filingRefs = StreamFiling()
+        var filingEnvelope: StreamFiling.Envelope?
         var projectLink: ProjectLink?
         var projectRoots = [String: UUID]()
         var existingSteps = [String: UUID]()
@@ -1843,6 +1908,10 @@ final class StreamCaptures {
             var enabled = Personalization.enabled && !meeting && stamp.streamGeneration != nil && stamp.streamGeneration == memory.generation
             let switched = !meeting && stamp.guidedCapture == nil && StreamOpening.changesSubject(original)
             let sameVersion = (stamp.dialogueVersion ?? "") == memory.dialogueVersion
+            if enabled, sameVersion, stamp.parentThoughtID == nil, stamp.guidedCapture == nil,
+               let correction = try reviseFiling(original, stamp: stamp, id: id, in: context) {
+                return correction
+            }
             let opening: StreamOpening? = switched || !sameVersion ? nil : stamp.opening.flatMap { value in
                 guard value.task == nil else { return nil }
                 return value.memoryID == nil || (enabled && value.valid(in: memory)) ? value : nil
@@ -2060,6 +2129,19 @@ final class StreamCaptures {
             let guide = enabled && stillCurrent && !meeting ? stamp.guidedCapture.map {
                 guidedDump?.context(for: id, queued: $0) ?? $0
             } : nil
+            let allowFiling = enabled && stillCurrent && !meeting && stamp.parentThoughtID == nil &&
+                guide == nil && StreamMemory.permitsMemory(original) && !GuidedDump.privateTurn(original) &&
+                memory.acceptsCapture(token: stamp.streamGeneration, version: stamp.dialogueVersion)
+            if allowFiling {
+                let terms = StreamMemory.terms(original)
+                let recentNames = recent.suffix(1).map(\.person).joined(separator: " ")
+                let search = StreamFiling.key(original + (StreamMemory.followsThread(original) ? " " + recentNames : ""))
+                filingRefs = try StreamFiling.references(in: context, safe: StreamMemory.permitsMemory) { title in
+                    guard StreamMemory.permitsMemory(title), !title.isEmpty else { return false }
+                    return search.contains(StreamFiling.key(title)) || !StreamMemory.terms(title).isDisjoint(with: terms)
+                }
+                hints += filingRefs.hints
+            }
             let input = StreamDialogue.assemble(original, recent: stillCurrent ? conversation : [],
                 introduction: stamp.introduction,
                 profile: meeting ? (memory.profile(at: .now) ?? "") :
@@ -2076,6 +2158,19 @@ final class StreamCaptures {
                                                      systemPrompt: request.systemPrompt)
             if obsoleteInterview() { return try endInterview() }
             let data = ThoughtClassificationService.stripCodeFences(raw)
+            let projectAnswer = try? JSONDecoder().decode(StreamFiling.Envelope.self, from: data)
+            let canFile = allowFiling && Personalization.enabled && revision == memory.revision &&
+                memory.acceptsCapture(token: stamp.streamGeneration, version: stamp.dialogueVersion)
+            if !meeting, let projectAnswer, projectAnswer.mode == "project" {
+                var receipt = Receipt(id: id, original: original, savedAt: stamp.date, previous: stamp.previous)
+                if canFile {
+                    receipt.filing = try filingRefs.apply(projectAnswer, source: original, tasks: [], notes: [], in: context)
+                }
+                if receipt.filing == nil { receipt.reply = "I didn’t change any project links." }
+                context.insert(CaptureImport(id: id))
+                try context.save()
+                return receipt
+            }
             guard let answer = StreamDialogue.read(data, message: original, meeting: meeting, revising: revising, guided: input.guidedCapture != nil) else {
                 throw AIPlanningService.PlanningError.invalidResponse
             }
@@ -2167,6 +2262,7 @@ final class StreamCaptures {
                     throw AIPlanningService.PlanningError.invalidResponse
                 }
                 result = items
+                if canFile && memoryChange == nil { filingEnvelope = projectAnswer }
                 reply = answer.reply.isEmpty ? nil : answer.reply
             }
         } else {
@@ -2223,6 +2319,11 @@ final class StreamCaptures {
             task.captureTimeZone = stamp?.zone
             context.insert(task)
         }
+        var filing: StreamFiling.Result?
+        if let filingEnvelope, filingEnvelope.filing != nil,
+           result.tasks.count == tasks.count, result.journalEntries.count == notes.count {
+            filing = try filingRefs.apply(filingEnvelope, source: original, tasks: tasks, notes: notes, in: context)
+        }
         var suggestions: [UUID: ConversationMemory.Suggestion] = [:]
         for note in notes {
             if memoryChange == nil, learning, let generation, generation == LearningConsent.current, let stamp,
@@ -2264,7 +2365,7 @@ final class StreamCaptures {
             } + notes.map { "Thoughts · " + $0.resolvedType.displayName + " · " + $0.text }
         }
         #endif
-        return Receipt(id: id, original: original, savedAt: stamp?.date ?? Date(), tasks: tasks.map(\.id), notes: notes.map(\.id), suggestions: suggestions, reply: reply, previous: stamp?.previous, acknowledgement: result.acknowledged, recalled: recalled, relatedTasks: relatedTasks, retrievalToken: stamp?.streamGeneration, objective: objective, projectToken: projectToken, memoryChange: memoryChange, guidedReview: guidedReview, sweepUpdate: sweepUpdate)
+        return Receipt(id: id, original: original, savedAt: stamp?.date ?? Date(), tasks: tasks.map(\.id), notes: notes.map(\.id), suggestions: suggestions, reply: reply, previous: stamp?.previous, acknowledgement: result.acknowledged, recalled: recalled, relatedTasks: relatedTasks, retrievalToken: stamp?.streamGeneration, objective: objective, projectToken: projectToken, memoryChange: memoryChange, guidedReview: guidedReview, sweepUpdate: sweepUpdate, filing: filing)
     }
 
     private enum UndoFailure: Error { case changed }
@@ -2272,7 +2373,7 @@ final class StreamCaptures {
     func undo(_ saved: Receipt, in container: ModelContainer) throws {
         let context = ModelContext(container)
         context.autosaveEnabled = false
-        guard let original = saved.original else { throw UndoFailure.changed }
+        guard saved.filing == nil, let original = saved.original else { throw UndoFailure.changed }
         let tasks = saved.tasks
         let notes = saved.notes
         // Do not undo a commitment the user has already acted on.

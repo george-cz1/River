@@ -39,3 +39,9 @@ Start with one goal per project. A project that spans multiple goals needs a sep
 Keep Schedule, Tasks and Projects visible together. An errand without a date or project must be easy to find. Planning belongs with the calendar. Keep the Projects label while the hierarchy evolves.
 
 A project can hold several goals. Add a new related commitment to the existing project. When the last goal finishes, ask whether to close the project. Leave it open until the person confirms. These are decisions for the storage and planning work.
+
+## 19 December 2026 · Stream is the primary interaction
+
+George clarified in #river that people should be able to manage their work in ordinary conversation. River should infer which items belong together, including across visits. A person should not have to name a filing action. Keep uncertain items independent and distinguish feedback from commitments. Show what actually changed in Stream and let the person correct it there. Manual controls in Tasks, Projects and Schedule remain available as a fallback.
+
+Test journeys with everyday language and no organizational instructions. Check both the visible result and the saved items after a correction.

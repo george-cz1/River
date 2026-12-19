@@ -59,6 +59,7 @@ struct CaptureUpdates: View {
 
 extension StreamCaptures.Receipt {
     var summary: String {
+        if let filing { return filing.message }
         if let proposal { return proposal.button + "?" }
         if planningRequest { return "Plan my day" }
         if reply != nil && isEmpty { return isIntroduction ? "Get to know me" : "River replied" }
@@ -302,7 +303,7 @@ struct ConfirmationView: View {
     }
 
     private var canUndo: Bool {
-        guard !saved.isEmpty, saved.original != nil, tasks.count == saved.tasks.count, notes.count == saved.notes.count else { return false }
+        guard saved.filing == nil, !saved.isEmpty, saved.original != nil, tasks.count == saved.tasks.count, notes.count == saved.notes.count else { return false }
         return !tasks.contains { $0.streamCaptureID != saved.id || $0.isCompleted || TaskReminders.shared.pending[$0.id] != nil || TaskReminders.shared.busy.contains($0.id) }
             && !notes.contains { $0.userOverriddenType != nil || $0.useForPlanning != nil }
     }
@@ -348,7 +349,7 @@ struct ConfirmationView: View {
         } message: {
             Text("Your original words will replace these tasks and notes.")
         }
-        .alert("Couldn’t undo sorting. Your items are still saved.", isPresented: $undoFailed) {}
+        .alert("Couldn’t undo this change. Your items are still saved.", isPresented: $undoFailed) {}
     }
 
     private func trackedContent(_ proxy: ScrollViewProxy) -> some View {
@@ -393,6 +394,16 @@ struct ConfirmationView: View {
                 Text(verbatim: response).font(.title3).lineSpacing(4)
                     .accessibilityLabel("River. " + response).textSelection(.enabled)
             }
+            if let notice = saved.filingNotice { Text(notice).foregroundStyle(.secondary) }
+            if let filing = saved.filing {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label(filing.message, systemImage: "folder")
+                    Button("Undo filing") {
+                        do { try StreamCaptures.shared.undoFiling(saved.id, in: context.container) }
+                        catch { undoFailed = true }
+                    }.frame(minHeight: 44)
+                }.font(.subheadline)
+            }
             if let hours = saved.proposedHours {
                 HStack(spacing: 22) {
                     Button(hours.busy ? "Keep clear" : "Use these hours") {
@@ -424,6 +435,9 @@ struct ConfirmationView: View {
                                     if !note.text.isEmpty {
                                         Text(note.text).lineSpacing(4).textSelection(.enabled)
                                     }
+                                    if let id = note.projectRecordID, let name = saved.filing?.names[id] {
+                                        Label(name, systemImage: "folder").font(.caption).foregroundStyle(.secondary)
+                                    }
                                     ReceiptMemory(note: note, suggestion: tasks.isEmpty && !venting ? saved.suggestions[note.id] : nil)
                                 }
                             }
@@ -443,6 +457,9 @@ struct ConfirmationView: View {
                     ForEach(saved.tasks, id: \.self) { id in
                         if let task = tasks.first(where: { $0.id == id }) {
                             taskRow(task).id(task.id)
+                            if let id = task.projectRecordID, let name = saved.filing?.names[id] {
+                                Label(name, systemImage: "folder").font(.caption).foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }

@@ -207,6 +207,7 @@
 		ED1809CC48A4CAD9588FAE49 /* RiverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3B62F2C1884D660F37423A0 /* RiverApp.swift */; };
 		ED1CD9C0743D2935AC6EBF14 /* PlanningPromptBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222AB40E635E5A6B322EA8A9 /* PlanningPromptBuilder.swift */; };
 		ED22EEFD5BD3476A901AE96C /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = B110839F61BDCD117EE608B4 /* Project.swift */; };
+		ED464333299946F9FCE9A642 /* StreamFiling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82C8384C3279DA8D151C8EA9 /* StreamFiling.swift */; };
 		EE0923C76A10ECB10CA0C1B1 /* CloudSettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750EFCB5CD4D8C2DC83C0FA5 /* CloudSettingsManager.swift */; };
 		EF05E90489D92D963B67165E /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 7E7DAB1D02A6F7343463EE1F /* Fonts */; };
 		F29E60B27B617AD3B21410D1 /* DeletedTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8813BF6CF86EDA8CF366D1AD /* DeletedTask.swift */; };
@@ -214,6 +215,7 @@
 		F393A1D5869F6419B333E002 /* PlatformCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0865853AFD29D490CBBBE9 /* PlatformCapabilities.swift */; };
 		F46DACB71BD1B4BDCC9E4A11 /* PlatformCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0865853AFD29D490CBBBE9 /* PlatformCapabilities.swift */; };
 		F5398E9732758B49DA948C1C /* CycleDot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07ADA814EF8CBBF21BD404FD /* CycleDot.swift */; };
+		F5C749F5B46CD3EDB4281713 /* StreamFiling.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82C8384C3279DA8D151C8EA9 /* StreamFiling.swift */; };
 		F6716434C4F9A9623334884C /* RiverAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50E1E48B8493292F4CADFFB7 /* RiverAccess.swift */; };
 		F73CBA7897EE108FF3AC3A2B /* ConversationMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F320610619BCF6011D7F17CC /* ConversationMemory.swift */; };
 		FC7A40D9A526406BFAC4943B /* PlanningNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A40B847C827BE199DAE65E47 /* PlanningNotificationService.swift */; };
@@ -359,6 +361,7 @@
 		7FBC0817DB954337D31D5F1D /* TimeFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeFormatter.swift; sourceTree = "<group>"; };
 		806773B4513FBF9E2DA06BE4 /* SoundService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundService.swift; sourceTree = "<group>"; };
 		808A09A6CD44773C7C41DA78 /* AppBlockingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBlockingService.swift; sourceTree = "<group>"; };
+		82C8384C3279DA8D151C8EA9 /* StreamFiling.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamFiling.swift; sourceTree = "<group>"; };
 		835F3FD08D46BE1314A595AF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		847C58266BBF5DB49FF5DE0C /* ReminderSuggestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderSuggestion.swift; sourceTree = "<group>"; };
 		849F171B346B7A0381D896A9 /* MacMainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMainView.swift; sourceTree = "<group>"; };
@@ -456,6 +459,7 @@
 				847C58266BBF5DB49FF5DE0C /* ReminderSuggestion.swift */,
 				8624C8C1EA12181BC0E659AF /* RiverStore.swift */,
 				BEC37079CAB17B78A2A50A72 /* SessionRecord.swift */,
+				82C8384C3279DA8D151C8EA9 /* StreamFiling.swift */,
 				0DB63A988C6129E476BC9898 /* StreamPolicy.swift */,
 			);
 			path = Models;
@@ -1175,6 +1179,7 @@
 				5306072B2D033C8332800FD6 /* SoundService.swift in Sources */,
 				E6710666732DF352731A174E /* SoundSettingsView.swift in Sources */,
 				28A32EB49FB38BEF4C1996FF /* StatCard.swift in Sources */,
+				ED464333299946F9FCE9A642 /* StreamFiling.swift in Sources */,
 				45A946D9D142FCB937522862 /* StreamMemory.swift in Sources */,
 				AD7DECA59DA7BE66CC1EC54A /* StreamMemoryControls.swift in Sources */,
 				80F1D43E0B24417015175DD5 /* StreamPolicy.swift in Sources */,
@@ -1265,6 +1270,7 @@
 				41AB7F5171A857F92A4B5534 /* SessionHistoryService.swift in Sources */,
 				41E36ADFD589D4C674838C66 /* SessionRecord.swift in Sources */,
 				061BEA81D94EFF9117A395FA /* StatCard.swift in Sources */,
+				F5C749F5B46CD3EDB4281713 /* StreamFiling.swift in Sources */,
 				63B70D066B85B4373FFBBDAB /* StreamPolicy.swift in Sources */,
 				5688C42D1AB98DA92055E500 /* Theme.swift in Sources */,
 				C8E5172F53D7C2558D3EF211 /* ThoughtClassificationService.swift in Sources */,
