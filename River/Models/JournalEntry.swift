@@ -7,6 +7,8 @@ final class JournalEntry {
     var streamCaptureID: UUID?
     // nil = infer locally. An empty saved list intentionally leaves a note unfiled.
     var thoughtSubjects: [String]?
+    /// The saved Project this Thought belongs to, if the person or River linked one.
+    var projectRecordID: UUID?
     var thoughtCategory: String?
     var parentThoughtID: UUID?
     var revisitHidden: Bool?

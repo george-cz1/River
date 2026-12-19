@@ -47,6 +47,7 @@
 		32FA750D74BF8CB95D36295E /* LiveActivityServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CFA0A48ECF614AB0BC27C6 /* LiveActivityServiceProtocol.swift */; };
 		339B665834FABD65E0A90C41 /* DailyRhythm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EBF3E4F62A2968D5FEA9BEE /* DailyRhythm.swift */; };
 		34D966C824B7D90A04876D23 /* JournalEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59F4B6AA7EBDEB03AD9EAE64 /* JournalEntry.swift */; };
+		34E14A7427D45974FB676066 /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = B110839F61BDCD117EE608B4 /* Project.swift */; };
 		359E56FDE2FD37B04807C9B2 /* MacHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1212663D2873C88E7ED0253C /* MacHistoryView.swift */; };
 		35A29DA04FF689D42D0E25EE /* IdleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7879BEE90BD36F650A513A7E /* IdleView.swift */; };
 		368320373D5E2E937EC668BC /* ScheduleLearning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 853DA083A2DF56A82629F83F /* ScheduleLearning.swift */; };
@@ -115,6 +116,7 @@
 		874235B17982CFC4605970B5 /* PlanningRitualService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 257264406BC60C8D5BEB8159 /* PlanningRitualService.swift */; };
 		8B8E619DDEFF1BCD06FB95C4 /* QuickDumpSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E14C2953EE4501377B9F506 /* QuickDumpSheet.swift */; };
 		8C739B883A5138C20828CF00 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8576B69ECF69B885E8B08EC6 /* SharedComponents.swift */; };
+		8DE0502538471B8689B343D5 /* ProjectUpgradeApply.swift in Sources */ = {isa = PBXBuildFile; fileRef = F145098A2326B8F63A494066 /* ProjectUpgradeApply.swift */; };
 		901C160BAE060A4722FDAF4B /* temple-bell.wav in Resources */ = {isa = PBXBuildFile; fileRef = 36238522479BCEE50769FE93 /* temple-bell.wav */; };
 		9094C9A969FFB3CF25BE11CE /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A83FC674E5E513628CCAB5D /* ShieldConfigurationExtension.swift */; };
 		9113C221988B39166C44EEA2 /* FocusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB252DACB7002300D70A5028 /* FocusView.swift */; };
@@ -128,7 +130,9 @@
 		98A9DCF0CAA59A1F9CEDC88D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69D6B4EFD072381EC78EFF43 /* Theme.swift */; };
 		9BFE4A7FFC221C48BF826F54 /* TransitionSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 119205866C1E3D5409CE1E2E /* TransitionSound.swift */; };
 		9EE71BBF3DCA15525DEA1D7D /* ConversationHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45219BAC44394D88AB9909B4 /* ConversationHistory.swift */; };
+		A0B295579D519967761FB5ED /* ProjectUpgrade.swift in Sources */ = {isa = PBXBuildFile; fileRef = F84337B7211C5C3D3B07D349 /* ProjectUpgrade.swift */; };
 		A280A15B3BD92CC5B83A6150 /* CircleButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 236E523097722123205AB7A0 /* CircleButton.swift */; };
+		A345BB80F3F8C576C190CDFA /* ProjectUpgrade.swift in Sources */ = {isa = PBXBuildFile; fileRef = F84337B7211C5C3D3B07D349 /* ProjectUpgrade.swift */; };
 		A3B6895FA719F1C2B9E4722B /* ThoughtType.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECBFD05BE7C4B47BF283CBCC /* ThoughtType.swift */; };
 		A60C77244D3F936F207FF263 /* CircularTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A68FDB35CF7F863A93938BF6 /* CircularTimerView.swift */; };
 		A60FAE65928A852F824C2BF1 /* LearningControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5195813993BCDFAD4074F9 /* LearningControls.swift */; };
@@ -143,6 +147,7 @@
 		AD6A452DCE9BBB1F1FA490EF /* WatchConnectivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C56E0922FC8C621E95A759 /* WatchConnectivityService.swift */; };
 		AD7DECA59DA7BE66CC1EC54A /* StreamMemoryControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AA305CB04472A3675A52966 /* StreamMemoryControls.swift */; };
 		B0ABAD41A79966C5B5B72A9C /* RiverStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8624C8C1EA12181BC0E659AF /* RiverStore.swift */; };
+		B121119679523FD58D6CE0E5 /* ProjectUpgradeApply.swift in Sources */ = {isa = PBXBuildFile; fileRef = F145098A2326B8F63A494066 /* ProjectUpgradeApply.swift */; };
 		B148263E3D90C526D18BC635 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 58BE0C407EFFA4C28B648D9C /* WatchConnectivity.framework */; };
 		B28BE47FB5492ED5632A984C /* FlowTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C6B1D3FB46BEF691CDB147 /* FlowTabView.swift */; };
 		B523C32A6AC95FD270ED3A2D /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FD671BF3657A8A4A95A7BFE /* TaskListView.swift */; };
@@ -201,6 +206,7 @@
 		EC7F462C716EFB47400E2BAD /* TimerState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0181BD8B8FF7B854E483B2E3 /* TimerState.swift */; };
 		ED1809CC48A4CAD9588FAE49 /* RiverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3B62F2C1884D660F37423A0 /* RiverApp.swift */; };
 		ED1CD9C0743D2935AC6EBF14 /* PlanningPromptBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 222AB40E635E5A6B322EA8A9 /* PlanningPromptBuilder.swift */; };
+		ED22EEFD5BD3476A901AE96C /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = B110839F61BDCD117EE608B4 /* Project.swift */; };
 		EE0923C76A10ECB10CA0C1B1 /* CloudSettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750EFCB5CD4D8C2DC83C0FA5 /* CloudSettingsManager.swift */; };
 		EF05E90489D92D963B67165E /* Fonts in Resources */ = {isa = PBXBuildFile; fileRef = 7E7DAB1D02A6F7343463EE1F /* Fonts */; };
 		F29E60B27B617AD3B21410D1 /* DeletedTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8813BF6CF86EDA8CF366D1AD /* DeletedTask.swift */; };
@@ -380,6 +386,7 @@
 		AE0B557BF2FBFCA378939F41 /* RiverShieldConfiguration.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = RiverShieldConfiguration.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AE51A0782676D01496D61577 /* RecallReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecallReview.swift; sourceTree = "<group>"; };
 		B0910AB972AAB3195E0301F0 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		B110839F61BDCD117EE608B4 /* Project.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Project.swift; sourceTree = "<group>"; };
 		B17C456C2E1F9CA81531EB3B /* FocusTimerIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusTimerIntent.swift; sourceTree = "<group>"; };
 		B29D3BE9732FE7B39A824F86 /* River.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = River.entitlements; sourceTree = "<group>"; };
 		B38529EEC58C1AA33A98F5D2 /* FocusTimerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusTimerService.swift; sourceTree = "<group>"; };
@@ -406,8 +413,10 @@
 		ECB6C91C9C587EED3C589930 /* MacTaskListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTaskListView.swift; sourceTree = "<group>"; };
 		ECBFD05BE7C4B47BF283CBCC /* ThoughtType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThoughtType.swift; sourceTree = "<group>"; };
 		EE9EEEA4893673B71C0D0598 /* ConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmationView.swift; sourceTree = "<group>"; };
+		F145098A2326B8F63A494066 /* ProjectUpgradeApply.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectUpgradeApply.swift; sourceTree = "<group>"; };
 		F1812292EC9E1A0892E91E81 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F320610619BCF6011D7F17CC /* ConversationMemory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationMemory.swift; sourceTree = "<group>"; };
+		F84337B7211C5C3D3B07D349 /* ProjectUpgrade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectUpgrade.swift; sourceTree = "<group>"; };
 		FC8471C881ED52C39A26BE0F /* PlanningMemoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanningMemoryView.swift; sourceTree = "<group>"; };
 		FEE3FE9183099D3584F60E7F /* AppBlockingAuthorizationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBlockingAuthorizationService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -441,6 +450,9 @@
 				8813BF6CF86EDA8CF366D1AD /* DeletedTask.swift */,
 				A9685BE9D14BA7D8972C26A8 /* FocusTask.swift */,
 				59F4B6AA7EBDEB03AD9EAE64 /* JournalEntry.swift */,
+				B110839F61BDCD117EE608B4 /* Project.swift */,
+				F84337B7211C5C3D3B07D349 /* ProjectUpgrade.swift */,
+				F145098A2326B8F63A494066 /* ProjectUpgradeApply.swift */,
 				847C58266BBF5DB49FF5DE0C /* ReminderSuggestion.swift */,
 				8624C8C1EA12181BC0E659AF /* RiverStore.swift */,
 				BEC37079CAB17B78A2A50A72 /* SessionRecord.swift */,
@@ -1140,6 +1152,9 @@
 				C14AFA8819D9D8C6027F7D2D /* PlanningView.swift in Sources */,
 				3E356A6B2F7A58BDD59EE7B8 /* PlatformCapabilities.swift in Sources */,
 				080F74EF6A206EF7ADD9ED7C /* ProUpgradeView.swift in Sources */,
+				34E14A7427D45974FB676066 /* Project.swift in Sources */,
+				A345BB80F3F8C576C190CDFA /* ProjectUpgrade.swift in Sources */,
+				B121119679523FD58D6CE0E5 /* ProjectUpgradeApply.swift in Sources */,
 				0DC08140C04FEB05ABCA2E0A /* PurchaseManager.swift in Sources */,
 				8B8E619DDEFF1BCD06FB95C4 /* QuickDumpSheet.swift in Sources */,
 				9766BCE821CCA0AC3F96B902 /* RecallReview.swift in Sources */,
@@ -1239,6 +1254,9 @@
 				EA398DB5CFB4736122837FCA /* MenuBarView.swift in Sources */,
 				243523DA1FF9B5250EACB796 /* PlanningPromptBuilder.swift in Sources */,
 				F46DACB71BD1B4BDCC9E4A11 /* PlatformCapabilities.swift in Sources */,
+				ED22EEFD5BD3476A901AE96C /* Project.swift in Sources */,
+				A0B295579D519967761FB5ED /* ProjectUpgrade.swift in Sources */,
+				8DE0502538471B8689B343D5 /* ProjectUpgradeApply.swift in Sources */,
 				5547161B2FABCD940E4CE47C /* PurchaseManager.swift in Sources */,
 				B7673AF58A5A50F81BA5C225 /* ReminderSuggestion.swift in Sources */,
 				F6716434C4F9A9623334884C /* RiverAccess.swift in Sources */,

@@ -18,6 +18,8 @@ final class FocusTask {
     var sourceThoughtID: UUID?
     /// Self for an objective, the objective's ID for a step. No duplicate titles or dates.
     var projectID: UUID?
+    /// The saved Project this task belongs to. A plain link, never a copy of the project's details.
+    var projectRecordID: UUID?
     var prerequisiteData: Data?
     var waitingFor: String?
     /// Original timing words. They do not authorize a local alert.

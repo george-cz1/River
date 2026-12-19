@@ -16,7 +16,7 @@ final class RiverStore {
 
     func open() {
         guard container == nil else { return }
-        let schema = Schema([FocusTask.self, DeletedTask.self, SessionRecord.self, JournalEntry.self, CaptureImport.self])
+        let schema = Schema([FocusTask.self, DeletedTask.self, SessionRecord.self, JournalEntry.self, CaptureImport.self, Project.self])
         #if DEBUG
         if CloudSettingsManager.localTest {
             let test = ModelConfiguration("RiverLocalTest", schema: schema, groupContainer: .none, cloudKitDatabase: .none)
