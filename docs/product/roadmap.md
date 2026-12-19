@@ -10,11 +10,9 @@ The isolated iPhone build passed. A temporary simulator walkthrough found an und
 
 ## Projects in Flow
 
-Open Projects to find an existing goal, including its scheduled, unscheduled and completed steps. The folder under a suggested step opens the same project. This first version reads existing task links. It cannot yet combine multiple goals or collect related Thoughts into a single project.
+Codex saved the [project model and upgrade checks](projects-storage.md) in 3141a41. The Projects list now separates saved projects from goals without a project. Use + to create a destination. Open a goal and choose **Move into a project**. The destination shows its goals and their open, scheduled and completed steps. **Undo move** restores the previous links. A move does not reschedule tasks or run the bulk upgrade.
 
-The River simulator build passed. A temporary iPhone simulator walkthrough checked the empty state, then a fictional project with three steps. Completing a scheduled step changed progress from one to two. Restoring it through All tasks returned progress to one. No phone data was changed.
-
-Next, test a separate project record on fictional data before changing storage. Check that rerunning the upgrade preserves links, dates, reminders and completed work without merging unrelated goals. Planning and resuming inside a project follow that check.
+The local upgrade and store checks passed, including a second upgrade after a goal moved. A signed iPhone build passed. In two fictional simulator runs, a goal moved into a project with an existing goal. One run started from an upgraded project and one from an unfiled goal. Both retained scheduled, unscheduled and completed steps and restored the original grouping on undo. The phone still has 6a00900. Automatic conversion stays off. Verify iCloud sync separately before rollout. Linking related Thoughts in the interface and resuming a planning conversation are still open.
 
 ## Current walkthrough
 

@@ -8,6 +8,11 @@ struct FlowTabView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Query(sort: [SortDescriptor(\FocusTask.sortOrder), SortDescriptor(\FocusTask.createdAt)])
     private var tasks: [FocusTask]
+    @Query(sort: [SortDescriptor(\Project.name), SortDescriptor(\Project.createdAt)])
+    private var savedProjects: [Project]
+    @State private var creatingProject = false
+    @State private var projectName = ""
+    @State private var lastMove: ProjectMove?
     @Binding var selection: String
     let openThought: (UUID) -> Void
     @State private var timer = FocusTimerService.shared
@@ -25,9 +30,10 @@ struct FlowTabView: View {
     @State private var saveFailed = false
 
     private enum Sheet: Identifiable {
-        case add, settings, upgrade, breakdown(FocusTask)
+        case add, settings, upgrade, breakdown(FocusTask), move(FocusTask)
         var id: String {
             switch self {
+            case .move(let goal): "move-" + goal.id.uuidString
             case .add: "add"
             case .settings: "settings"
             case .upgrade: "upgrade"
@@ -108,13 +114,21 @@ struct FlowTabView: View {
                     Button("Settings", systemImage: "ellipsis") { sheet = .settings }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Add task", systemImage: "plus", action: add)
+                    if page == .projects && !timer.isFocusing {
+                        Button("New project", systemImage: "plus") {
+                            projectName = ""
+                            creatingProject = true
+                        }
+                    } else {
+                        Button("Add task", systemImage: "plus", action: add)
+                    }
                 }
             }
         }
         .tint(AppColors.accent)
         .sheet(item: $sheet) { item in
             switch item {
+            case .move(let goal): destinations(for: goal)
             case .settings: SettingsView()
             case .upgrade: ProUpgradeView()
             case .breakdown(let task):
@@ -312,7 +326,7 @@ struct FlowTabView: View {
                 .font(.footnote).foregroundStyle(.secondary).frame(minHeight: 44)
         }
         if task.isProjectStep, let goal = tasks.first(where: { $0.id == task.projectID && !$0.isCompleted && $0.isProjectGoal }) {
-            Button { projectID = goal.id } label: {
+            Button { projectID = folderID(goal) } label: {
                 Label(goal.projectSummary, systemImage: "folder").font(.subheadline)
             }
         }
@@ -428,7 +442,7 @@ struct FlowTabView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             row(task)
                             if task.isProjectStep, let id = task.projectID, let goal = goals[id]?.first {
-                                Button { projectID = id } label: {
+                                Button { projectID = folderID(goal) } label: {
                                     Label(goal.projectSummary, systemImage: "folder")
                                 }.buttonStyle(.borderless).font(.footnote)
                             }
@@ -455,40 +469,71 @@ struct FlowTabView: View {
         }
     }
 
-    // A goal and its steps are the existing records. Scheduling never changes membership.
-    @ViewBuilder private var projects: some View {
-        let goals = tasks.filter(\.isProjectGoal)
-        let grouped = Dictionary(grouping: tasks.filter(\.isProjectStep), by: \.projectID)
-        if goals.isEmpty {
-            ContentUnavailableView("No projects yet", systemImage: "folder",
-                description: Text("When you break a task into steps, the goal and its steps appear here."))
-        } else {
-            List {
-                ForEach([false, true], id: \.self) { done in
-                    let matches = goals.filter { $0.isCompleted == done }
-                    if !matches.isEmpty {
-                        Section(done ? "Completed goals" : "Open goals") {
-                            ForEach(matches) { goal in
-                                let steps = grouped[goal.id] ?? []
-                                Button { projectID = goal.id } label: {
-                                    HStack(spacing: 12) {
-                                        Image(systemName: "folder").foregroundStyle(AppColors.accent)
-                                        VStack(alignment: .leading, spacing: 5) {
-                                            Text(goal.projectSummary).font(.headline)
-                                            Text(progressLabel(steps)).font(.subheadline).foregroundStyle(.secondary)
-                                        }
-                                        Spacer()
-                                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
-                                    }
-                                    .padding(.vertical, 6).contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
+    private var goals: [FocusTask] { tasks.filter(\.isProjectGoal) }
+
+    private func folderID(_ goal: FocusTask) -> UUID {
+        savedProjects.first { $0.id == goal.projectRecordID }?.id ?? goal.id
+    }
+
+    private func projectRow(_ id: UUID, title: String, subtitle: String, icon: String) -> some View {
+        Button { projectID = id } label: {
+            HStack(spacing: 12) {
+                Image(systemName: icon).foregroundStyle(AppColors.accent)
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(title).font(.headline)
+                    Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle()).padding(.vertical, 6)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var projects: some View {
+        let grouped = Dictionary(grouping: goals, by: \.projectRecordID)
+        let ids = Set(savedProjects.map(\.id))
+        let unfiled = goals.filter { goal in
+            guard let id = goal.projectRecordID else { return true }
+            return !ids.contains(id)
+        }
+        return List {
+            if !savedProjects.isEmpty {
+                Section("Projects") {
+                    ForEach(savedProjects) { project in
+                        let members = grouped[project.id] ?? []
+                        let count = members.filter { !$0.isCompleted }.count
+                        let status = members.isEmpty ? "No goals yet" :
+                            count == 0 ? "All goals complete" : "\(count) open " + (count == 1 ? "goal" : "goals")
+                        projectRow(project.id, title: project.name, subtitle: status, icon: "folder")
                     }
                 }
             }
-            .listStyle(.plain)
+            if !unfiled.isEmpty {
+                Section("Goals without a project") {
+                    ForEach(unfiled) { goal in
+                        let steps = tasks.filter { $0.projectID == goal.id && $0.isProjectStep }
+                        projectRow(goal.id, title: goal.projectSummary,
+                                   subtitle: goal.isCompleted ? "Goal completed" : progressLabel(steps), icon: "target")
+                    }
+                }
+            }
+            if savedProjects.isEmpty && unfiled.isEmpty {
+                ContentUnavailableView("No projects yet", systemImage: "folder",
+                    description: Text("Create a project to group related goals and their tasks."))
+            }
+        }
+        .listStyle(.plain)
+        .alert("New project", isPresented: $creatingProject) {
+            TextField("Project name", text: $projectName)
+            Button("Cancel", role: .cancel) {}
+            Button("Create") {
+                let name = projectName.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !name.isEmpty else { return }
+                context.insert(Project(id: UUID(), name: name))
+                _ = persist()
+            }.disabled(projectName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
     }
 
@@ -498,49 +543,127 @@ struct FlowTabView: View {
     }
 
     @ViewBuilder private func projectDetail(_ id: UUID) -> some View {
-        if let goal = tasks.first(where: { $0.id == id && $0.isProjectGoal }) {
-            let steps = tasks.filter { $0.projectID == id && $0.isProjectStep }
-            let blocks = schedule?.remaining(tasks: tasks, now: today).blocks ?? []
-            let times = Dictionary(grouping: blocks, by: \.id)
+        let project = savedProjects.first { $0.id == id }
+        let members = goals.filter { project == nil ? $0.id == id : $0.projectRecordID == id }
+        let times = Dictionary(grouping: remainingPlan.blocks, by: \.id)
+        let steps = Dictionary(grouping: tasks.filter(\.isProjectStep), by: \.projectID)
+        List {
+            if let project {
+                Section {
+                    Text(project.name).font(.title2.bold())
+                    if let summary = project.summary, !summary.isEmpty { Text(summary) }
+                    if let end = project.endDate {
+                        Label(end.formatted(date: .long, time: .omitted), systemImage: "calendar")
+                    }
+                    if members.isEmpty {
+                        Text("To add a goal, open it from Projects and choose Move into a project.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            } else if members.isEmpty {
+                Text("This goal is no longer available.")
+            }
+            ForEach([false, true], id: \.self) { done in
+                ForEach(members.filter { $0.isCompleted == done }) { goal in
+                    goalSection(goal, steps: steps[goal.id] ?? [], times: times)
+                }
+            }
+        }
+        .listStyle(.plain)
+        .navigationTitle(project == nil ? "Goal" : "Project")
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) {
+            if let move = lastMove, move.targetID == id {
+                HStack {
+                    Text("Goal and steps moved").font(.subheadline)
+                    Spacer()
+                    Button("Undo move") { undoMove(move) }.frame(minHeight: 44)
+                }.padding(.horizontal).background(.regularMaterial)
+            }
+        }
+    }
+
+    private func goalSection(_ goal: FocusTask, steps: [FocusTask], times: [UUID: [WeekSchedule.Block]]) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(goal.projectSummary).font(.headline)
+                Text(progressLabel(steps)).foregroundStyle(.secondary).font(.subheadline)
+                if !steps.isEmpty {
+                    ProgressView(value: Double(steps.filter(\.isCompleted).count), total: Double(steps.count))
+                        .accessibilityHidden(true)
+                }
+                Button("Move into a project") { sheet = .move(goal) }
+                    .buttonStyle(.borderless).font(.subheadline).frame(minHeight: 44)
+                    .accessibilityIdentifier("move-" + goal.title)
+            }
+            ForEach([false, true], id: \.self) { done in
+                ForEach(steps.filter { $0.isCompleted == done }) { step in
+                    VStack(alignment: .leading, spacing: 0) {
+                        row(step)
+                        if !done {
+                            if let slot = times[step.id]?.first {
+                                Label(timeLabel(slot), systemImage: "calendar")
+                            } else {
+                                Text(plannedIDs.contains(step.id) ? "Today’s plan" : "Not scheduled")
+                            }
+                        }
+                    }.font(.subheadline)
+                }
+            }
+        } header: {
+            Text(goal.isCompleted ? "Completed goal" : "Open goal")
+        }
+    }
+
+    private func destinations(for goal: FocusTask) -> some View {
+        let targets = savedProjects.filter { $0.id != goal.projectRecordID && $0.resolvedStatus != .done }
+        return NavigationStack {
             List {
                 Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(goal.projectSummary).font(.title2.bold())
-                        Text(progressLabel(steps)).foregroundStyle(.secondary)
-                        if !steps.isEmpty {
-                            ProgressView(value: Double(steps.filter(\.isCompleted).count), total: Double(steps.count))
-                                .accessibilityHidden(true)
-                        }
-                    }.padding(.vertical, 6)
+                    Text(goal.title).font(.headline)
+                    Text("All steps move with this goal, including completed ones.").foregroundStyle(.secondary)
                 }
-                ForEach([false, true], id: \.self) { done in
-                    let members = steps.filter { $0.isCompleted == done }
-                    if !members.isEmpty {
-                        Section(done ? "Completed" : "Open steps") {
-                            ForEach(members) { step in
-                                VStack(alignment: .leading, spacing: 0) {
-                                    row(step)
-                                    if !done {
-                                        if let slots = times[step.id] {
-                                            ForEach(slots) { slot in
-                                                Label(timeLabel(slot), systemImage: "calendar")
-                                            }
-                                        } else {
-                                            Text(plannedIDs.contains(step.id) ? "Today’s plan" : "Not scheduled")
-                                        }
-                                    }
+                Section("Move to") {
+                    ForEach(targets) { target in
+                        Button {
+                            sheet = nil
+                            do {
+                                guard let move = try ProjectUpgrade.move(goal: goal.id, into: target.id, in: context)
+                                else { saveFailed = true; return }
+                                lastMove = move
+                                projectID = target.id
+                            } catch {
+                                context.rollback()
+                                saveFailed = true
+                            }
+                        } label: {
+                            VStack(alignment: .leading) {
+                                Label(target.name, systemImage: "folder")
+                                if let first = goals.first(where: { $0.projectRecordID == target.id }) {
+                                    Text(first.title).font(.caption).foregroundStyle(.secondary)
                                 }
-                                .font(.subheadline)
                             }
                         }
                     }
+                    if targets.isEmpty {
+                        Text("Use + in Projects to create a destination first.")
+                    }
                 }
             }
-            .listStyle(.plain)
-            .navigationTitle("Project")
+            .navigationTitle("Move into a project")
             .navigationBarTitleDisplayMode(.inline)
-        } else {
-            ContentUnavailableView("Project unavailable", systemImage: "folder")
+            .toolbar { Button("Cancel") { sheet = nil } }
+        }
+    }
+
+    private func undoMove(_ move: ProjectMove) {
+        do {
+            try ProjectUpgrade.undo(move, in: context)
+            lastMove = nil
+            projectID = nil
+        } catch {
+            context.rollback()
+            saveFailed = true
         }
     }
 

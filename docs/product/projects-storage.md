@@ -48,7 +48,7 @@ Merging projects, sharing, archives and project templates.
 
 ## Moving a goal into another project
 
-The upgrade gives every goal that has steps a project of its own, so a goal like "Build and test the entire app journey" starts as its own project. It belongs under "River". Only the person decides that: River offers "Move into a project" on a goal, and the goal and its steps change their project link together, with nothing copied. An empty source project is retained if it has a summary, end date or linked Thought. Rerunning the upgrade skips groups that already have links, so a move cannot recreate an empty project.
+The upgrade gives every goal that has steps a project of its own, so a goal like "Build and test the entire app journey" starts as its own project. It belongs under "River". The person chooses **Move into a project** on a goal. River changes the goal and step links together without copying tasks. An empty source project is retained if it has a summary, end date or linked Thought. Rerunning the upgrade skips groups that already have links, so a move cannot recreate an empty project.
 
 ## Old-database check (19 December 2026, fictional records, local store only)
 
@@ -56,4 +56,4 @@ A store written by the previous model code (no Project record) was opened by the
 
 ## Move check (19 December 2026, fictional records, local store only)
 
-Moving a goal into another project moved the goal and its steps together, copied nothing, removed the emptied project (but kept one that still holds a summary or a linked Thought), left other goals alone and changed no task detail. Moving again did nothing. Undo restored the links and the removed project. The move can be repeated after an undo. `ProjectUpgrade.move` and `undo` exist only in code; no screen offers them yet.
+Moving a goal into another project moved the goal and its steps together, copied nothing, removed the emptied project (but kept one that still holds a summary or a linked Thought), left other goals alone and changed no task detail. Moving again did nothing. Undo restored the links and the removed project. The move can be repeated after an undo. `ProjectUpgrade.move` and `undo` are available in [Flow](../../River/Views/FlowTabView.swift). Automatic conversion is disabled.
